@@ -78,6 +78,18 @@ def create_app() -> FastAPI:
     app.include_router(terminal_router)
     from api.instrument_lab import router as instrument_router
     app.include_router(instrument_router)
+    from api.paper_manager import router as paper_router
+    app.include_router(paper_router)
+    from api.paper_watch import resume as resume_paper_watch
+    from contextlib import asynccontextmanager
+    @asynccontextmanager
+    async def paper_lifespan(_app):
+        resume_paper_watch()
+        try:yield
+        finally:
+            from api.paper_watch import STOP
+            STOP.set()
+    app.router.lifespan_context=paper_lifespan
     web_dir=Path(__file__).resolve().parents[1]/"web"
     web_dir.mkdir(exist_ok=True)
     app.mount("/web",StaticFiles(directory=web_dir),name="terminal-assets")

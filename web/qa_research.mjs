@@ -30,7 +30,7 @@ export async function checkResearch(root){
  const scripts=[...document.querySelectorAll('script[src]')].map(s=>s.getAttribute('src').split('/').pop()).filter(name=>name!=='plotly.min.js');
  for(const name of scripts)vm.runInContext(await fs.readFile(root+'/web/'+name,'utf8'),context,{filename:name});
  const run=code=>vm.runInContext(code,context),assert=(condition,text)=>{if(!condition)throw Error(text);};
- for(const screen of ['markets','equities','warrants','matrix','instruments','capabilities','guide']){
+ for(const screen of ['markets','equities','warrants','matrix','instruments','capabilities','guide','manager']){
   context.screen=screen;run('view(screen)');
   assert(document.querySelector('#main').textContent.trim().length>30,'Empty screen: '+screen);
   assert(!document.querySelector('#main').textContent.includes('undefined'),'Undefined in screen: '+screen);
@@ -92,5 +92,5 @@ export async function checkResearch(root){
    assert(!document.querySelector('#main').textContent.includes('undefined'),file+': undefined in '+tab);savedViews++;
   }
  }
- return {checks:'PASS',scripts,views:7,saved_equity_views:savedViews,guided_warrant_steps:5,audit_rows:auditItems.length,matrix_policy_and_rate_units:true,download_success_and_recovery:true,underlying:asset.ticker,models:fixture.research.model_comparison.length,plot_calls:plots.length,all_pairs:6,all_triples:4,browser_verified:false};
+ return {checks:'PASS',scripts,views:8,saved_equity_views:savedViews,guided_warrant_steps:5,audit_rows:auditItems.length,matrix_policy_and_rate_units:true,download_success_and_recovery:true,underlying:asset.ticker,models:fixture.research.model_comparison.length,plot_calls:plots.length,all_pairs:6,all_triples:4,browser_verified:false};
 }

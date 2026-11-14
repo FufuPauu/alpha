@@ -234,6 +234,8 @@ def analysis(identifier:str):
         result["coverage"]=dict(result.get("coverage",{}),status="INCOMPLETE",analysis_status="LEGACY_RECALCULATION_REQUIRED",summary=result["reason"])
         result["final"]=dict(result.get("final",{}),status="LEGACY_RECALCULATION_REQUIRED",rating="UNRATED",target_price=None,upside=None,actionable=False)
     result["report_readiness"]=build_report_readiness(result)
+    from financial_core.sector_policy import sector_policy
+    result["sector_policy"]=sector_policy(result)
     return result
 
 

@@ -8,6 +8,11 @@ anticipación, las comprobaciones matemáticas y el alcance de los datos.
 La [auditoría de 100 riesgos](docs/AUDITORIA_100_PUNTOS.md) distingue fallos
 corregidos, controles existentes y limitaciones pendientes.
 
+El [gestor simulado](docs/GESTOR_SIMULADO.md) incorpora un libro de 25.000 EUR,
+reserva fiscal, política sectorial, seguimiento local de listas y dossier de
+fármacos con fuentes primarias. Está en fase de investigación y alertas;
+las compras autónomas y el aprendizaje de estrategia siguen pendientes.
+
 ## Abrir sin CMD
 
 Haz doble clic en **Finding Alphas - PLAY** en el escritorio, o en

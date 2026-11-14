@@ -1,5 +1,5 @@
 {
-  "python_files": 197,
+  "python_files": 192,
   "functional_or_package_files": [
     "launcher.py",
     "main.py",
@@ -11,6 +11,8 @@
     "api\\desktop.py",
     "api\\instrument_lab.py",
     "api\\layer_analysis.py",
+    "api\\paper_manager.py",
+    "api\\paper_watch.py",
     "api\\pipeline_jobs.py",
     "api\\request_limits.py",
     "api\\schemas.py",
@@ -36,6 +38,7 @@
     "data\\company_data.py",
     "data\\contracts.py",
     "data\\derivatives_research.py",
+    "data\\drug_research.py",
     "data\\fetcher.py",
     "data\\financial_hub.py",
     "data\\forecast_inputs.py",
@@ -65,8 +68,10 @@
     "financial_core\\instruments.py",
     "financial_core\\market_statistics.py",
     "financial_core\\matrix_analytics.py",
+    "financial_core\\paper_manager.py",
     "financial_core\\pricing.py",
     "financial_core\\risk.py",
+    "financial_core\\sector_policy.py",
     "financial_core\\stochastic.py",
     "financial_core\\valuation.py",
     "financial_core\\volatility.py",
@@ -95,6 +100,7 @@
     "regime_detection\\__init__.py",
     "reports\\company_workbook.py",
     "reports\\comparison_bundle.py",
+    "reports\\drug_report.py",
     "reports\\excel_report.py",
     "reports\\export_checks.py",
     "reports\\geogebra_export.py",
@@ -131,6 +137,7 @@
     "tests\\test_cross_layer_nodes.py",
     "tests\\test_dcf_audit_and_explanation.py",
     "tests\\test_derivatives_workbench.py",
+    "tests\\test_drug_research.py",
     "tests\\test_export_math_coherence.py",
     "tests\\test_extraction_contracts.py",
     "tests\\test_fetcher_observation_guards.py",
@@ -143,6 +150,8 @@
     "tests\\test_market_data.py",
     "tests\\test_matrix_workbook_policy.py",
     "tests\\test_online_research.py",
+    "tests\\test_paper_manager.py",
+    "tests\\test_paper_watch.py",
     "tests\\test_pipeline_causality_audit.py",
     "tests\\test_research_pipeline.py",
     "tests\\test_research_workbench.py",
@@ -185,96 +194,10 @@
     "visualization\\layer_charts.py",
     "visualization\\__init__.py"
   ],
-  "unreferenced_empty_scaffolding": [
-    {
-      "path": "config/api_keys.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    },
-    {
-      "path": "config/cunstants.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    },
-    {
-      "path": "config/database.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    },
-    {
-      "path": "config/execution.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    },
-    {
-      "path": "config/features.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    },
-    {
-      "path": "config/ml.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    },
-    {
-      "path": "config/optim.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    },
-    {
-      "path": "config/paths.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    },
-    {
-      "path": "config/regimes.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    },
-    {
-      "path": "config/risk_limits.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    },
-    {
-      "path": "database/backups.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    },
-    {
-      "path": "database/cache.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    },
-    {
-      "path": "database/migrations.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    },
-    {
-      "path": "database/versioning.py",
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "references": []
-    }
-  ],
+  "unreferenced_empty_scaffolding": [],
   "referenced_scaffolding": [],
   "method": "AST imports plus explicit module/path references in source/docs/config. Functional modules and __init__.py are retained; static analysis cannot prove all dynamic uses.",
-  "deleted": [
-    "config/api_keys.py",
-    "config/cunstants.py",
-    "config/database.py",
-    "config/execution.py",
-    "config/features.py",
-    "config/ml.py",
-    "config/optim.py",
-    "config/paths.py",
-    "config/regimes.py",
-    "config/risk_limits.py",
-    "database/backups.py",
-    "database/cache.py",
-    "database/migrations.py",
-    "database/versioning.py"
-  ],
+  "deleted": [],
   "pruned_scaffold_total": [
     "alpha_generator/alpha_templates.py",
     "alpha_generator/crossover.py",
@@ -1401,5 +1324,5 @@
       "references": []
     }
   ],
-  "python_files_remaining": 183
+  "python_files_remaining": 192
 }

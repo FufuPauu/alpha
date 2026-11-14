@@ -97,7 +97,7 @@ def test_main_pdf_uses_human_labels_and_documents_evidence_gaps():
     result=analyze(demo_context(ValuationConfig(simulations=100)))
     result['final']['decision_status']='REVIEW_REQUIRED'
     text='\n'.join(p.extract_text() for p in pypdf.PdfReader(BytesIO(build_layer_report(result))).pages)
-    assert 'Evidencia documentada' in text
+    assert 'Evidencia documentada' in ' '.join(text.split())
     assert 'investigación parcial' in text
     assert 'REVIEW_REQUIRED' not in text
     assert 'historical_bootstrap' not in text

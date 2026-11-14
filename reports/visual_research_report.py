@@ -38,13 +38,10 @@ _LOCK=RLock()
 def _fonts():
     with _LOCK:
         if "FA-Regular" not in pdfmetrics.getRegisteredFontNames():
-            windows=Path("C:/Windows/Fonts")
-            if (windows/"segoeui.ttf").exists():
-                paths=(windows/"segoeui.ttf",windows/"segoeuib.ttf",windows/"segoeuii.ttf")
-            else:
-                import reportlab
-                folder=Path(reportlab.__file__).parent/"fonts"
-                paths=(folder/"Vera.ttf",folder/"VeraBd.ttf",folder/"VeraIt.ttf")
+            # Use the same distributable font metrics on Windows/Linux/CI.
+            import reportlab
+            folder=Path(reportlab.__file__).parent/"fonts"
+            paths=(folder/"Vera.ttf",folder/"VeraBd.ttf",folder/"VeraIt.ttf")
             for name,path in zip(("FA-Regular","FA-Bold","FA-Italic"),paths):pdfmetrics.registerFont(TTFont(name,str(path)))
             pdfmetrics.registerFontFamily("FA-Regular",normal="FA-Regular",bold="FA-Bold",italic="FA-Italic",boldItalic="FA-Bold")
 
@@ -218,7 +215,7 @@ class Book:
             c.drawPath(path);c.setFillColor(palette[j%4]);c.rect(x+j*145,top-9,12,3,fill=1,stroke=0);c.setFillColor(INK);c.drawString(x+18+j*145,top-12,_short(name,23))
         for index in sorted({0,len(labels)//2,len(labels)-1}):
             if labels:c.drawCentredString(x+pw*index/max(len(labels)-1,1),y-15,_short(labels[index],12))
-        c.setFillColor(MUTED);c.drawString(x,top-height+2,unit);self.y-=height+10
+        c.setFillColor(MUTED);c.drawString(LEFT,top-height+2,unit);self.y-=height+10
 
     def heatmap(self,sensitivity):
         rates=sensitivity.get("wacc",[]);growth=sensitivity.get("growth",[]);matrix=sensitivity.get("prices",[])
@@ -323,7 +320,7 @@ def build_layer_report(result):
     candidates=[("Precio observado",result.get("price"))]+[("RI" if bank else "FCFF base",ri.get("target_price") if bank else l2.get("base_price"))]
     if l2.get("ddm"):candidates.append(("DDM",l2["ddm"].get("target_price")))
     if _metric(result,1).get("valuations"):candidates.append(("Múltiplos",result['layers']['1'].get('target_price')))
-    b.bars([x[0] for x in candidates],[x[1] for x in candidates],height=143,unit=currency+" por acción")
+    b.bars([x[0] for x in candidates],[x[1] for x in candidates],height=100,unit=currency+" por acción")
     b.section("Tres lecturas prioritarias")
     readings=[("Negocio y caja",("ROE inicial "+pct(facts['roe'])+" frente a Ke "+pct(facts['discount_rate'])) if bank else ("Margen operativo FY "+pct(facts['operating_margin'])+"; CFO-Capex "+money(facts['fcf'])+" M "+currency)),
               ("Fragilidad",("El exceso de ROE converge a cero en RI; no se perpetúa una ventaja sin evidencia.") if bank else ("Peso terminal sobre EV: "+pct(facts['terminal_share'])+". El horizonte lejano puede dominar la tasación.")),
@@ -341,7 +338,7 @@ def build_layer_report(result):
     b.section("Supuestos que gobiernan la lectura")
     b.table(["Conductor","Valor","Qué debe contrastarse"],[("Ke" if bank else "WACC",pct(capital.get('ke') if bank else capital.get('wacc')),"Misma moneda, estructura de capital y prima de riesgo explícita."),("ERP",pct(a.get('erp')),"Supuesto del analista; no precisión del modelo."),("ROE inicial" if bank else "Margen final",pct(ri.get('roe') if bank else (a.get('ebit_margin') or [None])[-1]),"Persistencia, competencia y capital requerido."),("Payout" if bank else "Crecimiento perpetuo",pct(ri.get('payout') if bank else a.get('g_terminal')),"Sostenibilidad del reparto o de la reinversión terminal.")],widths=[123,75,CONTENT-198])
     b.section("Escenarios operativos")
-    if cases:b.bars([k.upper() for k in ('bear','base','bull')],[cases.get(k,{}).get('target_price') for k in ('bear','base','bull')],height=145,unit=currency+" por acción",reference=result.get('price'))
+    if cases:b.bars([k.upper() for k in ('bear','base','bull')],[cases.get(k,{}).get('target_price') for k in ('bear','base','bull')],height=105,unit=currency+" por acción",reference=result.get('price'))
     else:
         b.p("El emisor se valora por Residual Income. FCFF no se activa para una financiera sin un modelo operativo de reinversión y deuda apropiado.")
         projection=ri.get('projection',[])

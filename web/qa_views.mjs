@@ -79,6 +79,7 @@ export async function runTerminalViewChecks(root, {marketSnapshot = null, instru
     else if(script.endsWith("/usability.js"))vm.runInContext(await fs.readFile(path.join(root,"web","usability.js"),"utf8"),context);
     else if(script.endsWith("/app.js"))vm.runInContext(source,context);
     else if(script.endsWith("/research.js"))new vm.Script(await fs.readFile(path.join(root,"web","research.js"),"utf8"));
+    else if(script.endsWith("/manager.js"))new vm.Script(await fs.readFile(path.join(root,"web","manager.js"),"utf8"));
     else throw Error("Unrecognized application script: "+script);
   }
   const flush=async()=>{for(let i=0;i<12;i++){await Promise.resolve();while(frames.length)frames.shift()();}};
