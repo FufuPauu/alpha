@@ -39,6 +39,7 @@ renderManager=function(){
  const searchForm=section.querySelector('#discovery-form');
  if(result?.macro_regions){const macro=document.createElement('details');macro.innerHTML='<summary>Contexto macro previo y alcance regional</summary>'+Object.entries(result.macro_regions).map(([region,m])=>`<p><strong>${E(region)}</strong> · ${E(m.status)} · ${E(m.scope_note||m.reason||m.region||'')}</p>${genericTable(Object.values(m.indicators||{}),[['name','Indicador'],['value','Dato'],['date','Fecha'],['unit','Unidad']])}`).join('');section.querySelector('.panel-body').append(macro);}
  const rates=document.createElement('label');rates.className='field';rates.innerHTML='<span>Rf por divisa (JSON opcional, tasas en decimales)</span><textarea name="rf_by_currency" placeholder="{}"></textarea><small>Rf automático: USD/EUR. Otras divisas requieren tu supuesto explícito; nunca se sustituye silenciosamente por el tipo de otra moneda.</small>';searchForm.insertBefore(rates,searchForm.querySelector('button'));
+ const settings=PM.discoverySettings||scan?.request||result?.request;if(settings){searchForm.elements.pages.value=String(settings.pages);searchForm.elements.deep_count.value=String(settings.deep_count);searchForm.elements.rf_by_currency.value=JSON.stringify(settings.rf_by_currency||{});}
  if(PM.quality)renderQualityTable(PM.quality);
 };
 function renderQualityTable(quality){
@@ -57,7 +58,7 @@ async function pollDiscovery(){
 }
 document.addEventListener('submit',async event=>{
  if(event.target.id!=='discovery-form')return;event.preventDefault();const fd=new FormData(event.target);
- try{const submitted=await post('/desk/manager/discover',{pages:Number(fd.get('pages')),deep_count:Number(fd.get('deep_count')),rf_by_currency:JSON.parse(String(fd.get('rf_by_currency')||'{}'))});PM.scanId=submitted.id;PM.scan={id:submitted.id,status:'running',progress:0,message:'Descubriendo empresas…'};renderManager();pollDiscovery();}catch(error){toast(error.message);}
+ try{const settings={pages:Number(fd.get('pages')),deep_count:Number(fd.get('deep_count')),rf_by_currency:JSON.parse(String(fd.get('rf_by_currency')||'{}'))};const submitted=await post('/desk/manager/discover',settings);PM.discoverySettings=settings;PM.scanId=submitted.id;PM.scan={id:submitted.id,status:'running',progress:0,message:'Descubriendo empresas…'};renderManager();pollDiscovery();}catch(error){toast(error.message);}
 });
 document.addEventListener('click',async event=>{const el=event.target.closest('[data-quality]');if(!el)return;try{PM.qualityId=el.dataset.quality;PM.quality=await api('/desk/manager/quality/'+PM.qualityId);if(S.view==='manager')renderManager();}catch(error){toast(error.message);}});
 document.addEventListener('click',async event=>{const el=event.target.closest('[data-open-quality]');if(!el)return;try{PM.qualityId=el.dataset.openQuality;PM.quality=await api('/desk/manager/quality/'+PM.qualityId);view('manager');}catch(error){toast(error.message);}});

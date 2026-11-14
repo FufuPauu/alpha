@@ -13,7 +13,7 @@ def submit(pages,deep_count,rf_by_currency=None):
     with LOCK:
         if any(v['status']=='running' for v in JOBS.values()):raise ValueError('Hay una búsqueda en curso; espera a que termine')
         identifier=uuid4().hex
-        JOBS[identifier]=dict(id=identifier,status='running',message='Preparando contexto macro antes del universo empresarial',progress=0,result=None)
+        JOBS[identifier]=dict(id=identifier,status='running',message='Preparando contexto macro antes del universo empresarial',progress=0,result=None,request=dict(pages=pages,deep_count=deep_count,rf_by_currency=rf_by_currency or {}))
         for old in list(JOBS)[:-9]:
             if JOBS[old]['status']!='running':del JOBS[old]
     POOL.submit(run,identifier,pages,deep_count,rf_by_currency or {});return dict(id=identifier,status='running')
@@ -45,6 +45,7 @@ def run(identifier,pages,deep_count,rf_by_currency):
         sequence.append(dict(stage='MACRO_REFERENCE',at=datetime.now(timezone.utc).isoformat()))
         with LOCK:JOBS[identifier].update(message='Contexto macro consultado; descubriendo emisores y mercados',progress=.05)
         result=discover(pages=pages);result['deep_analyses']=[];result['macro_regions']=macro
+        result['request']=dict(pages=pages,deep_count=deep_count,rf_by_currency=rf_by_currency)
         sequence.append(dict(stage='DISCOVERY',at=datetime.now(timezone.utc).isoformat()))
         result['research_sequence']=sequence
         result['research_sample']=balanced_sample(result['items'],deep_count) if deep_count else dict(items=[],quotas={},shortfall={})
