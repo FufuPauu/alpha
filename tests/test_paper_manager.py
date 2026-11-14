@@ -35,6 +35,6 @@ def test_losses_do_not_silently_release_tax_reserve(tmp_path):
     assert loss['realized_pnl_eur']==-6 and loss['tax_reserve_eur']==46.93
 
 def test_pharma_and_mines_do_not_claim_generic_dcf_is_complete():
-    for industry,key in [('Biotechnology','pharma'),('Gold Mining','mining'),('Aerospace & Defense','defense')]:
+    for industry,key in [('Biotechnology','pharma'),('Drug Manufacturers - General','pharma'),('Gold Mining','mining'),('Aerospace & Defense','defense')]:
         p=sector_policy(dict(status='COMPLETE',data={'company_profile':{'industry':industry}}))
         assert p['family']==key and not p['automated_purchase_allowed'] and p['missing']

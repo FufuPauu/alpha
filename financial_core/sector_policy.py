@@ -4,7 +4,7 @@ def sector_policy(result):
     f=data.get('fundamentals',{});profile=data.get('company_profile',{})
     name=(str(f.get('sector',''))+' '+str(profile.get('industry',''))).lower()
     families=[('financial',['bank','insurance','financial'],['CET1 / solvencia','Coste del riesgo y morosidad','ROE sostenible y capital distribuible'],'Residual Income / DDM, no EV industrial'),
-        ('pharma',['biotech','pharmaceut'],['Ensayos por activo y fase','Resultados frente al comparador y seguridad','Patentes, caja y dilución','rNPV con probabilidades explícitas y correlación entre activos'],'DCF del negocio comercial; pipeline requiere rNPV específico'),
+        ('pharma',['biotech','pharmaceut','drug manufacturer'],['Ensayos por activo y fase','Resultados frente al comparador y seguridad','Patentes, caja y dilución','rNPV con probabilidades explícitas y correlación entre activos'],'DCF del negocio comercial; pipeline requiere rNPV específico'),
         ('mining',['mining','gold','silver','copper','steel','metals'],['Reservas y vida de mina','AISC y curva de commodities','Capex de mantenimiento y restauración'],'NAV por activo y DCF de vida finita; no perpetuidad automática'),
         ('defense',['defense','aerospace'],['Backlog financiado y cancelable','Restricciones de exportación','Dependencia presupuestaria y contratos'],'FCFF con escenarios de contratos y presupuesto'),
         ('technology',['technology','software','semiconductor'],['SBC y dilución','Retención / concentración de clientes','Capex, competencia y obsolescencia'],'FCFF con reinversión y dilución explícitas'),
