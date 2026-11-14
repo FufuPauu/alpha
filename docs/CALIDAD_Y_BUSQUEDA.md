@@ -195,9 +195,10 @@ resta aparte una sola vez, sin convertir plusvalías latentes en efectivo dispon
 
 ### Comprobación del buscador estocástico (14 de noviembre de 2026)
 
-- 315 regresiones Python pasan localmente, incluyendo sector vs banca, ausencia
+- 316 regresiones Python, incluyendo sector vs banca, ausencia
   de datos, filtros antes de paginar, unidades, uso de todos los draws, criterios
-  críticos, rechazo/convergencia y selección simultánea de cuotas.
+  críticos, rechazo/convergencia, selección simultánea de cuotas y publicación
+  consistente del progreso mientras el usuario consulta una búsqueda activa.
 - Prueba HTTP con Financial Hub: 751 emisores tras controles, 735 con prefiltro
   suficiente, 407 con divisa valorable y 328 excluidos por Rf pendiente. Presupuesto
   de 15 investigaciones: 10 valoraciones completas y 2 finalistas cuantitativas;

@@ -154,3 +154,26 @@ def test_fundamental_filters_use_canonical_five_year_cohorts_and_missing_does_no
     assert result['quantitative_eligible'] and result['business_metrics']['roiic_3y']==.15
     result=evaluate_analysis(issuer(),full,dict(policy,min_roiic_5y=.10))
     assert 'MIN_ROIIC_5Y' in result['filter_failures']
+
+
+def test_polling_observes_only_published_progress_snapshots(monkeypatch):
+    from api import discovery_jobs as jobs
+    from data import research_context
+    identifier='a'*32
+    monkeypatch.setattr(jobs,'JOBS',{identifier:{'id':identifier,'status':'running'}})
+    monkeypatch.setattr(research_context,'build_research_context',lambda _: {'macro':{'status':'OK'}})
+    monkeypatch.setattr(jobs,'discover',lambda **_: dict(items=[],prescreen={'eligible_count':0}))
+    monkeypatch.setattr(jobs,'recent_analyses',lambda _: {})
+    monkeypatch.setattr(jobs,'persist',lambda *args:None)
+    def execute(result,request,cache,notify):
+        result['deep_analyses'].append({'ticker':'UNPUBLISHED'})
+        assert jobs.status(identifier)['result']['deep_analyses']==[]
+        result['funnel']={'valued':0,'finalists':0}
+        notify()
+        assert jobs.status(identifier)['result']['deep_analyses']==[{'ticker':'UNPUBLISHED'}]
+        # Response objects must not mutate the next client's result either.
+        response=jobs.status(identifier);response['result']['deep_analyses'].clear()
+        assert len(jobs.status(identifier)['result']['deep_analyses'])==1
+    monkeypatch.setattr(jobs,'execute_research',execute)
+    jobs.run(identifier,dict(pages=1,filters={},research_budget=0,deep_count=0,rf_by_currency={},reuse_recent=True))
+    assert jobs.status(identifier)['status']=='complete'

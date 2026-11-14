@@ -141,10 +141,11 @@ def run(identifier,request):
         sequence.append(dict(stage='SECTOR_RELATIVE_PRESCREEN',at=datetime.now(timezone.utc).isoformat()))
         result['research_sequence']=sequence
         result['research_sample']=research_queue(result['items'],request['research_budget'] if request['deep_count'] else 0,request['rf_by_currency'])
-        with LOCK:JOBS[identifier].update(progress=.15,result=result,message='Prefiltro completo; valorando y reemplazando candidatas insuficientes')
+        with LOCK:JOBS[identifier].update(progress=.15,result=deepcopy(result),message='Prefiltro completo; valorando y reemplazando candidatas insuficientes')
         def notify():
             count=len(result['deep_analyses']);total=len(result['research_sample']['items'])
             with LOCK:JOBS[identifier].update(progress=.15+.8*count/max(total,1),
+                result=deepcopy(result),
                 message=f"{count}/{total} investigaciones · {result['funnel']['valued']} valoradas · {result['funnel']['finalists']} finalistas")
         execute_research(result,request,cache=recent_analyses(request['reuse_recent']),notify=notify)
         result['decision']='RESEARCH_ONLY'
@@ -152,6 +153,6 @@ def run(identifier,request):
         result['ranking_definition']='Índice de prioridad: valoración 30%, ratios sectoriales 25%, fragilidad del modelo 20%, riesgo histórico 15%, cobertura 10%. Pesos de política explícitos, no rentabilidad esperada ni probabilidad de éxito.'
         sequence.append(dict(stage='CANONICAL_VALUATION_STOCHASTIC_FILTERS_AND_CONSTRAINED_SHORTLIST',at=datetime.now(timezone.utc).isoformat()))
         persist(result,'discovery',identifier)
-        with LOCK:JOBS[identifier].update(status='complete',progress=1,message='Búsqueda finalizada; ranking, exclusiones y déficits disponibles',result=result)
+        with LOCK:JOBS[identifier].update(status='complete',progress=1,message='Búsqueda finalizada; ranking, exclusiones y déficits disponibles',result=deepcopy(result))
     except Exception as exc:
         with LOCK:JOBS[identifier].update(status='error',message=str(exc),error=type(exc).__name__)
