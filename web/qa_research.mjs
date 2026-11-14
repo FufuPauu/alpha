@@ -9,7 +9,7 @@ export async function checkResearch(root){
  const fixture=JSON.parse(await fs.readFile(root+'/reports/verification/tsla_warrant_research.json','utf8'));
  fixture.envelope.research=fixture.research;fixture.envelope.id='a'.repeat(32);
  const asset=JSON.parse(await fs.readFile(root+'/.cache/research-test-underlying.json','utf8'));
- const discovery=(JSON.parse(await fs.readFile(root+'/reports/verification/discovery_live.json','utf8')));
+ const discovery=(JSON.parse(await fs.readFile(root+'/reports/verification/discovery_v3_live.json','utf8')));
  const quality=JSON.parse(await fs.readFile(root+'/.cache/quality_ui_fixture.json','utf8'));
  const auditItems=(await fs.readFile(root+'/docs/AUDITORIA_100_PUNTOS.md','utf8')).split('\n').map(line=>line.split('|').map(x=>x.trim())).filter(c=>/^\d+$/.test(c[1]||'')).map(c=>({number:Number(c[1]),risk:c[2],status:c[3],evidence:c[4]}));
  const auditCounts=Object.fromEntries(['CORREGIDO','CUBIERTO','LIMITACION','NO_APLICA','REVISAR'].map(status=>[status,auditItems.filter(x=>x.status===status).length]));
@@ -92,6 +92,16 @@ export async function checkResearch(root){
  run("PM.scan=discoveryFixture;PM.quality=qualityFixture;PM.qualityId='x';view('manager')");
  assert(document.querySelectorAll('#quality-review tbody tr').length===62,'The quality view omits criteria');
  assert(document.querySelector('#discovery-form [name="rf_by_currency"]'),'Missing per-currency assumptions');
+ assert(document.querySelector('#discovery-form [name="research_budget"]'),'Research budget must be distinct from finalists');
+ assert(document.querySelector('#discovery-form [name="min_roiic_5y"]'),'Canonical ROIIC filter missing');
+ assert(document.querySelector('#company-discovery [href$="/excel"]'),'Discovery rows must expose individual Excel');
+ assert(document.querySelector('#discovery-risk-map'),'Valuation/risk scatter missing');
+ run("var screeningForm=document.querySelector('#discovery-form');screeningForm.elements.min_roiic_3y.value='12';screeningForm.elements.max_net_debt_to_ebitda.value='1.5';screeningForm.elements.min_roe.value='';screeningForm.elements.countries.value='es, us';");
+ const settings=run('discoveryPayload(screeningForm)');
+ assert(settings.filters.min_roiic_3y===.12&&settings.filters.max_net_debt_to_ebitda===1.5&&settings.filters.min_roe===null,'Percent, ratio or optional filter units changed');
+ assert(settings.filters.countries.join(',')==='ES,US','Country inputs must normalize ISO codes');
+ context.screeningSettings=settings;run('PM.discoverySettings=screeningSettings;renderManager();');
+ assert(document.querySelector('#discovery-form [name="min_roiic_3y"]').value==='12','Filter values reset after render');
  assert(document.querySelector('#quality-evidence-form [name="counterevidence"]'),'Subjective evidence has no falsifier');
  const editor=document.querySelector('#quality-evidence-form [name="claim"]');editor.value='Unsaved analyst text';
  Object.defineProperty(document,'activeElement',{value:editor,configurable:true});

@@ -4,9 +4,10 @@ from io import BytesIO
 import json
 from fastapi import APIRouter,HTTPException
 from fastapi.responses import Response
-from pydantic import BaseModel,ConfigDict,Field
+from pydantic import BaseModel,ConfigDict,Field,model_validator
 from financial_core.paper_manager import PaperManager
 from financial_core.sector_policy import sector_policy
+from financial_core.company_screening import ScreeningFilters
 
 router=APIRouter(prefix='/desk/manager',tags=['Paper portfolio'])
 
@@ -14,14 +15,28 @@ class DiscoveryRequest(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
     pages:int=Field(default=2,ge=1,le=5)
     deep_count:int=Field(default=10,ge=0,le=15)
+    research_budget:int=Field(default=30,ge=0,le=60)
+    simulations:int=Field(default=5000,ge=1000,le=50000)
+    filters:ScreeningFilters=Field(default_factory=ScreeningFilters)
+    reuse_recent:bool=True
     rf_by_currency:dict[str,float]=Field(default_factory=dict)
+
+    @model_validator(mode='after')
+    def adequate_budget(self):
+        if self.deep_count>self.research_budget:raise ValueError('El presupuesto debe cubrir el objetivo de finalistas')
+        return self
 
 @router.post('/discover',status_code=202)
 def discover_companies(request:DiscoveryRequest):
     from api.discovery_jobs import submit
+    from data.company_discovery import COUNTRIES
     import math,re
     if any(not re.fullmatch('[A-Z]{3}',k) or not math.isfinite(v) or not -.1<v<=.5 for k,v in request.rf_by_currency.items()):raise ValueError('Tipos anuales por ISO divisa, expresados en decimales, entre -10% y 50%')
-    return submit(request.pages,request.deep_count,request.rf_by_currency)
+    unsupported=set(request.filters.countries)-{c for countries in COUNTRIES.values() for c in countries}
+    if unsupported:raise ValueError('Países fuera del universo Europa/EEUU/emergentes de esta política: '+', '.join(sorted(unsupported)))
+    return submit(request.pages,request.deep_count,request.rf_by_currency,
+                  research_budget=request.research_budget,simulations=request.simulations,
+                  filters=request.filters.model_dump(),reuse_recent=request.reuse_recent)
 
 @router.get('/discover/{identifier}')
 def discovery_progress(identifier:str):

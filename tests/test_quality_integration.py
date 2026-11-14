@@ -22,6 +22,9 @@ def test_discovery_request_does_not_accept_nan_currency_assumptions():
         result=client.post('/desk/manager/discover',json=dict(pages=1,deep_count=0,rf_by_currency={'GBP':1.5}))
         assert result.status_code==400
         assert client.post('/desk/manager/discover',json=dict(pages=999,deep_count=0)).status_code==422
+        assert client.post('/desk/manager/discover',json=dict(deep_count=10,research_budget=5)).status_code==422
+        invalid_country=client.post('/desk/manager/discover',json=dict(deep_count=0,filters={'countries':['JP']}))
+        assert invalid_country.status_code==400 and 'universo' in invalid_country.json()['detail']
 
 def test_qualitative_review_is_versioned_and_never_becomes_machine_pass(monkeypatch,tmp_path):
     from api import desktop

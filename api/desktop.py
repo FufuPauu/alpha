@@ -162,7 +162,7 @@ def _equity_job(identifier,request):
         data=result["snapshot"]["data"]
         try:quant=market_statistics(data.get("price_history",[]),spot=result["price"],rf=ctx.assumptions.rf,seed=request.seed)
         except ValueError as exc:quant=dict(status="UNAVAILABLE",reason=str(exc))
-        result.update(id=identifier,quant=quant,data=data,name=ctx.assumptions.company)
+        result.update(id=identifier,quant=quant,data=data,name=ctx.assumptions.company,analysis_request=request.model_dump())
         apply_coverage(result)
         from reports.research_brief import build_report_readiness
         result["report_readiness"]=build_report_readiness(result)

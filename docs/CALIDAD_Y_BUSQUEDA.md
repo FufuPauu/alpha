@@ -2,11 +2,14 @@
 
 ## Recorrido en la aplicación
 
-1. Abre **Gestor simulado → Buscar empresas por región y calidad**.
-2. Elige 1–5 páginas por región/tramo (100 registros por página) y hasta 15
-   investigaciones profundas. Diez investigaciones buscan 6 europeas, 3 de EEUU
-   y 1 emergente; se reserva amplitud small/mid. Son cuotas de investigación,
-   no una cartera invertida ni pesos garantizados.
+1. Abre **Gestor simulado → Descubrir empresas**. No necesitas elegir tickers.
+2. Elige amplitud (hasta 4.500 filas antes de controles), objetivo de finalistas
+   (hasta 15), presupuesto de empresas a investigar (hasta 60) y trayectorias DCF
+   iniciales (1.000–50.000). Son parámetros distintos: una empresa fallida se
+   reemplaza dentro del presupuesto y no ocupa una plaza de finalista.
+   Diez finalistas tienen cuotas 6 Europa, 3 EEUU, 1 emergente y 6 value,
+   2 grandes fuera de value, 2 small/mid fuera de las anteriores. Son cuotas
+   por número para investigación, no pesos de una cartera ni compras aprobadas.
 3. El screener público de Financial Hub aporta candidatos, fechas, identidad,
    bolsa, divisa y ratios preliminares. Se recorren cursores, se filtran cotizaciones
    principales y se declaran truncamiento, errores y mercados sin traducción válida.
@@ -17,7 +20,10 @@
 4. El análisis profundo utiliza **el mismo orquestador** que Acciones, CLI y API:
    Yahoo + Financial Hub para cuentas y precio, convenciones, CAPM/WACC, FCFF/RI,
    Monte Carlo, controles, explicación de valoración y revisión empresarial.
-5. Abre el análisis, sus **62 criterios** o su PDF. Si falta Rf en una divisa
+5. Examina el embudo, el ranking, los motivos de exclusión y el mapa margen/riesgo.
+   Abre el análisis, sus **62 criterios**, PDF o **Excel individual**. Los análisis
+   parciales también permiten Excel de datos y controles, sin valoración inventada.
+   Si falta Rf en una divisa
    distinta de USD/EUR, aporta un supuesto explícito en `rf_by_currency` (JSON,
    tasas anuales en decimales). No se usa el tipo de otra moneda por defecto.
 6. Aporta hechos, interpretación, contraevidencia, URL y fecha para los juicios
@@ -30,10 +36,62 @@ por la bolsa de una cotización extranjera ni por exposición geográfica de ing
 Instrumentos duplicados se excluyen; clases con nombres coincidentes se agrupan
 de forma heurística y se contabilizan como potencial duplicado, sin certificar LEI.
 
-La búsqueda recorre capitalizaciones grandes y una banda small/mid de 50 millones
-a 10.000 millones EUR. No interpreta una pequeña capitalización, un PER bajo ni
-una caída como prueba de calidad o de value. El 60/20/20 de inversión se mantiene
-como objetivo posterior; no se inventan posiciones para rellenarlo.
+La búsqueda recorre tres bandas explícitas: grandes ≥10.000 millones, medianas
+2.000–10.000 millones y pequeñas desde el mínimo elegido hasta 2.000 millones EUR.
+Los límites de capitalización y países se envían al proveedor **antes de paginar**.
+Se consultan tres fuentes en paralelo, cada una con su sesión; si una falla,
+se conserva el resto y se declara la cobertura perdida. No es un universo mundial
+exhaustivo ni una muestra aleatoria: cada banda sigue ordenada por capitalización
+en la fuente. Las cuentas y cotizaciones gratuitas tampoco certifican datos PIT.
+
+## Filtros, ranking y validación estocástica
+
+El prefiltro usa percentiles con empates, preferentemente entre cinco o más
+empresas del mismo sector. Si faltan pares utiliza la familia financiera o
+industrial y lo declara. Calidad, crecimiento y múltiplos positivos contribuyen
+según pesos exportados por componente. La ausencia no se renormaliza para dar
+una nota perfecta con pocos datos. No hay puntos por tener más capitalización.
+Financieras usan ROE, margen neto, crecimiento, PER y P/B; no margen industrial
+ni EV/EBITDA. Estos ratios del proveedor son un prefiltro, no cuentas verificadas.
+
+Los filtros incluyen capitalización, país/sector, cobertura observada, ROE,
+crecimiento, margen de seguridad, fragilidad, rechazo MC, cobertura empresarial,
+volatilidad, ROIC−WACC mínimo de cinco FY, ROIIC 3/5 años, conversión de caja de
+cinco FY, deuda neta/EBITDA, cobertura de intereses y dependencia del terminal.
+Los filtros adicionales son opcionales; si se activan y falta su dato, no pasan.
+Los ratios industriales no se inventan para bancos. Las definiciones y valores
+de la revisión empresarial son los mismos que Acciones, PDF y Excel.
+
+El análisis profundo se ejecuta con dos trabajadores, intercalado entre regiones,
+penalización explícita por repetir sector y prioridad small/mid. Se reutilizan
+solo capturas completas del mismo día, de hasta seis horas, con código y petición
+idénticos. Una revisión con forecasts o Rf distinto no puede entrar silenciosamente.
+La reutilización se puede desactivar. Una divisa sin Rf disponible se declara
+antes de gastar una investigación; no se consume una plaza y se prueba otra empresa.
+
+El filtro final usa P10/P50/P90, fracción de valor DCF por debajo de spot,
+convergencia, rechazo y controles reales del orquestador. Las estadísticas de L4
+usan **todas las trayectorias aceptadas**, no las primeras 5.000 exportadas.
+El motor puede cuadruplicar las trayectorias iniciales durante la validación;
+no converger sigue siendo un resultado posible y visible. RI de financieras
+sin Monte Carlo de valoración conserva su análisis, pero no supera este filtro
+estocástico: no se sustituye por una simulación de precios de mercado.
+
+La prioridad posterior es un índice de política (0–100): valoración 30%, ratios
+sectoriales 25%, fragilidad 20%, riesgo histórico 15% y cobertura 10%. No está
+optimizado con rentabilidades futuras ni es una probabilidad de acierto.
+VALUE exige margen `1−spot/base` de al menos 30% por defecto y superar los otros
+filtros; para grandes/small-mid fuera de value el margen global es opcional.
+Un control matemático o nodo en FAIL, criterio empresarial crítico conocido
+fallido (salvo Q29, que define value) o MC insuficiente impide pasar los filtros.
+Los criterios críticos desconocidos **siguen pendientes** aunque se superen
+los cuantitativos; no se aprueba una compra por falta de evidencia.
+
+La lista final resuelve conjuntamente cuotas de región y estilo con una
+selección de máxima cardinalidad y después máxima puntuación. Se comprueba
+integralidad; no usa selección voraz que pueda bloquear una combinación factible.
+Si no existe una lista completa se muestran déficits, todos los análisis y sus
+exclusiones. No se rebajan los filtros ni se rellena con empresas no aptas.
 
 ## Qué se calcula automáticamente cuando existen datos
 
@@ -134,3 +192,22 @@ ventanas con FY duplicados, ROIIC con denominadores inválidos y borrado de text
 de análisis por el polling de búsquedas. NAV y P&L latente usan precios/FX fechados;
 una posición sin dato impide publicar un NAV total engañoso. La reserva fiscal se
 resta aparte una sola vez, sin convertir plusvalías latentes en efectivo disponible.
+
+### Comprobación del buscador estocástico (14 de noviembre de 2026)
+
+- 315 regresiones Python pasan localmente, incluyendo sector vs banca, ausencia
+  de datos, filtros antes de paginar, unidades, uso de todos los draws, criterios
+  críticos, rechazo/convergencia y selección simultánea de cuotas.
+- Prueba HTTP con Financial Hub: 751 emisores tras controles, 735 con prefiltro
+  suficiente, 407 con divisa valorable y 328 excluidos por Rf pendiente. Presupuesto
+  de 15 investigaciones: 10 valoraciones completas y 2 finalistas cuantitativas;
+  se conservan cinco análisis parciales y todos los motivos, sin forzar diez compras.
+  Son cifras de esa captura y filtros, no una lista permanente ni resultados bursátiles.
+- Repetir la petición reutilizó las 10 valoraciones compatibles. Las cinco parciales
+  se reintentaron; no se cachean como un éxito ni se reutilizan modelos de otro código.
+- Descarga HTTP real desde el ranking: PDF de 23 páginas y Excel de 20 hojas
+  legibles por pypdf/openpyxl. Los ficheros de esta prueba quedan en el directorio
+  local ignorado; no se publican capturas de cartera ni datos personales.
+- Integración DOM: ocho vistas, filtros porcentuales vs múltiplos, conservación
+  de valores, mapa de riesgo, 62 criterios, enlaces Excel/PDF y recuperación tras
+  fallar descargas. Es una prueba de integración, **no revisión visual de navegador**.

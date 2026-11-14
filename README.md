@@ -16,7 +16,10 @@ las compras autónomas y el aprendizaje de estrategia siguen pendientes.
 La [guía de búsqueda y calidad](docs/CALIDAD_Y_BUSQUEDA.md) explica el screener
 regional de Financial Hub, los 62 criterios compartidos con Acciones, los
 diagnósticos cuantitativos, la revisión de evidencias y los informes ampliados
-hasta 30 páginas. La cobertura observada se muestra sin convertir carencias
+hasta 30 páginas. La búsqueda distingue universo, presupuesto de investigación y
+finalistas; filtra por sector, cuentas, riesgo y Monte Carlo del núcleo compartido,
+reemplaza candidatas insuficientes y ofrece PDF/Excel desde el ranking.
+La cobertura observada se muestra sin convertir carencias
 en aprobaciones ni forzar compras por cuota.
 
 ## Abrir sin CMD

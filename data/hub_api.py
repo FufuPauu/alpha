@@ -108,8 +108,9 @@ class HubMarketClient(FinancialHubClient):
         params=dict(countries=','.join(sorted(set(countries))),primaryOnly="true",sort="marketCap",direction=direction,pageSize=100)
         if cap_range is not None:
             low,high=cap_range
-            if not 0<low<high:raise ValueError('Invalid capitalization range')
-            params.update(minMarketCap=low,maxMarketCap=high)
+            if low<=0 or high is not None and high<=low:raise ValueError('Invalid capitalization range')
+            params['minMarketCap']=low
+            if high is not None:params['maxMarketCap']=high
         rows=[];sources=[];cursor=None;seen=set();complete=False;total=None
         for _ in range(pages):
             response=self.get('/screeners/equities',dict(params,**({'cursor':cursor} if cursor else {})),ttl=3600,refresh=refresh)
