@@ -15,12 +15,15 @@ from tempfile import NamedTemporaryFile
 import requests
 from data.financial_hub import FinancialHubClient, number, BASE
 
-ALIASES={"MC":"XMAD","PA":"XPAR","DE":"XETR","L":"XLON","AS":"XAMS","MI":"XMIL","SW":"XSWX","TO":"XTSE"}
+ALIASES={"MC":"XMAD","PA":"XPAR","DE":"XETR","L":"XLON","AS":"XAMS","MI":"XMIL","SW":"XSWX","TO":"XTSE",
+ "BR":"XBRU","HE":"XHEL","ST":"XSTO","CO":"XCSE","OL":"XOSL","LS":"XLIS","WA":"XWAR","VI":"XWBO",
+ "HK":"XHKG","TW":"XTAI","KS":"XKRX","SS":"XSHG","SZ":"XSHE","SA":"BVMF","JO":"XJSE","MX":"XMEX","NS":"XNSE"}
 YAHOO_SUFFIX={v:k for k,v in ALIASES.items()}
 MAPPING={
  "revenue":("total_revenue","statement_total_revenues_template_specific"), "ebit":("statement_operating_income","ebit"),
  "net_income":("net_income",), "common_net_income":("statement_net_income_to_common_excl_extra_items","net_income"),
  "gross_profit":("gross_profit",),"sga":("statement_selling_general_and_admin_expenses_summary_subtotal",),
+ "research_and_development":("research_and_dev",),"trade_payables":("accounts_payable",),
  "pretax_income":("statement_ebt_incl_unusual_items",),"income_tax":("statement_income_tax_expense",),
  "operating_cashflow":("cash_f_operating_activities",),"capex":("capital_expenditures",),
  "depreciation":("cash_flow_deprecation_n_amortization",),"sbc":("cashflow_statement_stock_based_total",),
@@ -98,11 +101,35 @@ class HubMarketClient(FinancialHubClient):
             rows.append(value)
         return rows
 
+    def screener(self,countries,*,pages=2,direction="desc",refresh=False,cap_range=None):
+        """Cursor pagination of public primary listings; no credentials or synthetic universe."""
+        if not 1<=pages<=10 or direction not in {"asc","desc"}:raise ValueError("Screener pages 1..10 and asc/desc required")
+        if not countries or any(not re.fullmatch(r"[A-Z]{2}",c) for c in countries):raise ValueError("ISO countries required")
+        params=dict(countries=','.join(sorted(set(countries))),primaryOnly="true",sort="marketCap",direction=direction,pageSize=100)
+        if cap_range is not None:
+            low,high=cap_range
+            if not 0<low<high:raise ValueError('Invalid capitalization range')
+            params.update(minMarketCap=low,maxMarketCap=high)
+        rows=[];sources=[];cursor=None;seen=set();complete=False;total=None
+        for _ in range(pages):
+            response=self.get('/screeners/equities',dict(params,**({'cursor':cursor} if cursor else {})),ttl=3600,refresh=refresh)
+            sources.append({k:response.get(k) for k in ('source','params','status','retrieved_at','reason')})
+            if response['status']!='OK':break
+            payload=response.get('payload',{});data=response.get('data');total=payload.get('total')
+            if not isinstance(data,list):raise ValueError('Unexpected screener schema')
+            rows.extend(r for r in data if isinstance(r,dict))
+            cursor=payload.get('nextCursor')
+            if not cursor:complete=True;break
+            if cursor in seen:raise ValueError('Repeated screener cursor; stopped instead of duplicating pages')
+            seen.add(cursor)
+        return dict(rows=rows,sources=sources,complete=complete,total_reported=total,next_cursor_available=bool(cursor))
+
     def resolve(self,ticker,*,refresh=False):
         if not re.fullmatch(r"[A-Za-z0-9^][A-Za-z0-9.\-]{0,24}",ticker):raise ValueError("Invalid symbol")
         ticker=ticker.upper();suffix=ticker.rsplit(".",1)[-1]
         mic=ALIASES.get(suffix)
         query=ticker.rsplit(".",1)[0] if mic else ticker.replace("-",".")
+        if mic=="XHKG" and query.isdigit():query=str(int(query))
         rows=self.search(query,refresh=refresh)
         candidates=[r for r in rows if r.get("symbol","").upper() in {query,ticker} and (not mic or r.get("mic")==mic)]
         if not mic:

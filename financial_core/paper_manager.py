@@ -68,9 +68,12 @@ class PaperManager:
             try:date=datetime.fromisoformat(str(row['date']).replace('Z','+00:00'))
             except (ValueError,TypeError):raise ValueError('Fecha de evidencia inválida')
             if date.tzinfo is None or not 0<=(now-date).total_seconds()<=7*86400:raise ValueError('Evidencia futura, antigua o sin zona horaria')
-        price,fee=money(price_eur),money(fees_eur)
-        if price<=0 or fee<0:raise ValueError('Precio positivo y comisiones no negativas')
-        payload=dict(ticker=ticker.upper(),quantity=quantity,price_cents=price,fees_cents=fee,region=region,style=style,analysis_id=analysis_id,thesis=thesis,checks=checks,side=side)
+        price,fee=Decimal(str(price_eur)),money(fees_eur)
+        if not price.is_finite() or price<=0 or fee<0:raise ValueError('Precio positivo y comisiones no negativas')
+        # Round the cash settlement once, not every unit price. Sub-cent shares
+        # and EUR FX conversions otherwise create a systematic P&L error.
+        total=money(price*quantity)
+        payload=dict(ticker=ticker.upper(),quantity=quantity,price_eur_exact=str(price),fees_cents=fee,region=region,style=style,analysis_id=analysis_id,thesis=thesis,checks=checks,side=side)
         fingerprint=hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
@@ -78,7 +81,9 @@ class PaperManager:
             if prior:
                 if json.loads(prior[0])['fingerprint']!=fingerprint:raise ValueError('Identificador reutilizado con una orden distinta')
                 return self.state(db)
-            state=self.state(db);cash=money(state['cash_eur']);total=price*quantity
+            state=self.state(db);cash=money(state['cash_eur'])
+            classifications=db.execute('SELECT region,style FROM lots WHERE ticker=?',(payload['ticker'],)).fetchall()
+            if side=='BUY' and any(r['region']!=region or r['style']!=style for r in classifications):raise ValueError('No se puede reclasificar el mismo activo para eludir límites; requiere una revisión explícita')
             if side=='BUY':
                 if total+fee>money(state['available_eur']):raise ValueError('Efectivo insuficiente después de reserva fiscal')
                 existing=[dict(r) for r in db.execute('SELECT * FROM lots WHERE remaining>0')]

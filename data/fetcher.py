@@ -211,6 +211,8 @@ class DataFetcher:
             "retained_earnings": (balance, ("Retained Earnings",)), "interest": (income, ("Interest Expense",)),
             "diluted_shares": (income, ("Diluted Average Shares",)), "basic_shares": (income, ("Basic Average Shares",)),
             "income_tax":(income,("Tax Provision",)),"pretax_income":(income,("Pretax Income",)),
+            "research_and_development":(income,("Research And Development",)),
+            "trade_payables":(balance,("Accounts Payable",)),
             "short_term_investments":(balance,("Other Short Term Investments",)),
             "long_term_investments":(balance,("Investments And Advances","Long Term Equity Investment",)),
             "common_equity":(balance,("Common Stock Equity","Stockholders Equity")),

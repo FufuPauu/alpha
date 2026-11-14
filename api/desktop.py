@@ -236,6 +236,8 @@ def analysis(identifier:str):
     result["report_readiness"]=build_report_readiness(result)
     from financial_core.sector_policy import sector_policy
     result["sector_policy"]=sector_policy(result)
+    from financial_core.business_quality import build_business_quality
+    result['business_quality']=build_business_quality(result)
     return result
 
 

@@ -106,7 +106,7 @@ def test_export_pdf_page_count_and_workbook(result, tmp_path):
     path = export_analysis(result, tmp_path)
     pdf = next(path.glob("*_full_report.pdf")).read_bytes()
     assert pdf.startswith(b"%PDF")
-    assert 10 <= len(re.findall(rb"/Type\s*/Page\b", pdf)) <= 15
+    assert 10 <= len(re.findall(rb"/Type\s*/Page\b", pdf)) <= 30
     assert next(path.glob("*.xlsx")).read_bytes().startswith(b"PK")
     assert json.loads((path/"summary.json").read_text(encoding="utf-8"))["final"] == result["final"]
     assert (path/"charts"/"plotly.min.js").exists()

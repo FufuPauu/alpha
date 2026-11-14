@@ -119,6 +119,13 @@ def analyze(context: AnalysisContext) -> dict:
                   limitations=["Research, sin ejecución automática de órdenes.",
                     "Las valoraciones no son predicciones calibradas ni garantizan error del 2%.",
                     "Sin datos no se ejecuta la capa; revisar estados, procedencia y cobertura."])
+    from financial_core.business_quality import build_business_quality
+    from financial_core.sector_policy import sector_policy
+    result=jsonable(result)
+    from valuation.explanation import build_valuation_explanation
+    result['valuation_explanation']=build_valuation_explanation(result)
+    result['business_quality']=build_business_quality(result)
+    result['sector_policy']=sector_policy(result)
     return jsonable(result)
 
 

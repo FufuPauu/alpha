@@ -13,6 +13,12 @@ reserva fiscal, política sectorial, seguimiento local de listas y dossier de
 fármacos con fuentes primarias. Está en fase de investigación y alertas;
 las compras autónomas y el aprendizaje de estrategia siguen pendientes.
 
+La [guía de búsqueda y calidad](docs/CALIDAD_Y_BUSQUEDA.md) explica el screener
+regional de Financial Hub, los 62 criterios compartidos con Acciones, los
+diagnósticos cuantitativos, la revisión de evidencias y los informes ampliados
+hasta 30 páginas. La cobertura observada se muestra sin convertir carencias
+en aprobaciones ni forzar compras por cuota.
+
 ## Abrir sin CMD
 
 Haz doble clic en **Finding Alphas - PLAY** en el escritorio, o en

@@ -10,6 +10,95 @@ from financial_core.sector_policy import sector_policy
 
 router=APIRouter(prefix='/desk/manager',tags=['Paper portfolio'])
 
+class DiscoveryRequest(BaseModel):
+    model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
+    pages:int=Field(default=2,ge=1,le=5)
+    deep_count:int=Field(default=10,ge=0,le=15)
+    rf_by_currency:dict[str,float]=Field(default_factory=dict)
+
+@router.post('/discover',status_code=202)
+def discover_companies(request:DiscoveryRequest):
+    from api.discovery_jobs import submit
+    import math,re
+    if any(not re.fullmatch('[A-Z]{3}',k) or not math.isfinite(v) or not -.1<v<=.5 for k,v in request.rf_by_currency.items()):raise ValueError('Tipos anuales por ISO divisa, expresados en decimales, entre -10% y 50%')
+    return submit(request.pages,request.deep_count,request.rf_by_currency)
+
+@router.get('/discover/{identifier}')
+def discovery_progress(identifier:str):
+    from api.discovery_jobs import status
+    return status(identifier)
+
+@router.get('/discover')
+def latest_discovery():
+    from api.discovery_jobs import latest
+    return latest()
+
+@router.get('/quality/{identifier}')
+def quality(identifier:str):
+    from api.desktop import analysis
+    return analysis(identifier)['business_quality']
+
+class QualityEvidence(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    criterion:str
+    claim:str=Field(min_length=10,max_length=3000)
+    counterevidence:str=Field(min_length=10,max_length=3000)
+    source:str=Field(max_length=2000)
+    date:str
+
+def persist_research_revision(result,identifier):
+    from copy import deepcopy
+    from hashlib import sha256
+    from uuid import uuid4
+    from valuation.serialization import dumps
+    from api.desktop import persist,timestamp
+    from financial_core.business_quality import build_business_quality
+    result.setdefault('snapshot',{})['data']=deepcopy(result['data'])
+    result['business_quality']=build_business_quality(result);result['parent_analysis_id']=identifier
+    result['research_revision_at']=timestamp()
+    result.setdefault('reproducibility',{})['snapshot_sha256']=sha256(dumps(result['snapshot']).encode()).hexdigest()
+    new_id=uuid4().hex;result['id']=new_id
+    result['downloads']={k:'/desk/analyses/'+new_id+'/'+k for k in result.get('downloads',{})}
+    persist(result,'equity',new_id)
+    return dict(id=new_id,parent_analysis_id=identifier,quality=result['business_quality'],status='REVIEW_REQUIRED',definition='Inputs/opinión del analista; no aprobación automática. Snapshot original conservado.')
+
+class QuantInputs(BaseModel):
+    model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
+    inputs:dict
+    sources:dict=Field(default_factory=dict)
+
+@router.post('/quant/{identifier}')
+def quant_inputs(identifier:str,request:QuantInputs):
+    from copy import deepcopy
+    from api.desktop import captured
+    from financial_core.business_quality import build_business_quality
+    if not request.inputs or set(request.inputs)-{'ff6','intangibles','operating_leverage','covenants'}:raise ValueError('Modelos válidos: ff6, intangibles, operating_leverage, covenants')
+    result=deepcopy(captured(identifier,'equity')['result']);data=result.get('data') or result['snapshot']['data']
+    data['business_quant_inputs']=request.inputs;data['business_quant_sources']=request.sources;result['data']=data
+    quality=build_business_quality(result)
+    invalid=[r['definition'] for r in quality['criteria'] if str(r['definition']).startswith('Inputs rechazados:')]
+    if invalid:raise ValueError('; '.join(invalid))
+    return persist_research_revision(result,identifier)
+
+@router.post('/evidence/{identifier}')
+def review_evidence(identifier:str,request:QualityEvidence):
+    from copy import deepcopy
+    from urllib.parse import urlsplit
+    from api.desktop import captured,persist,timestamp
+    from financial_core.business_quality import build_business_quality
+    result=deepcopy(captured(identifier,'equity')['result'])
+    q=build_business_quality(result)
+    if request.criterion not in {c['id'] for c in q['criteria']}:raise ValueError('Criterio no reconocido')
+    url=urlsplit(request.source)
+    if url.scheme not in {'http','https'} or not url.hostname or url.username or url.password:raise ValueError('URL de fuente pública sin credenciales requerida')
+    try:day=datetime.fromisoformat(request.date.replace('Z','+00:00'))
+    except ValueError:raise ValueError('Fecha ISO de publicación requerida')
+    if day.tzinfo is None or day>datetime.now(timezone.utc):raise ValueError('Fecha con zona horaria y no futura requerida')
+    evidence=dict(request.model_dump(),origin='ANALYST_ASSERTION_UNVERIFIED',recorded_at=timestamp())
+    data=result.get('data') or result['snapshot']['data'];data.setdefault('quality_evidence',{})[request.criterion]=evidence
+    result['data']=data
+    return persist_research_revision(result,identifier)
+
 class WatchRequest(BaseModel):
     model_config=ConfigDict(extra='forbid')
     enabled:bool
@@ -41,7 +130,11 @@ class Ticket(BaseModel):
     checks:dict
 
 @router.get('')
-def state():return PaperManager().state()
+def state():
+    state=PaperManager().state()
+    from data.portfolio_marks import mark_portfolio
+    state['marks']=mark_portfolio(state)
+    return state
 
 @router.post('/tickets')
 def ticket(request:Ticket):
@@ -50,18 +143,25 @@ def ticket(request:Ticket):
     if result.get('ticker')!=request.ticker.upper():raise HTTPException(422,'El análisis no corresponde al ticker')
     if result.get('status')!='COMPLETE' or legacy_financial_model(result):raise HTTPException(422,'Recalcula un análisis completo con el motor actual')
     if request.side=='BUY' and not sector_policy(result)['automated_purchase_allowed']:raise HTTPException(422,'Falta evidencia sectorial. Registrar PASS manual no sustituye sus fuentes en el análisis.')
+    if request.side=='BUY':
+        from financial_core.business_quality import build_business_quality
+        if build_business_quality(result)['decision']!='REVIEW_CANDIDATE':raise HTTPException(422,'Criterios empresariales críticos pendientes; el prefiltro no autoriza una compra')
     return PaperManager().trade(**request.model_dump())
 
 @router.get('/candidates')
 def candidates():
     from api.desktop import CACHE,captured,legacy_financial_model
-    rows=[]
+    from financial_core.business_quality import build_business_quality
+    rows=[];seen=set()
     for path in sorted(CACHE.glob('*.json'),key=lambda p:p.stat().st_mtime,reverse=True):
         try:
             item=captured(path.stem,'equity')['result'];policy=sector_policy(item)
+            if item.get('ticker') in seen:continue
+            seen.add(item.get('ticker'))
+            quality=build_business_quality(item)
             if legacy_financial_model(item):policy['automated_purchase_allowed']=False
             rows.append(dict(id=path.stem,ticker=item.get('ticker'),status=item.get('status'),sector=policy,
-                upside=item.get('final',{}).get('upside'),pdf='/desk/analyses/'+path.stem+'/pdf',
+                upside=item.get('final',{}).get('upside'),pdf='/desk/analyses/'+path.stem+'/pdf',quality=quality['summary'],quality_decision=quality['decision'],
                 reason='Revisión de evidencias antes de operar; ranking de valoración no es rentabilidad esperada'))
         except HTTPException:continue
         if len(rows)>=100:break
@@ -92,5 +192,6 @@ def drug_pdf(identifier:str,analysis_id:str|None=None):
         writer=PdfWriter()
         for block in (build_layer_report(result),content):
             for page in PdfReader(BytesIO(block)).pages:writer.add_page(page)
+        if len(writer.pages)>30:raise HTTPException(422,'La combinación supera 30 páginas; descarga el dossier del fármaco como anexo separado')
         output=BytesIO();writer.write(output);content=output.getvalue()
     return Response(content,media_type='application/pdf',headers={'Content-Disposition':'attachment; filename="Finding_Alphas_farmaco.pdf"'})

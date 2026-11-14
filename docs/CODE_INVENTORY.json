@@ -1,5 +1,5 @@
 {
-  "python_files": 192,
+  "python_files": 202,
   "functional_or_package_files": [
     "launcher.py",
     "main.py",
@@ -9,6 +9,7 @@
     "api\\app.py",
     "api\\company_research.py",
     "api\\desktop.py",
+    "api\\discovery_jobs.py",
     "api\\instrument_lab.py",
     "api\\layer_analysis.py",
     "api\\paper_manager.py",
@@ -36,6 +37,7 @@
     "dashboard\\workspace.py",
     "dashboard\\__init__.py",
     "data\\company_data.py",
+    "data\\company_discovery.py",
     "data\\contracts.py",
     "data\\derivatives_research.py",
     "data\\drug_research.py",
@@ -45,6 +47,7 @@
     "data\\free_sources.py",
     "data\\hub_api.py",
     "data\\macro_fetcher.py",
+    "data\\portfolio_marks.py",
     "data\\research_context.py",
     "data\\research_service.py",
     "data\\warrant_service.py",
@@ -62,6 +65,8 @@
     "feature_factory\\__init__.py",
     "feature_selection\\__init__.py",
     "financial_core\\accounting.py",
+    "financial_core\\advanced_business.py",
+    "financial_core\\business_quality.py",
     "financial_core\\capital.py",
     "financial_core\\conventions.py",
     "financial_core\\dcf_sampling.py",
@@ -98,6 +103,7 @@
     "portfolio_optimizer\\optimizer.py",
     "portfolio_optimizer\\__init__.py",
     "regime_detection\\__init__.py",
+    "reports\\business_quality_report.py",
     "reports\\company_workbook.py",
     "reports\\comparison_bundle.py",
     "reports\\drug_report.py",
@@ -131,7 +137,9 @@
     "subjectivity\\__init__.py",
     "tests\\test_audit_and_report_contract.py",
     "tests\\test_browser_assets.py",
+    "tests\\test_business_quality.py",
     "tests\\test_company_data_coherence.py",
+    "tests\\test_company_discovery.py",
     "tests\\test_comparison_bundles.py",
     "tests\\test_coverage_and_limits.py",
     "tests\\test_cross_layer_nodes.py",
@@ -153,6 +161,8 @@
     "tests\\test_paper_manager.py",
     "tests\\test_paper_watch.py",
     "tests\\test_pipeline_causality_audit.py",
+    "tests\\test_portfolio_marks.py",
+    "tests\\test_quality_integration.py",
     "tests\\test_research_pipeline.py",
     "tests\\test_research_workbench.py",
     "tests\\test_risk_dependence_and_policy.py",
@@ -1324,5 +1334,5 @@
       "references": []
     }
   ],
-  "python_files_remaining": 192
+  "python_files_remaining": 202
 }

@@ -38,3 +38,10 @@ def test_pharma_and_mines_do_not_claim_generic_dcf_is_complete():
     for industry,key in [('Biotechnology','pharma'),('Drug Manufacturers - General','pharma'),('Gold Mining','mining'),('Aerospace & Defense','defense')]:
         p=sector_policy(dict(status='COMPLETE',data={'company_profile':{'industry':industry}}))
         assert p['family']==key and not p['automated_purchase_allowed'] and p['missing']
+
+def test_subcent_unit_prices_round_only_once_and_classification_cannot_evade_caps(tmp_path):
+    m=PaperManager(tmp_path/'m.sqlite')
+    m.trade(**order(price_eur=1.005,quantity=2,fees_eur=0))
+    assert m.state()['cash_eur']==24997.99
+    assert m.state()['lots'][0]['cost']==201
+    with pytest.raises(ValueError,match='reclasificar'):m.trade(**order(request_id='changed',region='USA'))

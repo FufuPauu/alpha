@@ -28,8 +28,9 @@ def cycle(tickers):
                 if STOP.wait(1):return rows
             if observed['status']!='complete':raise ValueError('Análisis incompleto o tiempo de espera excedido')
             result=analysis(submitted['id']);policy=result['sector_policy']
+            quality=result.get('business_quality',{})
             rows.append(dict(ticker=ticker,analysis_id=submitted['id'],status=result['status'],upside=result.get('final',{}).get('upside'),
-                action='REVIEW',sector_missing=policy['missing'],reason='Revisar fuentes, noticias y exposición antes de decidir. El monitor no convierte el upside en una orden.'))
+                action='REVIEW',sector_missing=policy['missing'],quality_summary=quality.get('summary'),critical_pending=quality.get('summary',{}).get('critical_pending',[]),reason='Revisar fuentes, noticias y exposición antes de decidir. El monitor no convierte el upside en una orden.'))
         except Exception as exc:rows.append(dict(ticker=ticker,status='UNAVAILABLE',reason=str(exc),action='BLOCKED'))
     return rows
 

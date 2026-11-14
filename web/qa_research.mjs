@@ -9,6 +9,8 @@ export async function checkResearch(root){
  const fixture=JSON.parse(await fs.readFile(root+'/reports/verification/tsla_warrant_research.json','utf8'));
  fixture.envelope.research=fixture.research;fixture.envelope.id='a'.repeat(32);
  const asset=JSON.parse(await fs.readFile(root+'/.cache/research-test-underlying.json','utf8'));
+ const discovery=(JSON.parse(await fs.readFile(root+'/reports/verification/discovery_live.json','utf8')));
+ const quality=JSON.parse(await fs.readFile(root+'/.cache/quality_ui_fixture.json','utf8'));
  const auditItems=(await fs.readFile(root+'/docs/AUDITORIA_100_PUNTOS.md','utf8')).split('\n').map(line=>line.split('|').map(x=>x.trim())).filter(c=>/^\d+$/.test(c[1]||'')).map(c=>({number:Number(c[1]),risk:c[2],status:c[3],evidence:c[4]}));
  const auditCounts=Object.fromEntries(['CORREGIDO','CUBIERTO','LIMITACION','NO_APLICA','REVISAR'].map(status=>[status,auditItems.filter(x=>x.status===status).length]));
  const calls=[],plots=[],createdURLs=[];
@@ -24,6 +26,8 @@ export async function checkResearch(root){
    if(path.startsWith('/desk/derivatives/underlying'))body=asset;
    if(path==='/desk/warrants')body=fixture.envelope;
    if(path==='/desk/matrix')body=context.matrixFixture;
+   if(path==='/desk/manager/discover'&&options.method==='POST')body={id:'d'.repeat(32),status:'running'};
+   if(path==='/desk/manager/discover/'+'d'.repeat(32))body={...discovery,status:'complete',id:'d'.repeat(32)};
    if(path.startsWith('/desk/matrix-view/'))body={data:[{type:'scatter3d',x:[0],y:[0],z:[0]}],layout:{}};
    return {ok:true,status:200,json:async()=>body};}};
  vm.createContext(context);
@@ -84,6 +88,16 @@ export async function checkResearch(root){
  assert(run("localDownloadUrl('https://foreign.example/file')")===null,'Foreign download intercepted');
  assert(run("localDownloadUrl('blob:http://127.0.0.1:8517/qa')")===null,'Blob recursively intercepted');
  assert(run("localDownloadUrl('/desk/export-test/excel?a=1&b=2',false)")==='http://127.0.0.1:8517/desk/export-test/excel?a=1&b=2','Download query was HTML-encoded in the request');
+ context.discoveryFixture=discovery;context.qualityFixture=quality;
+ run("PM.scan=discoveryFixture;PM.quality=qualityFixture;PM.qualityId='x';view('manager')");
+ assert(document.querySelectorAll('#quality-review tbody tr').length===62,'The quality view omits criteria');
+ assert(document.querySelector('#discovery-form [name="rf_by_currency"]'),'Missing per-currency assumptions');
+ assert(document.querySelector('#quality-evidence-form [name="counterevidence"]'),'Subjective evidence has no falsifier');
+ const editor=document.querySelector('#quality-evidence-form [name="claim"]');editor.value='Unsaved analyst text';
+ Object.defineProperty(document,'activeElement',{value:editor,configurable:true});
+ await run("PM.scanId='d'.repeat(32);pollDiscovery()");
+ assert(document.querySelector('#quality-evidence-form [name="claim"]').value==='Unsaved analyst text','Polling erased subjective work');
+ Object.defineProperty(document,'activeElement',{value:document.body,configurable:true});
  let savedViews=0;
  for(const file of (await fs.readdir(root+'/.cache/terminal')).filter(name=>name.endsWith('.json'))){
   const saved=JSON.parse(await fs.readFile(root+'/.cache/terminal/'+file,'utf8'));context.savedResult=saved.result;
@@ -92,5 +106,5 @@ export async function checkResearch(root){
    assert(!document.querySelector('#main').textContent.includes('undefined'),file+': undefined in '+tab);savedViews++;
   }
  }
- return {checks:'PASS',scripts,views:8,saved_equity_views:savedViews,guided_warrant_steps:5,audit_rows:auditItems.length,matrix_policy_and_rate_units:true,download_success_and_recovery:true,underlying:asset.ticker,models:fixture.research.model_comparison.length,plot_calls:plots.length,all_pairs:6,all_triples:4,browser_verified:false};
+ return {checks:'PASS',scripts,views:8,saved_equity_views:savedViews,guided_warrant_steps:5,audit_rows:auditItems.length,quality_criteria:62,discovery_and_unsaved_evidence:true,matrix_policy_and_rate_units:true,download_success_and_recovery:true,underlying:asset.ticker,models:fixture.research.model_comparison.length,plot_calls:plots.length,all_pairs:6,all_triples:4,browser_verified:false};
 }

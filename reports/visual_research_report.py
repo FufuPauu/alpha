@@ -349,7 +349,8 @@ def build_layer_report(result):
         selected=[v for v in implied if v.get('id') in {'discount_rate','terminal_growth'}][:2]
         b.table(['Hipótesis aislada','Resultado','Estado'],[(v.get('label'),pct(v.get('value')) if v.get('unit')=='fraction' else fmt(v.get('value')),'Solución en rango' if v.get('status')=='SOLVED' else 'Sin solución en rango') for v in selected],widths=[CONTENT-210,85,125])
         b.p("Cada solución mantiene los demás inputs. No demuestra que la hipótesis resultante sea defendible ni identifica una previsión única.",small=True,max_h=35)
-    b.callout("Separar tres causas: datos incorrectos, hipótesis conservadoras y precio que descuenta expectativas mayores. Un downside común entre empresas no prueba por sí solo un error aritmético.",GOLD)
+    # The executive page already states this interpretation limit. Avoid a
+    # repeated callout crowding out the model-specific reverse-DCF table.
     # 03 - Business model and cash model.
     b.start("Perfil y modelo de negocio",profile.get('name') or result.get('ticker',''),"EMPRESA / 03")
     b.table(["Sector / industria","País","Empleados"],[[str(profile.get('sector') or 'N/D')+' / '+str(profile.get('industry') or 'N/D'),profile.get('country') or 'N/D',fmt(profile.get('employees'),0)]],widths=[CONTENT-175,65,110])
@@ -403,7 +404,7 @@ def build_layer_report(result):
         b.line([p.get('date','') for p in dated],[(policy.get('name','Tipo de política'),[p.get('value') for p in dated])],height=140,unit='Porcentaje. '+str(macro.get('region',''))+'; fecha y frecuencia de la serie original.')
     b.section("Mapa de transmisión")
     b.table(["Shock condicionado","Canal","Qué revisar"],[("Tipos más altos","Descuento; financiación y coste de oportunidad.","Sensibilidad de Ke/WACC; vencimientos, coste marginal y capital."),("Menor actividad","Volumen, mezcla y riesgo de crédito.","Ingresos, márgenes, provisiones y elasticidad de demanda."),("Inflación / divisas","Costes, precios e inversión de reposición.","Capacidad de trasladar costes y descalce de moneda.")],widths=[113,180,CONTENT-293])
-    b.callout("El contexto macro describe información fechada y canales. La capa macro solo puede ejecutarse con sus dependencias; estos comentarios no la convierten en un modelo calibrado de predicción.")
+    b.p("Contexto macro fechado, separado del rating: estos canales no constituyen un predictor calibrado.",small=True,max_h=28)
     # 06 - Financial evolution.
     b.start("Evolución económico-financiera","Resumen de FY comparables. Los estados completos y el linaje quedan en el anexo separado.","FINANZAS / 06")
     b.line(years,[("Ingresos",[value(r,'revenue')/scale if value(r,'revenue') is not None else None for r in statements]),("Beneficio neto" if bank else "EBIT",[value(r,'net_income' if bank else 'ebit')/scale if value(r,'net_income' if bank else 'ebit') is not None else None for r in statements])],height=183,unit="Millones "+currency,zero=True)

@@ -8,6 +8,13 @@ faltan candidatos o evidencias. Máximo inicial por empresa: 10%.
 
 ## Disponible
 
+La ampliación actual se documenta en [Búsqueda y calidad](CALIDAD_Y_BUSQUEDA.md):
+screener regional real, investigación profunda 6/3/1 para una muestra de diez,
+62 requisitos integrados en el orquestador compartido, opiniones versionadas,
+NAV con FX fechado y PDF con cálculos hasta 30 páginas. Continúa sin selección
+exhaustiva ni ejecución autónoma; los candidatos sin evidencias críticas permanecen
+en investigación.
+
 - Pantalla **Gestor simulado** y API `/desk/manager`.
 - Libro SQLite persistente bajo `.cache/manager`, separado del código publicado.
 - Tickets simulados idempotentes, transacciones atómicas, posiciones long-only,

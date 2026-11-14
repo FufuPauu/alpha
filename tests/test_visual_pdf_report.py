@@ -16,7 +16,7 @@ def test_report_has_visual_synthesis_and_separate_raw_appendix():
     result=analyze(demo_context(ValuationConfig(simulations=100)))
     report=build_layer_report(result)
     appendix=build_financial_appendix(result)
-    assert 10<=len(re.findall(rb'/Type\s*/Page\b',report))<=15
+    assert 10<=len(re.findall(rb'/Type\s*/Page\b',report))<=30
     assert len(re.findall(rb'/Type\s*/Page\b',appendix))>=2
     pypdf=pytest.importorskip('pypdf')
     pages=pypdf.PdfReader(BytesIO(report)).pages
