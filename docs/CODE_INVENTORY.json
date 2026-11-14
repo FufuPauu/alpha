@@ -1,0 +1,1405 @@
+{
+  "python_files": 197,
+  "functional_or_package_files": [
+    "launcher.py",
+    "main.py",
+    "alpha_generator\\alpha_repository.py",
+    "alpha_generator\\signals.py",
+    "alpha_generator\\__init__.py",
+    "api\\app.py",
+    "api\\company_research.py",
+    "api\\desktop.py",
+    "api\\instrument_lab.py",
+    "api\\layer_analysis.py",
+    "api\\pipeline_jobs.py",
+    "api\\request_limits.py",
+    "api\\schemas.py",
+    "api\\__init__.py",
+    "automl\\__init__.py",
+    "backtesting\\engine.py",
+    "backtesting\\__init__.py",
+    "config\\logging_config.py",
+    "config\\settings.py",
+    "config\\valuation.py",
+    "dashboard\\app.py",
+    "dashboard\\company_page.py",
+    "dashboard\\comparison_page.py",
+    "dashboard\\dcf_page.py",
+    "dashboard\\equity_page.py",
+    "dashboard\\equity_view.py",
+    "dashboard\\financial_lab.py",
+    "dashboard\\markets_page.py",
+    "dashboard\\research_page.py",
+    "dashboard\\warrants_page.py",
+    "dashboard\\workspace.py",
+    "dashboard\\__init__.py",
+    "data\\company_data.py",
+    "data\\contracts.py",
+    "data\\derivatives_research.py",
+    "data\\fetcher.py",
+    "data\\financial_hub.py",
+    "data\\forecast_inputs.py",
+    "data\\free_sources.py",
+    "data\\hub_api.py",
+    "data\\macro_fetcher.py",
+    "data\\research_context.py",
+    "data\\research_service.py",
+    "data\\warrant_service.py",
+    "data\\__init__.py",
+    "database\\duckdb_manager.py",
+    "database\\parquet_manager.py",
+    "database\\point_in_time.py",
+    "database\\schema.py",
+    "data_engine\\market_data.py",
+    "data_engine\\validator.py",
+    "data_engine\\yahoo.py",
+    "data_engine\\__init__.py",
+    "execution\\__init__.py",
+    "feature_factory\\feature_builder.py",
+    "feature_factory\\__init__.py",
+    "feature_selection\\__init__.py",
+    "financial_core\\accounting.py",
+    "financial_core\\capital.py",
+    "financial_core\\conventions.py",
+    "financial_core\\dcf_sampling.py",
+    "financial_core\\instruments.py",
+    "financial_core\\market_statistics.py",
+    "financial_core\\matrix_analytics.py",
+    "financial_core\\pricing.py",
+    "financial_core\\risk.py",
+    "financial_core\\stochastic.py",
+    "financial_core\\valuation.py",
+    "financial_core\\volatility.py",
+    "financial_core\\warrants.py",
+    "financial_core\\__init__.py",
+    "layers\\contracts.py",
+    "layers\\layer_0_qualitative.py",
+    "layers\\layer_1_multiples.py",
+    "layers\\layer_2_fundamental.py",
+    "layers\\layer_3_cost_capital.py",
+    "layers\\layer_4_stochastic.py",
+    "layers\\layer_5_advanced_quant.py",
+    "layers\\layer_6_macro.py",
+    "layers\\layer_7_ml.py",
+    "layers\\layer_8_bonds.py",
+    "layers\\__init__.py",
+    "logs\\__init__.py",
+    "machine_learning\\__init__.py",
+    "macro\\macro_models.py",
+    "macro\\__init__.py",
+    "monitoring\\__init__.py",
+    "neutralization\\__init__.py",
+    "notebooks\\__init__.py",
+    "portfolio_optimizer\\optimizer.py",
+    "portfolio_optimizer\\__init__.py",
+    "regime_detection\\__init__.py",
+    "reports\\company_workbook.py",
+    "reports\\comparison_bundle.py",
+    "reports\\excel_report.py",
+    "reports\\export_checks.py",
+    "reports\\geogebra_export.py",
+    "reports\\instrument_workbook.py",
+    "reports\\offline_dashboard.py",
+    "reports\\pdf_report.py",
+    "reports\\quant_workbook.py",
+    "reports\\research_brief.py",
+    "reports\\visual_research_report.py",
+    "reports\\warrant_workbook.py",
+    "reports\\__init__.py",
+    "risk_engine\\shared.py",
+    "risk_engine\\__init__.py",
+    "scripts\\audit_repository.py",
+    "scripts\\create_scaffold.py",
+    "scripts\\create_shortcuts.py",
+    "scripts\\open_app.py",
+    "scripts\\run_local_analyst.py",
+    "scripts\\setup_local_analyst.py",
+    "scripts\\terminal_runtime.py",
+    "scripts\\verify_geogebra.py",
+    "scripts\\__init__.py",
+    "subjectivity\\agents.py",
+    "subjectivity\\analyst_bot.py",
+    "subjectivity\\enrichment.py",
+    "subjectivity\\external_agent.py",
+    "subjectivity\\review_import.py",
+    "subjectivity\\__init__.py",
+    "tests\\test_audit_and_report_contract.py",
+    "tests\\test_browser_assets.py",
+    "tests\\test_company_data_coherence.py",
+    "tests\\test_comparison_bundles.py",
+    "tests\\test_coverage_and_limits.py",
+    "tests\\test_cross_layer_nodes.py",
+    "tests\\test_dcf_audit_and_explanation.py",
+    "tests\\test_derivatives_workbench.py",
+    "tests\\test_export_math_coherence.py",
+    "tests\\test_extraction_contracts.py",
+    "tests\\test_fetcher_observation_guards.py",
+    "tests\\test_financial_core.py",
+    "tests\\test_financial_hub_and_math.py",
+    "tests\\test_instrument_lab.py",
+    "tests\\test_integrated_workspace.py",
+    "tests\\test_layer_system.py",
+    "tests\\test_layer_ui_api.py",
+    "tests\\test_market_data.py",
+    "tests\\test_matrix_workbook_policy.py",
+    "tests\\test_online_research.py",
+    "tests\\test_pipeline_causality_audit.py",
+    "tests\\test_research_pipeline.py",
+    "tests\\test_research_workbench.py",
+    "tests\\test_risk_dependence_and_policy.py",
+    "tests\\test_source_cohorts_and_annual_models.py",
+    "tests\\test_terminal_launcher.py",
+    "tests\\test_terminal_quant.py",
+    "tests\\test_valuation_engine.py",
+    "tests\\test_visual_pdf_report.py",
+    "tests\\test_warrant_extremes_and_statistics.py",
+    "tests\\__init__.py",
+    "utils\\calc_trace.py",
+    "utils\\math_utils.py",
+    "utils\\platform.py",
+    "utils\\runtime_identity.py",
+    "utils\\__init__.py",
+    "validation\\alpha_decay.py",
+    "validation\\analysis_coverage.py",
+    "validation\\confidence_engine.py",
+    "validation\\consistency_checks.py",
+    "validation\\cross_layer_nodes.py",
+    "validation\\math_cascade.py",
+    "validation\\predictive_quality.py",
+    "validation\\__init__.py",
+    "valuation\\cli.py",
+    "valuation\\demo.py",
+    "valuation\\engine.py",
+    "valuation\\excel_export.py",
+    "valuation\\explanation.py",
+    "valuation\\extractor.py",
+    "valuation\\input_loader.py",
+    "valuation\\models.py",
+    "valuation\\n8n_client.py",
+    "valuation\\pipeline.py",
+    "valuation\\robustness.py",
+    "valuation\\scenarios.py",
+    "valuation\\serialization.py",
+    "valuation\\__init__.py",
+    "visualization\\final_dashboard.py",
+    "visualization\\layer_charts.py",
+    "visualization\\__init__.py"
+  ],
+  "unreferenced_empty_scaffolding": [
+    {
+      "path": "config/api_keys.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/cunstants.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/database.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/execution.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/features.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/ml.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/optim.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/paths.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/regimes.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/risk_limits.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "database/backups.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "database/cache.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "database/migrations.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "database/versioning.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    }
+  ],
+  "referenced_scaffolding": [],
+  "method": "AST imports plus explicit module/path references in source/docs/config. Functional modules and __init__.py are retained; static analysis cannot prove all dynamic uses.",
+  "deleted": [
+    "config/api_keys.py",
+    "config/cunstants.py",
+    "config/database.py",
+    "config/execution.py",
+    "config/features.py",
+    "config/ml.py",
+    "config/optim.py",
+    "config/paths.py",
+    "config/regimes.py",
+    "config/risk_limits.py",
+    "database/backups.py",
+    "database/cache.py",
+    "database/migrations.py",
+    "database/versioning.py"
+  ],
+  "pruned_scaffold_total": [
+    "alpha_generator/alpha_templates.py",
+    "alpha_generator/crossover.py",
+    "alpha_generator/expression_tree.py",
+    "alpha_generator/formula_generator.py",
+    "alpha_generator/genetic_programming.py",
+    "alpha_generator/mutation.py",
+    "alpha_generator/ranking.py",
+    "alpha_generator/symbolic_regression.py",
+    "api/alphas.py",
+    "api/auth.py",
+    "api/portfolio.py",
+    "api/predictions.py",
+    "api/routes.py",
+    "api/websocket.py",
+    "automl/best_model.py",
+    "automl/hyperopt.py",
+    "automl/model_search.py",
+    "automl/optuna_search.py",
+    "automl/scheduler.py",
+    "automl/walk_forward.py",
+    "backtesting/benchmarks.py",
+    "backtesting/broker.py",
+    "backtesting/commissions.py",
+    "backtesting/fills.py",
+    "backtesting/orders.py",
+    "backtesting/portfolio.py",
+    "backtesting/positions.py",
+    "backtesting/slippage.py",
+    "backtesting/statistics.py",
+    "backtesting/tearsheet.py",
+    "config/api_keys.py",
+    "config/cunstants.py",
+    "config/database.py",
+    "config/execution.py",
+    "config/features.py",
+    "config/ml.py",
+    "config/optim.py",
+    "config/paths.py",
+    "config/regimes.py",
+    "config/risk_limits.py",
+    "dashboard/alpha_page.py",
+    "dashboard/charts.py",
+    "dashboard/monitoring_page.py",
+    "dashboard/portfolio_page.py",
+    "dashboard/risk_page.py",
+    "dashboard/settings_page.py",
+    "data_engine/aligner.py",
+    "data_engine/alpha_vantage.py",
+    "data_engine/alphavantage.py",
+    "data_engine/cleaner.py",
+    "data_engine/corporate_actions.py",
+    "data_engine/crypto.py",
+    "data_engine/dividends.py",
+    "data_engine/fred.py",
+    "data_engine/macro.py",
+    "data_engine/news.py",
+    "data_engine/options.py",
+    "data_engine/polygon.py",
+    "data_engine/scheduler.py",
+    "data_engine/sec.py",
+    "data_engine/splits.py",
+    "database/backups.py",
+    "database/cache.py",
+    "database/migrations.py",
+    "database/versioning.py",
+    "execution/execution_monitor.py",
+    "execution/ibkr.py",
+    "execution/implementation_shortfall.py",
+    "execution/order_manager.py",
+    "execution/paper_trading.py",
+    "execution/smart_router.py",
+    "execution/twap.py",
+    "execution/vwap.py",
+    "feature_factory/alternative_data.py",
+    "feature_factory/autoencoder_features.py",
+    "feature_factory/beta_features.py",
+    "feature_factory/correlations.py",
+    "feature_factory/entropy.py",
+    "feature_factory/fractals.py",
+    "feature_factory/liquidity.py",
+    "feature_factory/macro_features.py",
+    "feature_factory/mean_reversion.py",
+    "feature_factory/momentum.py",
+    "feature_factory/options_features.py",
+    "feature_factory/orderflow.py",
+    "feature_factory/pca_features.py",
+    "feature_factory/sentiment.py",
+    "feature_factory/statistics.py",
+    "feature_factory/time_features.py",
+    "feature_factory/trend.py",
+    "feature_factory/volatility.py",
+    "feature_factory/volume.py",
+    "feature_factory/wavelets.py",
+    "feature_selection/boruta.py",
+    "feature_selection/correlation_filter.py",
+    "feature_selection/mutual_information.py",
+    "feature_selection/pca.py",
+    "feature_selection/rfe.py",
+    "feature_selection/selector.py",
+    "feature_selection/shap_selection.py",
+    "feature_selection/variance_filter.py",
+    "machine_learning/blending.py",
+    "machine_learning/calibration.py",
+    "machine_learning/catboost_model.py",
+    "machine_learning/datasets.py",
+    "machine_learning/ensemble.py",
+    "machine_learning/lightgbm_model.py",
+    "machine_learning/lstm.py",
+    "machine_learning/neural_network.py",
+    "machine_learning/online_learning.py",
+    "machine_learning/preprocessing.py",
+    "machine_learning/random_forest.py",
+    "machine_learning/stacking.py",
+    "machine_learning/tabnet.py",
+    "machine_learning/trainer.py",
+    "machine_learning/transformer.py",
+    "machine_learning/xgboost_model.py",
+    "monitoring/alerts.py",
+    "monitoring/alpha_decay.py",
+    "monitoring/drift.py",
+    "monitoring/kill_switch.py",
+    "monitoring/live_ic.py",
+    "monitoring/live_sharpe.py",
+    "monitoring/monitor.py",
+    "neutralization/barra.py",
+    "neutralization/beta_neutral.py",
+    "neutralization/dollar_neutral.py",
+    "neutralization/residuals.py",
+    "neutralization/sector_neutral.py",
+    "neutralization/volatility_neutral.py",
+    "portfolio_optimizer/black_litterman.py",
+    "portfolio_optimizer/constraints.py",
+    "portfolio_optimizer/mean_variance.py",
+    "portfolio_optimizer/quadratic_optimizer.py",
+    "portfolio_optimizer/rebalance.py",
+    "portfolio_optimizer/risk_parity.py",
+    "portfolio_optimizer/transaction_costs.py",
+    "regime_detection/bayesian_switching.py",
+    "regime_detection/gaussian_mixture.py",
+    "regime_detection/hmm.py",
+    "regime_detection/kmeans.py",
+    "regime_detection/regime_classifier.py",
+    "reports/daily_report.py",
+    "reports/html_report.py",
+    "risk_engine/covariance.py",
+    "risk_engine/cvar.py",
+    "risk_engine/drawdown.py",
+    "risk_engine/expected_shortfall.py",
+    "risk_engine/exposure.py",
+    "risk_engine/factor_model.py",
+    "risk_engine/limits.py",
+    "risk_engine/montecarlo.py",
+    "risk_engine/stress_testing.py",
+    "risk_engine/var.py",
+    "scripts/backtest.py",
+    "scripts/download_data.py",
+    "scripts/live.py",
+    "scripts/optimize.py",
+    "scripts/retrain.py",
+    "scripts/train.py",
+    "scripts/validate.py",
+    "tests/test_backtest.py",
+    "tests/test_database.py",
+    "tests/test_execution.py",
+    "tests/test_features.py",
+    "tests/test_models.py",
+    "tests/test_optimizer.py",
+    "utils/dates.py",
+    "utils/decorators.py",
+    "utils/helpers.py",
+    "utils/memory.py",
+    "utils/parallel.py",
+    "utils/plotting.py",
+    "utils/serialization.py",
+    "utils/timers.py",
+    "validation/capacity.py",
+    "validation/cpcv.py",
+    "validation/deflated_sharpe.py",
+    "validation/half_life.py",
+    "validation/information_ratio.py",
+    "validation/monotonicity.py",
+    "validation/pbo.py",
+    "validation/rank_ic.py",
+    "validation/report.py",
+    "validation/spa_test.py",
+    "validation/turnover.py",
+    "validation/white_reality_check.py"
+  ],
+  "pruned_scaffold_manifest": [
+    {
+      "path": "alpha_generator/alpha_templates.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "alpha_generator/crossover.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "alpha_generator/expression_tree.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "alpha_generator/formula_generator.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "alpha_generator/genetic_programming.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "alpha_generator/mutation.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "alpha_generator/ranking.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "alpha_generator/symbolic_regression.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "api/alphas.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "api/auth.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "api/portfolio.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "api/predictions.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "api/routes.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "api/websocket.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "automl/best_model.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "automl/hyperopt.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "automl/model_search.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "automl/optuna_search.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "automl/scheduler.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "automl/walk_forward.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "backtesting/benchmarks.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "backtesting/broker.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "backtesting/commissions.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "backtesting/fills.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "backtesting/orders.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "backtesting/portfolio.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "backtesting/positions.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "backtesting/slippage.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "backtesting/statistics.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "backtesting/tearsheet.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "dashboard/alpha_page.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "dashboard/charts.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "dashboard/monitoring_page.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "dashboard/portfolio_page.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "dashboard/risk_page.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "dashboard/settings_page.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/aligner.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/alphavantage.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/alpha_vantage.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/cleaner.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/corporate_actions.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/crypto.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/dividends.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/fred.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/macro.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/news.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/options.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/polygon.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/scheduler.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/sec.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "data_engine/splits.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "execution/execution_monitor.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "execution/ibkr.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "execution/implementation_shortfall.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "execution/order_manager.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "execution/paper_trading.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "execution/smart_router.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "execution/twap.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "execution/vwap.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/alternative_data.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/autoencoder_features.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/beta_features.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/correlations.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/entropy.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/fractals.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/liquidity.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/macro_features.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/mean_reversion.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/momentum.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/options_features.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/orderflow.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/pca_features.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/sentiment.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/statistics.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/time_features.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/trend.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/volatility.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/volume.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_factory/wavelets.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_selection/boruta.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_selection/correlation_filter.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_selection/mutual_information.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_selection/pca.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_selection/rfe.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_selection/selector.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_selection/shap_selection.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "feature_selection/variance_filter.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/blending.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/calibration.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/catboost_model.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/datasets.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/ensemble.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/lightgbm_model.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/lstm.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/neural_network.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/online_learning.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/preprocessing.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/random_forest.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/stacking.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/tabnet.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/trainer.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/transformer.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "machine_learning/xgboost_model.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "monitoring/alerts.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "monitoring/alpha_decay.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "monitoring/drift.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "monitoring/kill_switch.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "monitoring/live_ic.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "monitoring/live_sharpe.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "monitoring/monitor.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "neutralization/barra.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "neutralization/beta_neutral.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "neutralization/dollar_neutral.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "neutralization/residuals.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "neutralization/sector_neutral.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "neutralization/volatility_neutral.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "portfolio_optimizer/black_litterman.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "portfolio_optimizer/constraints.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "portfolio_optimizer/mean_variance.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "portfolio_optimizer/quadratic_optimizer.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "portfolio_optimizer/rebalance.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "portfolio_optimizer/risk_parity.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "portfolio_optimizer/transaction_costs.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "regime_detection/bayesian_switching.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "regime_detection/gaussian_mixture.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "regime_detection/hmm.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "regime_detection/kmeans.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "regime_detection/regime_classifier.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "reports/daily_report.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "reports/html_report.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "risk_engine/covariance.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "risk_engine/cvar.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "risk_engine/drawdown.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "risk_engine/expected_shortfall.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "risk_engine/exposure.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "risk_engine/factor_model.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "risk_engine/limits.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "risk_engine/montecarlo.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "risk_engine/stress_testing.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "risk_engine/var.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "scripts/backtest.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "scripts/download_data.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "scripts/live.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "scripts/optimize.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "scripts/retrain.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "scripts/train.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "scripts/validate.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "tests/test_backtest.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "tests/test_database.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "tests/test_execution.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "tests/test_features.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "tests/test_models.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "tests/test_optimizer.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "utils/dates.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "utils/decorators.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "utils/helpers.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "utils/memory.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "utils/parallel.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "utils/plotting.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "utils/serialization.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "utils/timers.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "validation/capacity.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "validation/cpcv.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "validation/deflated_sharpe.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "validation/half_life.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "validation/information_ratio.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "validation/monotonicity.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "validation/pbo.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "validation/rank_ic.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "validation/report.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "validation/spa_test.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "validation/turnover.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "validation/white_reality_check.py",
+      "sha256": "1f468dca6db64a2185ec3fbd0d2ae541a58ccfed90d8d9fc3d6141834d1578f4",
+      "references": []
+    },
+    {
+      "path": "config/api_keys.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/cunstants.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/database.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/execution.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/features.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/ml.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/optim.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/paths.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/regimes.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "config/risk_limits.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "database/backups.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "database/cache.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "database/migrations.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    },
+    {
+      "path": "database/versioning.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "references": []
+    }
+  ],
+  "python_files_remaining": 183
+}

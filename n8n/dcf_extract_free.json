@@ -1,0 +1,135 @@
+{
+  "name": "DCF Extract Free (Yahoo + webhook)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "dcf-extract",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "webhook-dcf",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "dcf-extract-free"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ticker",
+              "name": "ticker",
+              "value": "={{ ($json.body.ticker || $json.ticker || 'AAPL').toString().toUpperCase() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-ticker",
+      "name": "Normalizar ticker",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "url": "=https://query2.finance.yahoo.com/v10/finance/quoteSummary/{{ $json.ticker }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "modules",
+              "value": "price,summaryDetail,financialData,defaultKeyStatistics"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 FindingAlphas"
+            }
+          ]
+        },
+        "sendHeaders": true
+      },
+      "id": "yahoo-http",
+      "name": "Yahoo quoteSummary (gratis)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const root = $input.first().json;\nconst qs = (root.quoteSummary && root.quoteSummary.result && root.quoteSummary.result[0]) || {};\nconst price = qs.price || {};\nconst fin = qs.financialData || {};\nconst stats = qs.defaultKeyStatistics || {};\nconst sum = qs.summaryDetail || {};\nconst raw = (o, k) => (o && o[k] && (o[k].raw !== undefined ? o[k].raw : o[k])) || null;\nreturn [{\n  json: {\n    ticker: price.symbol || $('Normalizar ticker').item.json.ticker,\n    company: price.longName || price.shortName || price.symbol,\n    currency: price.currency || 'USD',\n    price: raw(price, 'regularMarketPrice'),\n    marketCap: raw(price, 'marketCap'),\n    beta: raw(sum, 'beta') || raw(stats, 'beta'),\n    totalRevenue: raw(fin, 'totalRevenue'),\n    ebitda: raw(fin, 'ebitda'),\n    totalCash: raw(fin, 'totalCash'),\n    totalDebt: raw(fin, 'totalDebt'),\n    sharesOutstanding: raw(stats, 'sharesOutstanding') || raw(price, 'sharesOutstanding'),\n    source: 'n8n-yahoo-free'\n  }\n}];"
+      },
+      "id": "map-json",
+      "name": "Mapear fundamentals",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 0]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalizar ticker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar ticker": {
+      "main": [
+        [
+          {
+            "node": "Yahoo quoteSummary (gratis)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Yahoo quoteSummary (gratis)": {
+      "main": [
+        [
+          {
+            "node": "Mapear fundamentals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [
+    {
+      "name": "free"
+    },
+    {
+      "name": "dcf"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Finding Alphas: investigación financiera, valoración, riesgo cuantitativo y warrants con trazabilidad y exportación a Excel.">
+  <title>Finding Alphas · Research Terminal</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23121519'/%3E%3Ctext x='12' y='47' font-family='Arial' font-size='46' fill='%23ffb454'%3Eα%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/app.css">
+  <link rel="stylesheet" href="/assets/research.css">
+  <link rel="stylesheet" href="/assets/usability.css">
+  <script src="/assets/plotly.min.js" defer></script>
+  <script src="/assets/instruments.js" defer></script>
+  <script src="/assets/usability.js" defer></script>
+  <script src="/assets/app.js" defer></script>
+  <script src="/assets/research.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#markets" data-view="markets" aria-label="Finding Alphas, mercados"><span class="brand-icon">α</span><span>FINDING <b>ALPHAS</b><small>RESEARCH TERMINAL</small></span></a>
+    <div class="search-wrap"><label class="searchbox" for="global-search"><span class="search-icon">⌕</span><input id="global-search" autocomplete="off" placeholder="Buscar empresa, ticker o ISIN" aria-label="Buscar instrumento" aria-controls="search-results" aria-expanded="false"><kbd>/</kbd></label><div id="search-results" class="search-results hidden" role="listbox"></div></div>
+    <div class="top-status"><span class="status-dot"></span><span>LOCAL <small>DATOS PÚBLICOS</small></span><time id="clock"></time></div>
+  </header>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-label">WORKSPACE <span>01</span></div>
+      <nav>
+        <button class="nav-item active" data-view="markets" aria-label="Mercados" title="Mercados (1)"><span class="nav-icon" aria-hidden="true">▦</span>Mercados<span class="nav-key">1</span></button>
+        <button class="nav-item" data-view="equities" aria-label="Acciones" title="Acciones (2)"><span class="nav-icon" aria-hidden="true">⌁</span>Acciones<span class="nav-key">2</span></button>
+        <button class="nav-item" data-view="warrants" aria-label="Warrants" title="Warrants (3)"><span class="nav-icon" aria-hidden="true">ƒ</span>Warrants<span class="nav-key">3</span></button>
+        <button class="nav-item" data-view="matrix" aria-label="Matrices y carteras" title="Matrices y carteras (4)"><span class="nav-icon" aria-hidden="true">▥</span>Matrices y carteras<span class="nav-key">4</span></button>
+        <button class="nav-item" data-view="instruments" aria-label="Otros instrumentos" title="Otros instrumentos (5)"><span class="nav-icon" aria-hidden="true">◫</span>Otros instrumentos<span class="nav-key">5</span></button>
+        <button class="nav-item" data-view="capabilities" aria-label="Métodos y controles" title="Métodos y controles (6)"><span class="nav-icon" aria-hidden="true">◈</span>Métodos y controles<span class="nav-key">6</span></button>
+        <button class="nav-item" data-view="guide" data-guide="start" aria-label="Guía y recorridos" title="Guía y recorridos (7)"><span class="nav-icon" aria-hidden="true">?</span>Guía y recorridos<span class="nav-key">7</span></button>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-label">ENTORNO DE ANÁLISIS</div>
+      <div class="sidebar-note"><span class="status-dot"></span> Núcleo financiero compartido</div>
+      <div class="sidebar-note"><span class="status-dot blue"></span> Cálculos reproducibles</div>
+      <div class="sidebar-note"><span class="status-dot amber"></span> Sin órdenes de mercado</div>
+      <div class="sidebar-bottom"><span class="eyebrow">RESEARCH, CON CONTEXTO</span><p>Fuentes, supuestos y controles junto a cada resultado.</p><button class="text-button" data-view="capabilities">Ver cobertura y límites ↗</button></div>
+    </aside>
+    <main id="main" tabindex="-1" aria-live="polite"></main>
+    <aside class="session-panel" aria-label="Análisis guardados">
+      <div class="session-head"><span>MI SESIÓN</span><button id="refresh-history" class="icon-button" title="Actualizar análisis guardados" aria-label="Actualizar análisis guardados">↻</button></div>
+      <div class="session-caption">Análisis guardados en este equipo</div>
+      <div id="history-list"><div class="small-empty">Todavía no hay análisis.<br>Busca una empresa para empezar.</div></div>
+      <div class="session-explainer"><span class="eyebrow">MERCADO ≠ VALORACIÓN</span><p>El histórico describe lo que ocurrió. El DCF estima un valor con supuestos. Las simulaciones muestran incertidumbre, no garantizan precios futuros.</p></div>
+    </aside>
+  </div>
+  <footer class="statusbar"><div><span id="connection-dot" class="status-dot"></span><span id="status-text">Preparando workspace…</span></div><span id="status-detail">YAHOO · FINANCIAL HUB · FUENTES OFICIALES</span></footer>
+  <div id="toast" class="toast hidden" role="status"></div>
+</body>
+</html>

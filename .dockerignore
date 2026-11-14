@@ -1,0 +1,17 @@
+.git
+.venv
+.cache
+.local_models
+__pycache__
+**/__pycache__
+.pytest_cache
+.env
+.env.*
+.streamlit/secrets.toml
+logs
+results
+reports/verification
+reports/pipeline_run
+reports/*.xlsx
+*.lnk
+release

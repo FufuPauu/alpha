@@ -1,0 +1,149 @@
+﻿# ==========================
+# CORE
+# ==========================
+numpy
+pandas
+polars
+scipy
+pyarrow
+duckdb
+numba
+bottleneck
+
+# ==========================
+# MACHINE LEARNING
+# ==========================
+scikit-learn
+lightgbm
+xgboost
+catboost
+optuna
+shap
+joblib
+
+# ==========================
+# DEEP LEARNING
+# ==========================
+torch
+torchvision
+torchaudio
+pytorch-lightning
+transformers
+
+# ==========================
+# ESTADÍSTICA
+# ==========================
+statsmodels
+arch
+pingouin
+
+# ==========================
+# OPTIMIZACIÓN
+# ==========================
+cvxpy
+osqp
+
+# ==========================
+# SERIES TEMPORALES
+# ==========================
+sktime
+tsfresh
+
+# ==========================
+# DATOS FINANCIEROS
+# ==========================
+yfinance
+pandas-datareader
+fredapi
+exchange-calendars
+
+# ==========================
+# WEBSOCKETS / APIS
+# ==========================
+requests
+httpx
+aiohttp
+websocket-client
+
+# ==========================
+# CONFIGURACIÓN
+# ==========================
+pydantic
+pydantic-settings
+python-dotenv
+PyYAML
+
+# ==========================
+# BASE DE DATOS
+# ==========================
+sqlalchemy
+
+# ==========================
+# VISUALIZACIÓN
+# ==========================
+plotly
+matplotlib
+
+# ==========================
+# DASHBOARD
+# ==========================
+streamlit
+
+# ==========================
+# LOGGING
+# ==========================
+loguru
+rich
+
+# ==========================
+# TESTING
+# ==========================
+pytest
+pytest-cov
+
+# ==========================
+# CALIDAD DEL CÓDIGO
+# ==========================
+black
+ruff
+isort
+mypy
+
+# ==========================
+# UTILIDADES
+# ==========================
+tqdm
+psutil
+orjson
+cachetools
+diskcache
+tenacity
+
+# ==========================
+# PARALELIZACIÓN
+# ==========================
+ray
+dask
+
+# ==========================
+# EXPERIMENTOS
+# ==========================
+mlflow
+
+# ==========================
+# BACKTESTING
+# ==========================
+empyrical
+quantstats
+
+# ==========================
+# PDF / REPORTES
+# ==========================
+reportlab
+openpyxl
+
+# ==========================
+# API
+# ==========================
+fastapi
+uvicorn
