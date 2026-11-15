@@ -116,7 +116,8 @@ def company_context(ticker: str, config: ValuationConfig | None = None, *, risk_
         if comparison["status"] != "PASS":
             notes.append("Contraste Financial Hub: "+comparison["reason"])
     data["diagnostics"] = financial_diagnostics(data.get("statements", []), model.equity_value_market,
-                                               industrial=bool(data.get("public_manufacturer_verified")))
+                                               industrial=bool(data.get("public_manufacturer_verified")),
+                                               financial=data.get('fundamentals',{}).get('report_type') in {'banking','insurance'})
     # A disagreement reduces reliability; no data source is overwritten silently.
     quality = snap.confidence*.8*(.7 if any(r["status"] == "REVIEW" for r in comparisons) else 1.)*(.75 if alignment_issues else 1.)
     if any(r["status"] == "REVIEW" for r in data.get("quote_comparisons", [])):

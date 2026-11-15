@@ -1,5 +1,12 @@
 # Finding Alphas Architecture
 
+This document preserves the original architecture proposal for the strategy
+research platform. Its institutional simulation and execution descriptions are
+design objectives, not certification of the current application. The active
+terminal combines company/warrant research and a simulated portfolio over the
+shared financial core. Current implementation, limitations and corrections are
+tracked in `CALIDAD_Y_BUSQUEDA.md` and `AUDITORIA_TRANSVERSAL_2026-11-15.md`.
+
 ## 1. Analysis of responsibilities
 
 The platform is not a trading bot. It is a quantitative research and production platform whose purpose is to discover, validate, optimize, monitor, and operationalize alpha signals over time.

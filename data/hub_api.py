@@ -101,7 +101,7 @@ class HubMarketClient(FinancialHubClient):
             rows.append(value)
         return rows
 
-    def screener(self,countries,*,pages=2,direction="desc",refresh=False,cap_range=None):
+    def screener(self,countries,*,pages=2,direction="desc",refresh=False,cap_range=None,start_cursor=None):
         """Cursor pagination of public primary listings; no credentials or synthetic universe."""
         if not 1<=pages<=10 or direction not in {"asc","desc"}:raise ValueError("Screener pages 1..10 and asc/desc required")
         if not countries or any(not re.fullmatch(r"[A-Z]{2}",c) for c in countries):raise ValueError("ISO countries required")
@@ -111,7 +111,8 @@ class HubMarketClient(FinancialHubClient):
             if low<=0 or high is not None and high<=low:raise ValueError('Invalid capitalization range')
             params['minMarketCap']=low
             if high is not None:params['maxMarketCap']=high
-        rows=[];sources=[];cursor=None;seen=set();complete=False;total=None
+        if start_cursor is not None and (not isinstance(start_cursor,str) or not 0<len(start_cursor)<=8192):raise ValueError('Invalid screener continuation cursor')
+        rows=[];sources=[];cursor=start_cursor;seen={start_cursor} if start_cursor else set();complete=False;total=None
         for _ in range(pages):
             response=self.get('/screeners/equities',dict(params,**({'cursor':cursor} if cursor else {})),ttl=3600,refresh=refresh)
             sources.append({k:response.get(k) for k in ('source','params','status','retrieved_at','reason')})
@@ -123,7 +124,8 @@ class HubMarketClient(FinancialHubClient):
             if not cursor:complete=True;break
             if cursor in seen:raise ValueError('Repeated screener cursor; stopped instead of duplicating pages')
             seen.add(cursor)
-        return dict(rows=rows,sources=sources,complete=complete,total_reported=total,next_cursor_available=bool(cursor))
+        return dict(rows=rows,sources=sources,complete=complete,total_reported=total,next_cursor_available=bool(cursor),next_cursor=cursor,
+                    resumed=bool(start_cursor),request_succeeded=bool(sources) and all(s.get('status')=='OK' for s in sources))
 
     def resolve(self,ticker,*,refresh=False):
         if not re.fullmatch(r"[A-Za-z0-9^][A-Za-z0-9.\-]{0,24}",ticker):raise ValueError("Invalid symbol")

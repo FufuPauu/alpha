@@ -19,6 +19,7 @@ class DiscoveryRequest(BaseModel):
     simulations:int=Field(default=5000,ge=1000,le=50000)
     filters:ScreeningFilters=Field(default_factory=ScreeningFilters)
     reuse_recent:bool=True
+    restart_universe:bool=False
     rf_by_currency:dict[str,float]=Field(default_factory=dict)
 
     @model_validator(mode='after')
@@ -36,7 +37,7 @@ def discover_companies(request:DiscoveryRequest):
     if unsupported:raise ValueError('Países fuera del universo Europa/EEUU/emergentes de esta política: '+', '.join(sorted(unsupported)))
     return submit(request.pages,request.deep_count,request.rf_by_currency,
                   research_budget=request.research_budget,simulations=request.simulations,
-                  filters=request.filters.model_dump(),reuse_recent=request.reuse_recent)
+                  filters=request.filters.model_dump(),reuse_recent=request.reuse_recent,restart_universe=request.restart_universe)
 
 @router.get('/discover/{identifier}')
 def discovery_progress(identifier:str):

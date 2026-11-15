@@ -40,7 +40,14 @@ def discover(*,pages=2,refresh=False,client=None,filters=None):
                      if len(countries)>3 for band,cap_range in bands]
     def fetch(request):
         region,countries,band,cap_range=request
-        try:return (client or HubMarketClient()).screener(countries,pages=pages,direction='asc' if client is None and cycle%2 else 'desc',refresh=refresh,cap_range=cap_range)
+        direction='asc' if client is None and cycle%2 else 'desc'
+        try:
+            if client is not None:return client.screener(countries,pages=pages,direction=direction,refresh=refresh,cap_range=cap_range)
+            from data.discovery_cursor import read_cursor,save_cursor
+            scope=dict(countries=sorted(countries),cap_range=cap_range,direction=direction,version=1)
+            batch=HubMarketClient().screener(countries,pages=pages,direction=direction,refresh=refresh,cap_range=cap_range,start_cursor=read_cursor(scope,reset=refresh))
+            save_cursor(scope,batch)
+            return batch
         except Exception as exc:
             return dict(rows=[],sources=[dict(status='UNAVAILABLE',reason=type(exc).__name__,region=region,band=band)],complete=False,total_reported=None,next_cursor_available=False)
     if client is None:
@@ -49,7 +56,7 @@ def discover(*,pages=2,refresh=False,client=None,filters=None):
     else:batches=list(map(fetch,requests))
     def reject(reason):rejected[reason]=rejected.get(reason,0)+1
     for (region,countries,band,cap_range),batch in zip(requests,batches):
-        sources.extend(batch['sources']);coverage.append(dict(region=region,band=band,countries=list(countries),rotation=cycle,direction='asc' if client is None and cycle%2 else 'desc',cap_range_eur=cap_range,**{k:batch[k] for k in ('complete','total_reported','next_cursor_available')},fetched_rows=len(batch['rows'])))
+        sources.extend(batch['sources']);coverage.append(dict(region=region,band=band,countries=list(countries),rotation=cycle,resumed=batch.get('resumed',False),direction='asc' if client is None and cycle%2 else 'desc',cap_range_eur=cap_range,**{k:batch[k] for k in ('complete','total_reported','next_cursor_available')},fetched_rows=len(batch['rows'])))
         for row in batch['rows']:
             if row.get('isPrimary') is not True:reject('not_primary');continue
             if row.get('country') not in countries:reject('issuer_country_mismatch');continue

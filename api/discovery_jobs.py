@@ -12,9 +12,9 @@ from financial_core.company_screening import research_queue, evaluate_analysis, 
 POOL=ThreadPoolExecutor(max_workers=1,thread_name_prefix='company-discovery');LOCK=RLock();JOBS={}
 
 
-def submit(pages,deep_count,rf_by_currency=None,*,research_budget=30,simulations=5000,filters=None,reuse_recent=True):
+def submit(pages,deep_count,rf_by_currency=None,*,research_budget=30,simulations=5000,filters=None,reuse_recent=True,restart_universe=False):
     request=dict(pages=pages,deep_count=deep_count,rf_by_currency=rf_by_currency or {},
-                 research_budget=research_budget,simulations=simulations,filters=filters or {},reuse_recent=reuse_recent)
+                 research_budget=research_budget,simulations=simulations,filters=filters or {},reuse_recent=reuse_recent,restart_universe=restart_universe)
     with LOCK:
         if any(v['status']=='running' for v in JOBS.values()):raise ValueError('Hay una búsqueda en curso; espera a que termine')
         identifier=uuid4().hex
@@ -136,7 +136,7 @@ def run(identifier,request):
         macro['EMERGING']=dict(status='COUNTRY_RESEARCH_REQUIRED',reason='Se requiere país, moneda y exposición de cada emisor.')
         sequence.append(dict(stage='MACRO_REFERENCE',at=datetime.now(timezone.utc).isoformat()))
         with LOCK:JOBS[identifier].update(message='Descubriendo grandes, medianas y pequeñas por región',progress=.05)
-        result=discover(pages=request['pages'],filters=request['filters'])
+        result=discover(pages=request['pages'],filters=request['filters'],refresh=request.get('restart_universe',False))
         result.update(deep_analyses=[],macro_regions=macro,request=request,screen_version=SCREEN_VERSION)
         sequence.append(dict(stage='SECTOR_RELATIVE_PRESCREEN',at=datetime.now(timezone.utc).isoformat()))
         result['research_sequence']=sequence

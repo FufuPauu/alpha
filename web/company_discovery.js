@@ -57,7 +57,7 @@ function renderDiscoveryPanel(scan){
  const section=document.createElement('section');section.id='company-discovery';
  section.innerHTML=`<section class="manager-card"><div class="manager-card-head"><div><h2>Buscar empresas</h2><p>Universo público de Financial Hub. Investigación con cuentas, escenarios y riesgo del núcleo compartido.</p></div><span class="manager-badge">Evidencia sólida · controles obligatorios</span></div>
   <form id="discovery-form"><div class="manager-search-bar">
-   <label class="field"><span>Amplitud</span><select name="pages"><option value="1">Rápida · hasta 900 filas</option><option value="2" selected>Amplia · hasta 1.800 filas</option><option value="5">Extensa · hasta 4.500 filas</option></select></label>
+   <label class="field"><span>Amplitud</span><select name="pages"><option value="1">Rápida · hasta 1.500 filas</option><option value="2" selected>Amplia · hasta 3.000 filas</option><option value="5">Extensa · hasta 7.500 filas</option></select></label>
    <label class="field"><span>Empresas a investigar</span><input name="research_budget" type="number" min="0" max="60" value="30" required></label>
    <label class="field"><span>Lista objetivo</span><input name="deep_count" type="number" min="0" max="15" value="10" required></label>
    <label class="field"><span>Trayectorias iniciales</span><select name="simulations"><option value="1000">1.000</option><option value="5000" selected>5.000</option><option value="20000">20.000</option><option value="50000">50.000</option></select></label>
@@ -65,7 +65,7 @@ function renderDiscoveryPanel(scan){
   </div><input type="hidden" name="min_passed_criteria" value="3">
   <details class="manager-filters"><summary>Filtros de ratios, liquidez y riesgo <span>Opcionales · un dato ausente no supera el filtro</span></summary>
    ${DISCOVERY_GROUPS.map(([title,fields])=>`<fieldset><legend>${title}</legend><div class="manager-filter-grid">${fields.map(([key,label,value])=>`<label class="field"><span>${label}</span><input type="number" step="any" name="${key}" value="${value??''}" placeholder="Sin filtro"></label>`).join('')}</div></fieldset>`).join('')}
-   <fieldset><legend>Mercados y supuestos</legend><div class="manager-filter-grid"><label class="field"><span>Países del emisor (ISO)</span><input name="countries" placeholder="ES, FR, DE, US"></label><label class="field"><span>Sectores exactos, separados por coma</span><input name="sectors" placeholder="Todos los sectores"></label><label class="field"><span>Reutilizar cálculos compatibles</span><select name="reuse_recent"><option value="true">Mismo código e inputs, hasta 6 h</option><option value="false">Recalcular</option></select></label><label class="field manager-wide"><span>Rf por divisa (JSON, tasas en decimales)</span><textarea name="rf_by_currency" placeholder="{}" rows="2"></textarea><small>USD/EUR automáticos. Otras divisas necesitan una referencia documentada; no se usa la tasa de otro país.</small></label></div></fieldset>
+   <fieldset><legend>Mercados y supuestos</legend><div class="manager-filter-grid"><label class="field"><span>Países del emisor (ISO)</span><input name="countries" placeholder="ES, FR, DE, US"></label><label class="field"><span>Sectores exactos, separados por coma</span><input name="sectors" placeholder="Todos los sectores"></label><label class="field"><span>Reutilizar cálculos compatibles</span><select name="reuse_recent"><option value="true">Mismo código e inputs, hasta 6 h</option><option value="false">Recalcular</option></select></label><label class="field"><span>Recorrido del universo</span><select name="restart_universe"><option value="false">Continuar desde las páginas guardadas</option><option value="true">Reiniciar desde el principio</option></select></label><label class="field manager-wide"><span>Rf por divisa (JSON, tasas en decimales)</span><textarea name="rf_by_currency" placeholder="{}" rows="2"></textarea><small>USD/EUR automáticos. Otras divisas necesitan una referencia documentada; no se usa la tasa de otro país.</small></label></div></fieldset>
    <p class="manager-muted">Quick ratio exige efectivo, inversiones CP y clientes. No se inventa un componente ausente. El volumen bursátil no acredita spread ni profundidad. Las financieras necesitan sus ratios regulatorios propios.</p>
   </details></form>
   <div class="manager-source-line"><span>Europa 60% · EE. UU. 30% · emergentes 10%</span><span>Value 60% · grandes 20% · small/mid 20%</span><span>Objetivos de investigación; no órdenes ni pesos ejecutados</span></div></section>
@@ -74,7 +74,7 @@ function renderDiscoveryPanel(scan){
   ${f?`<div class="manager-funnel">${[['Universo',f.discovered],['Prefiltro',f.prefilter_passed],['Investigadas',f.attempted],['Valoración completa',f.valued],['Lista válida',legacy?0:f.finalists]].map(([label,value])=>`<div><b>${n(value,0)}</b><span>${label}</span></div>`).join('')}</div>`:''}
   <div id="discovery-results"></div>`;
  const form=section.querySelector('#discovery-form'),settings=PM.discoverySettings||scan?.request||result?.request||{};
- for(const key of ['pages','deep_count','research_budget','simulations','reuse_recent'])if(settings[key]!==undefined)form.elements[key].value=String(settings[key]);
+ for(const key of ['pages','deep_count','research_budget','simulations','reuse_recent','restart_universe'])if(settings[key]!==undefined)form.elements[key].value=String(settings[key]);
  form.elements.rf_by_currency.value=JSON.stringify(settings.rf_by_currency||{});
  for(const [key,value] of Object.entries(settings.filters||{}))if(form.elements[key]&&key!=='min_passed_criteria')form.elements[key].value=value==null?'':Array.isArray(value)?value.join(', '):String(DISCOVERY_PERCENT_FIELDS.includes(key)?value*100:value);
  const target=section.querySelector('#discovery-results');
@@ -110,7 +110,7 @@ function discoveryPayload(form){
  for(const [,fields] of DISCOVERY_GROUPS)for(const [key] of fields){const value=String(fd.get(key)||'').trim();filters[key]=value===''?null:Number(value)/(DISCOVERY_PERCENT_FIELDS.includes(key)?100:1);}
  filters.countries=String(fd.get('countries')||'').toUpperCase().split(/[,;\s]+/).filter(Boolean);
  filters.sectors=String(fd.get('sectors')||'').split(',').map(v=>v.trim()).filter(Boolean);
- return {pages:Number(fd.get('pages')),research_budget:Number(fd.get('research_budget')),deep_count:Number(fd.get('deep_count')),simulations:Number(fd.get('simulations')),reuse_recent:fd.get('reuse_recent')!=='false',rf_by_currency:JSON.parse(String(fd.get('rf_by_currency')||'{}')),filters};
+ return {pages:Number(fd.get('pages')),research_budget:Number(fd.get('research_budget')),deep_count:Number(fd.get('deep_count')),simulations:Number(fd.get('simulations')),reuse_recent:fd.get('reuse_recent')!=='false',restart_universe:fd.get('restart_universe')==='true',rf_by_currency:JSON.parse(String(fd.get('rf_by_currency')||'{}')),filters};
 }
 function plotDiscovery(){
  const row=PM.visibleResearchRows?.find(r=>r.ticker===PM.detailTicker);if(!row)return;
