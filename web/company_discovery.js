@@ -71,7 +71,7 @@ function renderDiscoveryPanel(scan){
   <div class="manager-source-line"><span>Europa 60% · EE. UU. 30% · emergentes 10%</span><span>Value 60% · grandes 20% · small/mid 20%</span><span>Objetivos de investigación; no órdenes ni pesos ejecutados</span></div></section>
   ${scan?`<section class="manager-progress" role="status"><strong>${E(scan.message||'Preparando búsqueda')}</strong><span>${pct(scan.progress,0)}</span><progress max="1" value="${scan.progress||0}"></progress></section>`:''}
   ${legacy?'<div class="manager-callout">Esta búsqueda es anterior al política de evidencia anterior y al nuevo diagnóstico de caja. Repite la investigación; sus antiguas finalistas no se consideran aprobadas.</div>':''}
-  ${f?`<div class="manager-funnel">${[['Universo',f.discovered],['Prefiltro',f.prefilter_passed],['Investigadas',f.attempted],['Valoración completa',f.valued],['Lista válida',legacy?0:f.finalists]].map(([label,value])=>`<div><b>${n(value,0)}</b><span>${label}</span></div>`).join('')}</div>`:''}
+  ${f?`<div class="manager-funnel">${[['Universo',f.discovered],['Prefiltro',f.prefilter_passed],['Investigadas',f.attempted],['Valoración completa',f.valued],['Candidatas',legacy?0:f.finalists]].map(([label,value])=>`<div><b>${n(value,0)}</b><span>${label}</span></div>`).join('')}</div>`:''}
   <div id="discovery-results"></div>`;
  const form=section.querySelector('#discovery-form'),settings=PM.discoverySettings||scan?.request||result?.request||{};
  for(const key of ['pages','deep_count','research_budget','simulations','reuse_recent','restart_universe'])if(settings[key]!==undefined)form.elements[key].value=String(settings[key]);
