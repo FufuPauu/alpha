@@ -19,6 +19,9 @@ def discover(*,pages=2,refresh=False,client=None,filters=None):
     # Push capitalization limits to the source BEFORE bounded cursor pagination.
     # Otherwise a search for <100m would inspect only the largest small caps.
     policy=ScreeningFilters.model_validate(filters or {})
+    if refresh and client is None:
+        from data.discovery_cursor import restart_traversal
+        restart_traversal()
     bands=[]
     for band,low,high in [('LARGE',10e9,None),('MID',2e9,10e9),('SMALL',1.,2e9)]:
         low=max(low,policy.min_cap_eur)

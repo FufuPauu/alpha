@@ -1,6 +1,6 @@
 import pytest
 from data.hub_api import HubMarketClient
-from data.discovery_cursor import read_cursor,save_cursor,cursor_path
+from data.discovery_cursor import read_cursor,save_cursor,cursor_path,restart_traversal
 
 
 def test_cursor_progress_is_separated_by_query_and_not_advanced_on_failure(monkeypatch,tmp_path):
@@ -32,3 +32,13 @@ def test_corrupt_saved_cursor_does_not_break_the_next_search(monkeypatch,tmp_pat
     monkeypatch.chdir(tmp_path);scope={'countries':['FR']}
     path=cursor_path(scope);path.parent.mkdir(parents=True);path.write_text('not json')
     assert read_cursor(scope) is None
+
+
+def test_restart_invalidates_all_country_scopes_without_deleting_saved_data(monkeypatch,tmp_path):
+    monkeypatch.chdir(tmp_path)
+    scopes=[{'countries':['ES']},{'countries':['US']}]
+    for scope in scopes:save_cursor(scope,dict(request_succeeded=True,next_cursor='later'))
+    previous=[cursor_path(scope) for scope in scopes]
+    restart_traversal()
+    assert all(read_cursor(scope) is None for scope in scopes)
+    assert all(p.exists() for p in previous)

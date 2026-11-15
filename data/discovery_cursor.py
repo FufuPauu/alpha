@@ -4,10 +4,25 @@ from hashlib import sha256
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from uuid import uuid4
+import re
 
 
 def cursor_path(scope):
-    return Path('.cache/discovery_cursors')/(sha256(json.dumps(scope,sort_keys=True).encode()).hexdigest()+'.json')
+    root=Path('.cache/discovery_cursors')
+    try:
+        generation=json.loads((root/'current.json').read_text())['generation']
+        if not isinstance(generation,str) or not re.fullmatch('[a-f0-9]{32}',generation):raise ValueError()
+    except (OSError,ValueError,KeyError,TypeError):generation='default'
+    return root/generation/(sha256(json.dumps(scope,sort_keys=True).encode()).hexdigest()+'.json')
+
+
+def restart_traversal():
+    """Change namespace atomically; old country cohorts cannot resume after reset."""
+    root=Path('.cache/discovery_cursors');root.mkdir(parents=True,exist_ok=True)
+    with NamedTemporaryFile(mode='w',encoding='utf8',dir=root,delete=False,suffix='.tmp') as stream:
+        json.dump({'generation':uuid4().hex},stream);temporary=Path(stream.name)
+    temporary.replace(root/'current.json')
 
 
 def read_cursor(scope,*,reset=False):
