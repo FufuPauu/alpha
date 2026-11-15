@@ -10,7 +10,7 @@ def test_drug_dossier_keeps_identity_results_sources_and_gaps_separate(monkeypat
         def json(self):
             if 'clinicaltrials' in self.url:return {'studies':[{'hasResults':False,'protocolSection':{'identificationModule':{'nctId':'NCT00000001','briefTitle':'A placebo-controlled study'},'statusModule':{'overallStatus':'RECRUITING'},'designModule':{'phases':['PHASE2']}}}]}
             if 'pubchem' in self.url:return {'PropertyTable':{'Properties':[{'CID':123,'MolecularFormula':'C2H6'}]}}
-            return {'results':[{'mechanism_of_action':['Experimental mechanism from label'],'set_id':'example'}]}
+            return {'results':[{'openfda':{'generic_name':['Test Drug']},'mechanism_of_action':['Experimental mechanism from label'],'set_id':'example'}]}
     monkeypatch.setattr('data.drug_research.requests.get',lambda url,params=None,timeout=None:Response(url,params))
     dossier=research_drug('Test Drug')
     assert dossier['studies'][0]['has_results'] is False
