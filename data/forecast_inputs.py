@@ -150,16 +150,28 @@ def annual_forecasts(model,data,years,overrides=None):
         if get(current,"ebit") is not None and consecutive(current,before):
             paired.append([get(current,"revenue")/get(before,"revenue")-1,get(current,"ebit")/get(current,"revenue")])
             paired_periods.append(current["period"])
-    if len(paired)>=8:
+        else:
+            paired=[];paired_periods=[]
+    # Remove calibration left by an earlier invocation on this mutable snapshot.
+    data.pop('dcf_driver_calibration',None)
+    data['dcf_calibration_status']=dict(status='INSUFFICIENT_HISTORY',required_errors=8,warmup_observations=3,
+        available_driver_observations=len(paired),method='WALK_FORWARD_TRAILING_MEDIAN_3')
+    if len(paired)>=11:
         observations=np.asarray(paired,dtype=float)
-        trend=np.column_stack([np.ones(len(observations)),np.arange(len(observations))])
-        residuals=observations-trend@np.linalg.lstsq(trend,observations,rcond=None)[0]
+        predictions=np.asarray([np.median(observations[i-3:i],axis=0) for i in range(3,len(observations))])
+        errors=observations[3:]-predictions
+        # Do not silently turn reference-model bias into a change of the analyst's base forecast.
+        residuals=errors-errors.mean(axis=0)
         correlation=np.eye(2)
         if (residuals.std(axis=0)>1e-12).all():correlation=np.corrcoef(residuals.T)
         data["dcf_driver_calibration"]=dict(residuals=residuals.tolist(),observations=len(residuals),block_length=2,
             correlation=correlation.tolist(),parameters=["annual_revenue_growth","operating_margin"],
-            source="Aligned reported annual statements, current vintage",periods=paired_periods,
-            note="Exploratory paired residual bootstrap, not out-of-sample prediction. Two-year blocks and fading transitory shocks are modelling assumptions.")
+            source="Aligned reported annual statements, current vintage",periods=paired_periods[3:],
+            method='WALK_FORWARD_TRAILING_MEDIAN_3',predictions=predictions.tolist(),actuals=observations[3:].tolist(),
+            walk_forward_errors=errors.tolist(),mean_error=errors.mean(axis=0).tolist(),rmse=np.sqrt(np.mean(errors**2,axis=0)).tolist(),
+            bootstrap_centering='Subtract full historical mean error; report bias separately, no automatic base forecast correction',
+            note="Each one-year reference prediction uses only the preceding three annual driver observations. Bootstrap innovations are centered over the full available history, not used as a point-in-time backtest. Current-vintage statements can contain revisions: not externally validated forecast probabilities. Two-year blocks, fading shocks and terminal extrapolation remain assumptions.")
+        data['dcf_calibration_status'].update(status='ROLLING_ERRORS_CURRENT_VINTAGE',available_errors=len(residuals))
     return replace(model,n_years=years,growth=path,ebit_margin=margin_path,
                    da_forecast=da_path,capex_forecast=capex_path,
                    nwc_forecast=nwc_path)

@@ -3,6 +3,11 @@
 Terminal local de investigación financiera con un núcleo compartido para
 acciones, valoración, riesgo, carteras y warrants vanilla.
 
+La [revisión del coste de capital y Monte Carlo](docs/COSTE_CAPITAL_Y_CALIBRACION.md)
+incorpora contrastes públicos sectoriales y de crédito, sensibilidades WACC
+explícitas y errores históricos calculados cronológicamente. Convergencia
+numérica y validación predictiva se muestran por separado.
+
 La terminal online usa ERP documentado por país (el 2% sigue disponible como
 supuesto manual), distingue candidatas provisionales y tesis validadas por
 revisión documental, y busca desde cero con amplitud configurable. La

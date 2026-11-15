@@ -145,6 +145,17 @@ def build_company_workbook(result: dict) -> bytes:
     for row,label,expr,val in cap_rows:
         write(capital,row-1,0,label,"label"); formula(capital,f"B{row}",expr,val,"pct" if row not in (9,10) else "num")
     capital.merge_range("A19:H21","WACC menor que Kd pre-tax puede ser válido por el escudo fiscal. Una cotización de deuda es preferible a deuda contable para pesos; Kd observado se distingue de un supuesto.",fmt["sub"])
+    debt_input=cap.get('cost_of_debt_input',{})
+    write(capital,23,0,'Procedencia Kd','label');write(capital,23,1,debt_input.get('mode','Analyst assumption'),'text')
+    write(capital,24,0,'Incertidumbre WACC','label');write(capital,24,1,cap.get('uncertainty_status','No statistical calibration'),'text')
+    for i,(kind,benchmark) in enumerate(cap.get('capital_benchmarks',{}).items(),27):
+        for j,value in enumerate((kind,benchmark.get('status'),benchmark.get('publication_date'),benchmark.get('source'),benchmark.get('limitation'))):
+            write(capital,i,j,value,'text')
+    write(capital,31,0,'Sensibilidades: snapshot del motor; regenerar tras editar inputs. Sin probabilidades asignadas.','text')
+    for j,label in enumerate(('Variable','Shock','WACC','Cambio WACC')):write(capital,32,j,label,'head')
+    for i,stress in enumerate(cap.get('sensitivity_scenarios',[]),33):
+        for j,value in enumerate((stress['driver'],stress['shock'],stress['wacc'],stress['delta_wacc'])):
+            write(capital,i,j,value,'text' if j==0 else 'num' if stress['driver']=='beta_levered' and j==1 else 'pct')
     targets = {}
     case_names = {"base":"03_DCF_Base","bear":"04_DCF_Bear","bull":"05_DCF_Bull"}
     if eligible_dcf:

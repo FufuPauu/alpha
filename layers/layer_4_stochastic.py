@@ -1,7 +1,6 @@
 """Seeded vectorized DCF uncertainty with convergence checkpoints, plus P-GBM."""
 import numpy as np
 from layers.contracts import AnalysisContext, LayerResult
-from financial_core.stochastic import gbm_paths
 from financial_core.dcf_sampling import DcfSampler, quantile_precision
 
 
@@ -50,6 +49,18 @@ def run(ctx: AnalysisContext) -> LayerResult:
         input_growth_floored_fraction=sampler.growth_floored/sampler.drawn,
         numerical_quantile_note="IC95 del error de muestreo de cuantiles, relativo a max(|media|,1); no intervalo predictivo")
     metrics["conditional_domain"]=dict(minimum_wacc_minus_g=.001,growth_floor=-.95,note="Distribution conditioned on WACC − g > 10 bps; growth below −95% is floored. These modelling guards change the assumed distribution.")
+    # Wilson interval describes Monte Carlo sampling error only, conditional on the assumed model.
+    n=len(prices); p=metrics['fragility']; z=1.959963984540054
+    center=(p+z*z/(2*n))/(1+z*z/n)
+    radius=z*np.sqrt(p*(1-p)/n+z*z/(4*n*n))/(1+z*z/n)
+    metrics['fragility_sampling_ci95']=[float(max(0,center-radius)),float(min(1,center+radius))]
+    metrics['calibration_diagnostics']=dict(
+        numerical_convergence=bool(rounds[-1]['converged']),
+        driver_calibration=ctx.data.get('dcf_calibration_status',{'status':'ASSUMED_INPUT_DISTRIBUTION'}),
+        rates_calibration='ASSUMED_WACC_AND_TERMINAL_G_SIGMAS',
+        predictive_validation='NOT_ESTABLISHED',
+        uncertainty_scope='Conditional model values, not probabilities of future stock returns',
+        fragility_ci_scope='Sampling uncertainty only; excludes model and data error')
     closes = np.asarray(ctx.data.get("closes", []), dtype=float)
     if len(closes) >= 60 and np.all(closes > 0):
         returns = np.diff(np.log(closes))

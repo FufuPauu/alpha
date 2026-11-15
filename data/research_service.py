@@ -42,6 +42,23 @@ def company_context(ticker: str, config: ValuationConfig | None = None, *, risk_
         model=annual_forecasts(model,data,years,overrides=forecast_overrides)
     else:
         model=replace(model,n_years=years,growth=np_linspace(model.growth[0],model.g_terminal,years),ebit_margin=[0.]*years)
+    from data.capital_benchmarks import capital_contrasts
+    data['capital_benchmarks']=capital_contrasts(model,data,refresh=refresh)
+    credit=data['capital_benchmarks']['credit']
+    if cost_of_debt is None and credit['status']=='CONTRAST' and credit['indicative_kd']>=0:
+        model=replace(model,kd=credit['indicative_kd'])
+        assumptions_notes=[n for n in assumptions_notes if 'Rf+200bps' not in n]
+        assumptions_notes.append('Kd mediante cobertura EBIT/intereses y spread sintetico fechado; no yield observado del emisor.')
+        data['cost_of_debt_input']=dict(credit,mode='SYNTHETIC_COVERAGE_PROXY',rate=model.kd)
+        sector=data['capital_benchmarks']['sector']
+        if sector['status']=='CONTRAST':
+            from layers.layer_3_cost_capital import capital_inputs
+            sector['wacc']=capital_inputs(replace(model,beta_levered=sector['beta_relevered_current'])).calculate()['wacc']
+    else:
+        data['cost_of_debt_input']=dict(mode='MANUAL' if cost_of_debt is not None else 'UNVALIDATED_FALLBACK',rate=model.kd,
+            limitation='Analyst input' if cost_of_debt is not None else 'Rf+200bps: no issuer credit evidence; review required')
+    for kind,benchmark in data['capital_benchmarks'].items():
+        sources.append(dict(id='CAPITAL_'+kind.upper(),**{k:v for k,v in benchmark.items() if k in {'source','status','publication_date','retrieved_at','reason','limitation'}}))
     if simulation_method=="auto" and data.get("dcf_driver_calibration"):
         cfg=replace(cfg,mc_distribution="historical_bootstrap")
     elif simulation_method in {"normal","student_t","historical_bootstrap"}:

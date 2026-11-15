@@ -104,7 +104,7 @@ class PublicDataClient:
     def risk_free(self, currency: str) -> dict:
         if currency not in {"USD","EUR"}:
             raise ValueError("Rf automático USD/EUR: para otra moneda proporciona Rf explícito")
-        path=self.cache_dir/("rf_"+currency+"_v2.json")
+        path=self.cache_dir/("rf_"+currency+"_v3.json")
         if path.exists() and time.time()-path.stat().st_mtime < 21600:
             try:
                 cached=json.loads(path.read_text(encoding="utf-8"))
@@ -124,19 +124,44 @@ class PublicDataClient:
         else:
             try:
                 value=self.treasury_rate(currency)
+                _validate_rf(value)
             except (requests.RequestException, ET.ParseError, ValueError):
-                import yfinance as yf
-                history=yf.Ticker("^TNX").history(period="5d",timeout=10)
-                if history.empty:
-                    raise ValueError("Sin Rf observado utilizable; proporciona el supuesto manual")
-                value=dict(rate=float(history["Close"].iloc[-1])/100,date=str(history.index[-1])[:10],currency="USD",
-                    source="https://finance.yahoo.com/quote/%5ETNX/",methodology="Yahoo ^TNX, yield 10Y en porcentaje /100. Proxy CAPM, no curva cero",
-                    fallback_reason="Treasury XML unavailable")
+                try:
+                    value=self.fred_treasury_rate()
+                except (requests.RequestException, ValueError, KeyError):
+                    import yfinance as yf
+                    history=yf.Ticker("^TNX").history(period="5d",timeout=10)
+                    if history.empty:
+                        raise ValueError("Sin Rf observado utilizable; proporciona el supuesto manual")
+                    value=dict(rate=float(history["Close"].iloc[-1])/100,date=str(history.index[-1])[:10],currency="USD",
+                        source="https://finance.yahoo.com/quote/%5ETNX/",methodology="Yahoo ^TNX, yield 10Y en porcentaje /100. Proxy CAPM, no curva cero",
+                        fallback_reason="Treasury XML and FRED DGS10 unavailable or invalid")
         _validate_rf(value)
         self.cache_dir.mkdir(parents=True,exist_ok=True)
         with NamedTemporaryFile(mode="w",encoding="utf-8",dir=self.cache_dir,delete=False,suffix=".tmp") as temp:
             json.dump(value,temp,allow_nan=False);temporary=Path(temp.name)
         temporary.replace(path)
+        return value
+
+    def fred_treasury_rate(self):
+        """Keyless official FRED CSV; dated 10Y constant-maturity yield proxy."""
+        from datetime import timedelta
+        since=(datetime.now(timezone.utc).date()-timedelta(days=30)).isoformat()
+        url='https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd='+since
+        response=requests.get(url,timeout=self.timeout);response.raise_for_status()
+        if len(response.content)>1_000_000:raise ValueError('FRED response too large')
+        frame=pd.read_csv(StringIO(response.text),dtype=str)
+        if 'DGS10' not in frame or 'observation_date' not in frame:raise ValueError('FRED schema changed')
+        frame['yield']=pd.to_numeric(frame['DGS10'],errors='coerce')
+        frame=frame.dropna(subset=['yield']).sort_values('observation_date')
+        if frame.empty:raise ValueError('FRED has no yield observations')
+        row=frame.iloc[-1]
+        value=dict(rate=float(row['yield'])/100,date=str(row['observation_date']),currency='USD',
+            source='https://fred.stlouisfed.org/series/DGS10',download_url=url,
+            retrieved_at=datetime.now(timezone.utc).isoformat(),
+            methodology='Federal Reserve H.15 via FRED DGS10, percent /100; 10Y constant-maturity investment-basis yield proxy, not a zero curve',
+            fallback_reason='Treasury XML unavailable or invalid')
+        _validate_rf(value)
         return value
 
     def fx_eur(self, currency: str) -> dict:

@@ -123,5 +123,10 @@ export async function checkResearch(root){
    assert(!document.querySelector('#main').textContent.includes('undefined'),file+': undefined in '+tab);savedViews++;
   }
  }
- return {checks:'PASS',scripts,views:8,saved_equity_views:savedViews,guided_warrant_steps:5,audit_rows:auditItems.length,quality_criteria:62,discovery_and_unsaved_evidence:true,matrix_policy_and_rate_units:true,download_success_and_recovery:true,underlying:asset.ticker,models:fixture.research.model_comparison.length,plot_calls:plots.length,all_pairs:6,all_triples:4,browser_verified:false};
+ context.capitalFixture={layers:{'3':{metrics:{kd:.05,sensitivity_scenarios:[{driver:'risk_free_rate',shock:.01,wacc:.1,delta_wacc:.008}],cost_of_debt_input:{mode:'SYNTHETIC_COVERAGE_PROXY'},capital_benchmarks:{sector:{status:'CONTRAST',industry:'Semiconductor',firms:100,beta_unlevered:1.2,wacc:.1,source:'https://pages.stern.nyu.edu/adamodar/New_Home_Page/datafile/BetasGlobal.html',publication_date:'2026-01-01',date_precision:'month'}}}},'4':{metrics:{fragility_sampling_ci95:[.2,.3],calibration_diagnostics:{numerical_convergence:true,driver_calibration:{status:'INSUFFICIENT_HISTORY'}}}}}};
+ run('document.querySelector("#main").innerHTML=capitalEvidenceHTML(capitalFixture)+stochasticEvidenceHTML(capitalFixture)');
+ assert(document.querySelector('#main').textContent.includes('Semiconductor'),'Sector contrast absent');
+ assert(document.querySelector('#main').textContent.includes('No establecida'),'Predictive validation qualification absent');
+ assert(!document.querySelector('#main').textContent.includes('undefined'),'Undefined in capital audit');
+ return {checks:'PASS',scripts,views:8,saved_equity_views:savedViews,guided_warrant_steps:5,audit_rows:auditItems.length,quality_criteria:62,discovery_and_unsaved_evidence:true,matrix_policy_and_rate_units:true,download_success_and_recovery:true,capital_and_calibration_evidence:true,underlying:asset.ticker,models:fixture.research.model_comparison.length,plot_calls:plots.length,all_pairs:6,all_triples:4,browser_verified:false};
 }
