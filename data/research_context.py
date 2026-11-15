@@ -89,7 +89,13 @@ def build_research_context(data):
     currency=data.get("currency");keys=["policy_rate","inflation_yoy"] if currency=="EUR" else list(FRED)
     with ThreadPoolExecutor(max_workers=4) as pool:
         macro=list(pool.map(lambda key:_series(key,"EUR" if currency=="EUR" else "USD"),keys))
+    country=str(data.get('issuer_country_code') or data.get('company_profile',{}).get('country') or '').strip()
+    euro={'AT','BE','BG','HR','CY','EE','FI','FR','DE','GR','IE','IT','LV','LT','LU','MT','NL','PT','SK','SI','ES',
+          'Austria','Belgium','Bulgaria','Croatia','Cyprus','Estonia','Finland','France','Germany','Greece','Ireland','Italy','Latvia','Lithuania','Luxembourg','Malta','Netherlands','Portugal','Slovakia','Slovenia','Spain'}
+    same=(currency=='EUR' and country in euro) or (currency=='USD' and country in {'US','United States','United States of America'})
+    available=any(s['status']=='OK' for s in macro)
     return dict(profile=data.get("company_profile",{}),sector=sector_context(data),
-                macro=dict(region="Eurozona" if currency=="EUR" else "EEUU (referencia, no exposición geográfica completa)",
-                    indicators=dict(zip(keys,macro)),status="OK" if any(s["status"]=="OK" for s in macro) else "UNAVAILABLE",
-                    methodology="Observaciones públicas revisadas con fecha; no predicciones ni vintage point-in-time. Contexto separado del rating y del régimen L6."))
+                macro=dict(region="Eurozona (referencia)" if currency=="EUR" else "EEUU (referencia)",issuer_country=country or None,
+                    jurisdiction_match=same,company_macro_status='COUNTRY_REFERENCE_ONLY' if same else 'LOCAL_RESEARCH_MISSING',
+                    indicators=dict(zip(keys,macro)),status=('OK' if same else 'REFERENCE_ONLY') if available else 'UNAVAILABLE',
+                    methodology="La moneda no identifica el país ni la exposición de ingresos. Indicadores oficiales revisados de referencia; no son relaciones causales, forecasts ni vintage point-in-time. Sin ventas por región o sensibilidad estimada no se atribuye impacto a la empresa."))

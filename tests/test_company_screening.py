@@ -16,7 +16,8 @@ def full_analysis():
     return dict(id='a'*32,status='COMPLETE',price=70,currency='EUR',
         valuation_explanation={'model_base_price':100},
         business_quality=dict(summary=dict(coverage=.25,known=15,applicable=60),decision='RESEARCH_ONLY',
-            criteria=[dict(id='Q01',status='UNKNOWN'),dict(id='Q29',status='PASS')]),
+            criteria=[dict(id=f'Q{i:02}',status='PASS',sources=['https://issuer.example/annual'],periods=['2025-12-31']) for i in list(range(1,29))+[30,29]]),
+        data={'forecast_reconciliation':{'status':'PASS'}},
         layers={'2':{'metrics':{'base_price':100}},'4':{'metrics':dict(
             percentiles={'p10':65,'p50':101,'p90':130},fragility=.20,rejected_fraction=.01,
             computed_draws=20000,numerical_checkpoints=[dict(converged=True)],
@@ -146,8 +147,8 @@ def test_cache_reuse_requires_identical_analysis_request(monkeypatch):
 
 def test_fundamental_filters_use_canonical_five_year_cohorts_and_missing_does_not_pass():
     full=full_analysis();quality=full['business_quality']
-    quality['criteria'] += [dict(id='Q02',status='COMPUTED',value=.03),dict(id='Q09',status='PASS',value=1.2),
-                            dict(id='Q16',status='PASS',value=1.5),dict(id='Q17',status='PASS',value=8)]
+    for key,status,value in [('Q02','COMPUTED',.03),('Q09','PASS',1.2),('Q16','PASS',1.5),('Q17','PASS',8)]:
+        next(r for r in quality['criteria'] if r['id']==key).update(status=status,value=value)
     quality['metrics']={'roiic_3y':{'value':.15},'roiic_5y':{'value':None}}
     policy=dict(min_roic_spread=.02,min_roiic_3y=.10,min_fcf_conversion=1,max_net_debt_to_ebitda=2,min_interest_coverage=5)
     result=evaluate_analysis(issuer(),full,policy)

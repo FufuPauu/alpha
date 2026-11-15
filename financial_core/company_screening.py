@@ -7,11 +7,12 @@ from collections import Counter
 import math
 import re
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from financial_core.company_facts import build_company_facts, MIN_PASSED_CRITERIA
 
 
 REGION_TARGETS = {'EUROPE': .6, 'USA': .3, 'EMERGING': .1}
 STYLE_TARGETS = {'VALUE': .6, 'LARGE': .2, 'SMALL_MID': .2}
-SCREEN_VERSION = 'discovery-v3-sector-stochastic'
+SCREEN_VERSION = 'discovery-v4-evidence-cash-continuity'
 
 
 class ScreeningFilters(BaseModel):
@@ -36,6 +37,21 @@ class ScreeningFilters(BaseModel):
     max_terminal_ev_share: float | None = Field(default=None, ge=0, le=5)
     sectors: list[str] = Field(default_factory=list, max_length=30)
     countries: list[str] = Field(default_factory=list, max_length=80)
+    min_passed_criteria: int = Field(default=MIN_PASSED_CRITERIA, ge=MIN_PASSED_CRITERIA, le=62)
+    min_current_ratio: float | None = Field(default=None,ge=0,le=20)
+    min_quick_ratio: float | None = Field(default=None,ge=0,le=20)
+    min_cash_only_ratio: float | None = Field(default=None,ge=0,le=20)
+    min_cfo_to_current_liabilities: float | None = Field(default=None,ge=-10,le=20)
+    max_debt_to_assets: float | None = Field(default=None,ge=0,le=5)
+    max_debt_to_equity: float | None = Field(default=None,ge=0,le=100)
+    min_cfo_margin: float | None = Field(default=None,ge=-2,le=2)
+    min_fcf_margin: float | None = Field(default=None,ge=-2,le=2)
+    min_operating_margin: float | None = Field(default=None,ge=-2,le=2)
+    min_net_margin: float | None = Field(default=None,ge=-2,le=2)
+    max_capex_to_sales: float | None = Field(default=None,ge=0,le=5)
+    max_price_earnings: float | None = Field(default=None,gt=0,le=1000)
+    max_price_book: float | None = Field(default=None,gt=0,le=100)
+    min_average_daily_volume_20d: float | None = Field(default=None,ge=0)
 
     @model_validator(mode='after')
     def consistent_cap(self):
@@ -181,7 +197,17 @@ def evaluate_analysis(candidate, full, filters=None):
     p = mc.get('percentiles') or {}; fragility = mc.get('fragility'); rejected = mc.get('rejected_fraction')
     history = full.get('quant') or {}; risk = history.get('metrics') or {}
     vol = risk.get('annualized_volatility')
+    facts=full.get('financial_facts') or build_company_facts(full)
+    forecast=(full.get('data') or full.get('snapshot',{}).get('data',{})).get('forecast_reconciliation') or {}
+    documented=sum(r.get('status')=='PASS' and bool(r.get('sources')) and bool(r.get('periods')) for r in criteria.values())
     failures = []
+    if documented<policy.min_passed_criteria:failures.append('INSUFFICIENT_SOLID_EVIDENCE')
+    evaluated=sum(r.get('status') in {'PASS','FAIL'} for r in criteria.values())
+    if documented/max(evaluated,1)<.70:failures.append('INSUFFICIENT_EVIDENCE_CONSISTENCY')
+    if facts.get('balance_check',{}).get('status')=='FAIL':failures.append('ACCOUNTING_BALANCE_MISMATCH')
+    if facts.get('cash_conversion',{}).get('status')=='SEVERE':failures.append('SEVERE_CASH_CONVERSION_DETERIORATION')
+    if 'residual_income' not in l2 and forecast.get('status')!='PASS':failures.append('YEAR1_FORECAST_REVIEW')
+    if facts.get('report_age_days') is not None and facts['report_age_days']>550:failures.append('STALE_FINANCIAL_REPORT')
     if full.get('status') != 'COMPLETE' or mos is None: failures.append('VALUATION_INCOMPLETE')
     if not mc or not all(number(p.get(k)) for k in ('p10', 'p50', 'p90')): failures.append('VALUATION_MC_UNAVAILABLE')
     elif not (p['p10'] <= p['p50'] <= p['p90']): failures.append('MC_QUANTILE_ORDER')
@@ -200,6 +226,12 @@ def evaluate_analysis(candidate, full, filters=None):
         value=business_metrics[key]
         if limit is not None and (not number(value) or (value>limit if maximum else value<limit)):
             failures.append(('MAX_' if maximum else 'MIN_')+key.upper())
+    for name in ScreeningFilters.model_fields:
+        key=name[4:]
+        if name.startswith(('min_','max_')) and key in facts.get('metrics',{}):
+            limit=getattr(policy,name);fact=facts['metrics'][key]
+            if limit is not None and (fact.get('status')!='CALCULATED' or not number(fact.get('value')) or (fact['value']>limit if name.startswith('max_') else fact['value']<limit)):
+                failures.append(name.upper())
     failed_checks = [str(r.get('check') or r.get('id') or r.get('code') or r.get('name')) for r in full.get('checkpoints', []) if r.get('status') == 'FAIL']
     failed_nodes = [str(r.get('node') or r.get('node_id') or r.get('id') or r.get('code')) for r in full.get('nodes', []) if r.get('status') == 'FAIL']
     if failed_checks: failures.append('MATH_CHECKPOINT_FAIL')
@@ -236,6 +268,16 @@ def evaluate_analysis(candidate, full, filters=None):
         historical_risk=dict(status=history.get('status'), volatility=vol, max_drawdown=risk.get('max_drawdown'),
             sharpe_hac=risk.get('sharpe_hac'), tail_risk=history.get('tail_risk')),
         business_metrics=business_metrics,
+        financial_facts=facts,forecast_reconciliation=forecast,
+        company_profile=(full.get('data') or full.get('snapshot',{}).get('data',{})).get('company_profile',{}),
+        evidence_gate=dict(required_passes=policy.min_passed_criteria,documented_passes=documented,
+            missing_passes=max(0,policy.min_passed_criteria-documented),status='PASS' if documented>=policy.min_passed_criteria else 'BLOCKED'),
+        research_assessment=dict(mode='RULE_BASED_WITH_OPERAND_LINEAGE',
+            verdict='FILTERS_PASSED_PENDING_REVIEW' if eligible else 'BLOCKED_FOR_SELECTION',
+            reasons=failures,qualitative_status='INCOMPLETE' if summary.get('critical_pending') else 'REQUIRES_REVIEW',
+            macro_status='EXPOSURE_NOT_ESTABLISHED',
+            conclusion=f"{documented}/{policy.min_passed_criteria} criterios superados con fuentes y periodos. "+('Revisión de tesis pendiente.' if eligible else 'No seleccionable. Faltan criterios o controles.'),
+            limitation='Motor de reglas trazables; no se atribuye una opinión a un LLM no conectado ni se presenta referencia macro como impacto demostrado.'),
         layer_coverage={k:dict(name=v.get('name'),status=v.get('status'),confidence=v.get('confidence'),warnings=v.get('warnings',[])) for k,v in full.get('layers',{}).items()},
         model_warnings=full.get('layers',{}).get('4',{}).get('warnings',[]),
         validation_layers=dict(company=quality.get('decision'), sector=(full.get('sector_policy') or {}).get('decision_status'),

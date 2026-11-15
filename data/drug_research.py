@@ -25,8 +25,10 @@ def research_drug(drug):
     records=chemistry.get('PropertyTable',{}).get('Properties',[])
     if len(records)==1:result['chemistry']=records[0]
     else:result['warnings'].append('Identidad química no resuelta de forma única; anticuerpos y mezclas pueden no tener una entidad molecular simple.')
-    labels=get('FDA openFDA','https://api.fda.gov/drug/label.json',{'search':'openfda.generic_name:"'+drug+'"','limit':1})
-    rows=labels.get('results',[])
+    labels=get('FDA openFDA','https://api.fda.gov/drug/label.json',{'search':'openfda.generic_name:"'+drug+'"','limit':5})
+    rows=[r for r in labels.get('results',[]) if any(str(n).strip().casefold()==drug.casefold() for n in r.get('openfda',{}).get('generic_name',[]))]
+    rows.sort(key=lambda r:str(r.get('effective_time','')),reverse=True)
+    result['label_candidates']=[dict(set_id=r.get('set_id'),effective_time=r.get('effective_time'),generic_name=r.get('openfda',{}).get('generic_name')) for r in rows]
     if rows:
         row=rows[0]
         result['label']={key:row.get(key,[]) for key in ('mechanism_of_action','clinical_pharmacology','indications_and_usage','warnings','contraindications')}

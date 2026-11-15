@@ -160,7 +160,12 @@ def ticket(request:Ticket):
     if request.side=='BUY' and not sector_policy(result)['automated_purchase_allowed']:raise HTTPException(422,'Falta evidencia sectorial. Registrar PASS manual no sustituye sus fuentes en el análisis.')
     if request.side=='BUY':
         from financial_core.business_quality import build_business_quality
-        if build_business_quality(result)['decision']!='REVIEW_CANDIDATE':raise HTTPException(422,'Criterios empresariales críticos pendientes; el prefiltro no autoriza una compra')
+        quality=build_business_quality(result)
+        if quality['summary']['documented_passes']<3:raise HTTPException(422,'Compra bloqueada: evidencia insuficiente: se requieren criterios sólidos documentados. Los cálculos parciales no cuentan.')
+        if quality['decision']!='REVIEW_CANDIDATE':raise HTTPException(422,'Criterios empresariales críticos pendientes; el prefiltro no autoriza una compra')
+        from financial_core.company_facts import build_company_facts,apply_investment_gate
+        result['business_quality']=quality;result['financial_facts']=build_company_facts(result);apply_investment_gate(result)
+        if result['investment_gate']['status']=='BLOCKED':raise HTTPException(422,'Compra bloqueada por controles de caja, balance o continuidad del Año 1')
     return PaperManager().trade(**request.model_dump())
 
 @router.get('/candidates')

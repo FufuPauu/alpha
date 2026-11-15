@@ -238,6 +238,9 @@ def analysis(identifier:str):
     result["sector_policy"]=sector_policy(result)
     from financial_core.business_quality import build_business_quality
     result['business_quality']=build_business_quality(result)
+    from financial_core.company_facts import build_company_facts,apply_investment_gate
+    result['financial_facts']=build_company_facts(result)
+    apply_investment_gate(result)
     return result
 
 
@@ -305,6 +308,8 @@ def download(content,name,media_type):
 def equity_download(identifier:str,format:str):
     result=captured(identifier,"equity")["result"];stem=symbol(result["ticker"])+"_"+identifier[:8]
     if format=="json":return download(dumps(result).encode(),stem+".json","application/json")
+    # Re-derive the evidence gate for exports without mutating the saved snapshot.
+    result=analysis(identifier)
     if format=="excel":
         if result.get("status") in {"PARTIAL","BLOCKED"} or legacy_financial_model(result):
             from reports.quant_workbook import build_data_workbook

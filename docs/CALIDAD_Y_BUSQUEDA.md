@@ -212,3 +212,35 @@ resta aparte una sola vez, sin convertir plusvalías latentes en efectivo dispon
 - Integración DOM: ocho vistas, filtros porcentuales vs múltiplos, conservación
   de valores, mapa de riesgo, 62 criterios, enlaces Excel/PDF y recuperación tras
   fallar descargas. Es una prueba de integración, **no revisión visual de navegador**.
+
+
+## Revisi?n de selecci?n flexible y gestor (15-11-2026)
+
+El corte de 29 queda retirado por instrucci?n del usuario. La candidatura de
+investigaci?n exige al menos tres criterios documentados y consistencia de al
+menos 70% entre criterios evaluados; los desconocidos quedan pendientes. No se
+equipara esta candidatura con compra aprobada. Caja gravemente deteriorada,
+balance incoherente, A?o 1 sin conciliar y fallos matem?ticos siguen bloqueando.
+Son reglas expl?citas de investigaci?n, pendientes de calibraci?n externa.
+
+La b?squeda complementa las p?ginas generales con cohortes rotatorias de pa?ses
+y alterna capitalizaci?n ascendente/descendente entre ejecuciones. La cobertura
+por pa?ses, orden y rotaci?n queda en el JSON; no se afirma exhaustividad mundial.
+
+El gestor separa Descubrir, Evidencia, Cartera y Seguimiento. El inspector muestra
+el perfil completo disponible, f?rmulas y operandos, caja y puente FY?A?o 1.
+Liquidez de balance y volumen burs?til son magnitudes distintas.
+
+El agente externo admite nuevas citas primarias de dominios p?blicos permitidos
+tras recuperar su contenido. Verificar acceso a una fuente no prueba que cada
+afirmaci?n est? respaldada ni establece causalidad. Sigue siendo una conexi?n
+opcional: no se afirma que exista un LLM activo sin configurar el servicio.
+
+Los dossiers de f?rmacos conservan todo el mecanismo/farmacolog?a recuperados,
+sin el antiguo recorte de 1.500 caracteres, y todos los ensayos recuperados. Se
+filtra identidad gen?rica FDA y se explicitan candidatos; no se demuestra por
+ello titularidad del activo, eficacia ni relaci?n econ?mica con el emisor.
+
+Fuentes metodol?gicas: IAS 7 (https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows.html/)
+y referencias macro oficiales BCE/FRED. Las alertas de caja son reglas de
+investigaci?n, no umbrales prescritos por IAS 7 ni probabilidades de fraude.

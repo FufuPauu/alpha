@@ -24,7 +24,7 @@ def test_period_math_and_unknown_qualitative_evidence_are_distinct():
     assert c['Q09']['value']==pytest.approx(sum(22+2*i-5 for i in range(2,7))/sum(12+1.2*i for i in range(2,7)))
     assert abs(q['metrics']['dupont_5']['reconciliation_error'])<1e-12
     assert q['metrics']['cash_cycle']['ccc']==pytest.approx(((25.5/160)+(15/64)-(10/64))*365)
-    assert q['decision']=='RESEARCH_ONLY' and not q['automated_purchase_allowed']
+    assert q['decision']=='REVIEW_CANDIDATE' and not q['automated_purchase_allowed']
 
 def test_gap_or_currency_change_never_becomes_five_year_conversion():
     result=example();result['data']['statements'].pop(-3)

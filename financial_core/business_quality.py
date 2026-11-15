@@ -164,7 +164,9 @@ def build_business_quality(result):
     items=list(criteria.values());applicable=[r for r in items if r['status']!='NOT_APPLICABLE']
     known=[r for r in applicable if r['status'] in {'PASS','FAIL','COMPUTED'}];fails=[r['id'] for r in applicable if r['status']=='FAIL'];critical=[k for k in CRITICAL if criteria[k]['status'] not in {'PASS','NOT_APPLICABLE'}]
     formula_hash=sha256(Path(__file__).read_bytes()+Path(__file__).with_name('advanced_business.py').read_bytes()).hexdigest()
+    from financial_core.company_facts import MIN_PASSED_CRITERIA
+    documented=sum(r['status']=='PASS' and bool(r.get('sources')) and bool(r.get('periods')) for r in items)
     return dict(version='business-quality-v2',formula_sha256=formula_hash,input_observed_at=result.get('observed_at'),criteria=items,metrics=metrics,annual_history=history,period_errors=errors,
-        summary=dict(total=62,applicable=len(applicable),known=len(known),coverage=len(known)/len(applicable) if applicable else 0,passes=sum(r['status']=='PASS' for r in items),failures=fails,critical_pending=sorted(critical)),
-        decision='RESEARCH_ONLY' if critical or len(known)<.65*len(applicable) else 'REVIEW_CANDIDATE',automated_purchase_allowed=False,
+        summary=dict(total=62,applicable=len(applicable),known=len(known),coverage=len(known)/len(applicable) if applicable else 0,passes=sum(r['status']=='PASS' for r in items),documented_passes=documented,minimum_passes_required=MIN_PASSED_CRITERIA,pass_shortfall=max(0,MIN_PASSED_CRITERIA-documented),failures=fails,critical_pending=sorted(critical)),
+        decision='RESEARCH_ONLY' if documented<MIN_PASSED_CRITERIA or any(r['status']=='FAIL' and r['id'] in CRITICAL-{'Q29'} for r in items) or documented/max(1,sum(r['status'] in {'PASS','FAIL'} for r in items))<.70 else 'REVIEW_CANDIDATE',automated_purchase_allowed=False,
         definitions=['No es una probabilidad de calidad o rentabilidad. UNKNOWN no equivale a FAIL ni a PASS.','Los 32 filtros y 30 pilares se muestran sin inventar entrevistas, tono de voz o datos de cuota.','No se mezclan moneda, FY, múltiplos de mercado y datos contables como si fueran coetáneos.','Los criterios COMPUTED son diagnósticos parciales, no aprobación del requisito completo.'])

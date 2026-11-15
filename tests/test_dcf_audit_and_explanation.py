@@ -119,9 +119,9 @@ def test_all_distributions_reconcile_dcf_when_uncertainty_is_explicitly_zero(con
 
 
 def annual_data():
-    rows=[dict(period=f"{year}-12-31",fiscal_label=str(year),currency="USD",values={k:dict(value=v) for k,v in dict(revenue=100.,ebit=-40.,capex=10.,depreciation=5.).items()}) for year in range(2026,2021,-1)]
+    rows=[dict(period=f"{year}-12-31",fiscal_label=str(year),currency="USD",values={k:dict(value=v) for k,v in dict(revenue=100.,ebit=-40.,capex=10.,depreciation=5.).items()}) for year in range(2025,2020,-1)]
     def field(code,values):return dict(code=code,unit="money",points=[dict(fiscalLabel=str(year),estMedian=value,isReported=False,estimateDate="2026-11-01",estCount=6) for year,value in values])
-    return dict(statements=rows,consensus_estimates=dict(currency="USD",fields=[field("revenue",[(2027,110.),(2028,120.)]),field("ebit",[(2027,5.),(2028,10.)])]))
+    return dict(statements=rows,consensus_estimates=dict(currency="USD",fields=[field("revenue",[(2026,110.),(2027,120.)]),field("ebit",[(2026,5.),(2027,10.)])]))
 
 
 def test_positive_forward_profitability_is_not_silently_reverted_to_loss_regime():

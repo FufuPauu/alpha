@@ -313,7 +313,8 @@ def build_layer_report(result):
     b.start("Resumen ejecutivo",profile.get("name") or a.get("company") or result.get("ticker",""),"SÍNTESIS / 01")
     readiness=brief['readiness']
     b.cards([("Precio observado",fmt(result.get("price")),currency),("Valor del modelo",fmt(final.get("target_price")),"Condicionado a supuestos"),("Brecha vs mercado",pct(final.get("upside")),"No es retorno previsto"),("Evidencia documentada",f"{readiness['covered']}/{readiness['total']}","Disponibilidad, no probabilidad")])
-    b.p('<b>'+escape(readiness['label'])+'</b>. '+escape(' / '.join(readiness['missing'][:3]) if readiness['missing'] else 'Criterios documentados')+'. Detalle de cobertura en el cierre y en el anexo.',small=True,raw=True,max_h=48)
+    passed=result.get('business_quality',{}).get('summary',{}).get('documented_passes',0)
+    b.p('<b>'+str(passed)+' criterios PASS documentados.</b> '+escape(readiness['label'])+'. Valor condicionado; no recomendación. La selección exige solidez y controles, no un corte de 29.',small=True,raw=True,max_h=34)
     direction="inferior" if number(final.get("upside")) is not None and final["upside"]<0 else "superior"
     b.callout("El valor condicionado del modelo es "+direction+" al precio capturado. La conclusión depende de los flujos, la reinversión y la tasa de descuento; no demuestra que el mercado esté equivocado.")
     b.section("Valoración por método")
@@ -422,7 +423,10 @@ def build_layer_report(result):
         b.table(["FY","Ingresos M","Margen EBIT","CFO-Capex M","Capex/ing."],financial_rows,widths=[91,101,101,105,CONTENT-398])
         b.p("CFO-Capex es una observación de caja reportada. No se etiqueta como FCFF: el FCFF de valoración utiliza NOPAT, D&A, Capex y cambio de NWC bajo sus propias convenciones.",max_h=60)
         b.line(years,[("Margen EBIT",[ratio(value(r,'ebit'),value(r,'revenue'))*100 if ratio(value(r,'ebit'),value(r,'revenue')) is not None else None for r in statements]),("Margen CFO",[ratio(value(r,'operating_cashflow'),value(r,'revenue'))*100 if ratio(value(r,'operating_cashflow'),value(r,'revenue')) is not None else None for r in statements])],height=130,unit="Porcentaje de ingresos; misma divisa y periodo FY.")
-    b.p("Si faltan FY o cambian las monedas, una ausencia no se convierte en cero. El crecimiento de ingresos y dividendos solo se interpreta entre periodos anuales compatibles.",small=True)
+    from financial_core.company_facts import build_company_facts
+    cash_diagnosis=(result.get('financial_facts') or build_company_facts(result)).get('cash_conversion',{})
+    cash_labels={'SEVERE':'DETERIORO GRAVE','REVIEW':'REVISAR DETERIORO','NO_RULE_ALERT':'SIN ALERTA DE ESTAS REGLAS','NOT_APPLICABLE':'NO APLICABLE','INSUFFICIENT_DATA':'HISTORIA INSUFICIENTE','NOT_MEANINGFUL_WITH_LOSS_OR_MISSING':'NO INTERPRETABLE CON PÉRDIDAS/DATOS AUSENTES'}
+    b.p('Conversión a caja: '+cash_labels.get(cash_diagnosis.get('status'),'SIN DIAGNÓSTICO')+'. CFO/beneficio FY '+fmt(cash_diagnosis.get('latest_conversion'))+'x frente a '+fmt(cash_diagnosis.get('baseline_conversion'))+'x en tres FY previos. Cambio margen CFO: '+pct(cash_diagnosis.get('cfo_margin_change'))+'. La causa del circulante no está demostrada sin conciliación.',small=True,max_h=55)
     # 07 - Cash quality and balance.
     b.start("Calidad de caja y capital","Flujos, balance y rentabilidad se contrastan antes de interpretar el precio objetivo.","FINANZAS / 07")
     if bank:

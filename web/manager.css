@@ -1,0 +1,90 @@
+/* Manager workspace: readable type, one primary task, progressive detail. */
+.manager-mode .app-shell{grid-template-columns:176px minmax(0,1fr)}
+.manager-mode .session-panel{display:none}
+.manager-mode main{padding:30px;max-width:1600px;width:100%;margin:0 auto}
+.manager-workspace{font-size:14px;line-height:1.6;color:#e8edf5;font-variant-numeric:tabular-nums}
+.manager-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:25px}
+.manager-heading h1{font-size:30px;line-height:1.25;letter-spacing:-.7px;margin:8px 0 10px;font-weight:600}
+.manager-heading p{font-size:14px;color:#a9b5c7;max-width:760px;margin:0}
+.manager-eyebrow{font-size:11px;letter-spacing:1.5px;color:#8ea2bc}
+.manager-tabs,.manager-result-tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid #2a3545;margin-bottom:24px;padding-bottom:9px}
+.manager-tabs button,.manager-result-tabs button{border:0;background:transparent;color:#aebbd0;padding:10px 16px;border-radius:7px;white-space:nowrap;font-size:14px;cursor:pointer}
+.manager-tabs button[aria-pressed=true],.manager-result-tabs button[aria-pressed=true]{background:#243550;color:#f1f6ff}
+.manager-result-tabs{margin:0;padding:7px 18px;border-bottom:1px solid #2a3545}
+.manager-result-tabs button{font-size:13px;padding:8px 13px}
+.manager-card{background:#171e29;border:1px solid #2b3544;border-radius:12px;overflow:hidden;margin-bottom:22px}
+.manager-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:22px 24px 18px}
+.manager-card h2{font-size:18px;letter-spacing:-.2px;margin:0 0 6px;color:#f0f4fa;font-weight:600}
+.manager-card h3{font-size:15px;color:#e4ecfa;margin:0 0 13px}
+.manager-card-head p{font-size:13px;color:#a9b6c9;margin:0;max-width:720px}
+.manager-badge{display:inline-block;border:1px solid #3c4c63;border-radius:5px;padding:4px 8px;font-size:11px;line-height:1.4;color:#c3d0e2;background:#202c3e}
+.manager-badge.ok{color:#99dfba;border-color:#2e6651;background:#19382b}
+.manager-badge.pending{color:#e5cf9c;border-color:#68573a;background:#352e22}
+.manager-badge.danger{color:#ffb4b4;border-color:#824748;background:#43272d}
+.manager-search-bar{display:grid;grid-template-columns:1.4fr 1fr .8fr 1fr auto;gap:16px;align-items:end;padding:0 24px 22px}
+.manager-workspace .field{margin:0;min-width:0}
+.manager-workspace .field>span{display:block;font-size:12px;font-weight:500;line-height:1.5;color:#bdc9dc;margin-bottom:7px}
+.manager-workspace input,.manager-workspace select,.manager-workspace textarea{font-size:14px;line-height:1.45;border-radius:6px;border:1px solid #42516a;background:#101722;color:#e7edf8;min-height:40px;padding:9px 11px;width:100%}
+.manager-workspace input:focus,.manager-workspace select:focus,.manager-workspace textarea:focus{outline:2px solid #78a9ff;outline-offset:2px}
+.manager-workspace .field small{font-size:12px;line-height:1.5;color:#98a8c1;margin-top:6px;display:block}
+.manager-workspace .button{font-size:13px;min-height:38px;border-radius:6px;padding:9px 13px}
+.manager-workspace .button.primary{background:#7ca8ff;border-color:#7ca8ff;color:#0a182f;font-weight:600}
+.manager-workspace .button.quiet{background:#202b3c;border-color:#3d4b62;color:#d7e1f0}
+.manager-workspace .button.small{font-size:12px;min-height:31px;padding:5px 9px}
+.manager-workspace .text-button,.manager-download{color:#99bcff;font-size:12px;line-height:1.6}
+.manager-download{display:inline-block;white-space:nowrap;text-decoration:none;padding:4px 0}
+.manager-source-line{display:flex;gap:12px 24px;flex-wrap:wrap;padding:13px 24px;background:#141b26;border-top:1px solid #2b3544;color:#93a5bd;font-size:11px}
+.manager-filters{border-top:1px solid #2b3544}
+.manager-filters>summary{padding:16px 24px;font-size:13px;cursor:pointer;color:#c9d6e9}
+.manager-filters>summary span{color:#8e9fb9;font-size:12px;margin-left:12px}
+.manager-filters fieldset{border:0;border-top:1px solid #2b3544;padding:22px 24px 25px;margin:0;min-width:0}
+.manager-filters legend{padding:0 8px 0 0;font-size:13px;font-weight:600;color:#e3ebf7}
+.manager-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 24px}
+.manager-wide{grid-column:1/-1}
+.manager-filters textarea{min-height:65px;font-family:var(--mono)}
+.manager-muted{color:#9cacc3;font-size:12px;line-height:1.7}
+.manager-filters>.manager-muted{padding:0 24px 16px}
+.manager-progress{display:grid;grid-template-columns:1fr auto;gap:9px 20px;font-size:13px;margin:18px 0 22px;color:#afbed4}
+.manager-progress strong{font-weight:500}
+.manager-progress progress{grid-column:1/-1;width:100%;height:6px;accent-color:#82abff}
+.manager-funnel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.manager-funnel>div{padding:17px 20px;background:#171e29;border:1px solid #2b3544;border-radius:9px}
+.manager-funnel b{font-size:26px;font-weight:500;display:block;line-height:1.2;color:#eef3fc}
+.manager-funnel span{display:block;font-size:12px;color:#9dacc3;margin-top:7px}
+.manager-callout{border:1px solid #75613d;border-radius:8px;background:#332c21;color:#e2cda1;padding:14px 18px;font-size:13px;margin-bottom:20px}
+.manager-table-wrap{width:100%;overflow:auto}
+.manager-workspace .data-table{font-size:13px}
+.manager-workspace .data-table th{font-size:11px;letter-spacing:.3px;background:#141c28;color:#9faec4;padding:13px 18px}
+.manager-workspace .data-table td{padding:16px 18px;vertical-align:top;font-size:13px;line-height:1.6;border-color:#293344}
+.manager-research-table{min-width:890px}
+.manager-research-table td>span,.manager-research-table td>small{display:block;margin-top:5px}
+.manager-research-table td:first-child{max-width:220px}
+.manager-research-table small,.manager-workspace .data-table small{color:#91a1ba;font-size:11px;display:block;line-height:1.6}
+.manager-research-table td:nth-child(4){max-width:255px}
+.manager-row-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;max-width:185px}
+.manager-empty{padding:32px 24px;color:#9cacc3;font-size:14px;line-height:1.8}
+.manager-method{border-top:1px solid #2b3544;padding:15px 24px;color:#99aac4;font-size:12px}
+.manager-method summary{cursor:pointer;color:#bdcce1;font-size:13px}
+.manager-method p{margin:12px 0 0;line-height:1.7}
+.manager-inspector-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0 24px 20px}
+.manager-inspector-grid>section{padding:12px 22px;border-left:1px solid #2b3544}
+.manager-inspector-grid>section:first-child{padding-left:0;border-left:0}
+.manager-inspector-grid p{font-size:12px;color:#9cacc3;line-height:1.8}
+.manager-inspector dl{display:grid;grid-template-columns:1fr auto;gap:9px;font-size:12px;margin:18px 0}
+.manager-inspector dt{color:#a7b7ce}
+.manager-inspector dd{margin:0;color:#e2ebfa}
+.manager-findings{padding:20px 24px;font-size:13px}
+.manager-findings ul{margin:12px 0;padding-left:20px;line-height:1.9;color:#c7b7a2}
+.manager-inspector>.manager-row-actions{padding:0 24px 24px;max-width:none}
+.manager-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:0 24px 24px}.manager-chart-grid .chart{min-height:320px}
+.manager-universe{padding:20px 24px}
+.manager-universe .field{max-width:550px}
+.manager-status{display:flex;gap:12px;align-items:center;font-size:13px;margin-bottom:20px}
+.manager-actions{display:flex;gap:10px;align-items:end}
+.manager-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #2b3544;border-radius:10px;overflow:hidden;background:#171e29;margin-bottom:20px}
+.manager-kpis .metric-label{font-size:12px}.manager-kpis .metric-value{font-size:25px}
+.manager-workspace .panel{border-radius:10px}.manager-workspace .panel-head h3{font-size:15px}
+.manager-workspace .panel-body p{font-size:13px;line-height:1.8}.manager-workspace #quality-review .data-table{min-width:900px}
+@media(max-width:1200px){.manager-mode main{padding:24px}.manager-search-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.manager-search-bar>.button{grid-column:1/-1}.manager-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.manager-inspector-grid{grid-template-columns:1fr}.manager-inspector-grid>section{padding:18px 0;border-left:0;border-top:1px solid #2b3544}.manager-funnel{gap:8px}.manager-funnel>div{padding:13px}}
+@media(max-width:900px){.manager-mode .app-shell{grid-template-columns:62px minmax(0,1fr)}.manager-heading{display:block}.manager-heading>.button{margin-top:15px}.manager-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.manager-funnel{grid-template-columns:repeat(3,minmax(0,1fr))}.manager-chart-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.manager-mode .app-shell{grid-template-columns:1fr}.manager-mode main{padding:20px 12px}.manager-heading h1{font-size:25px}.manager-card-head{display:block;padding:18px}.manager-card-head>.manager-badge{margin-top:12px}.manager-search-bar,.manager-filter-grid{grid-template-columns:1fr}.manager-search-bar{padding:0 18px 18px}.manager-filters fieldset{padding:18px}.manager-filters>summary{padding:15px 18px}.manager-filters>summary span{display:block;margin:6px 0 0}.manager-source-line{padding:13px 18px;gap:5px}.manager-tabs button{padding:9px 12px;font-size:13px}.manager-funnel{grid-template-columns:repeat(2,minmax(0,1fr))}.manager-funnel b{font-size:22px}.manager-inspector-grid{padding:0 18px}.manager-workspace .field input,.manager-workspace .field select{min-height:44px}.manager-kpis{grid-template-columns:1fr}}

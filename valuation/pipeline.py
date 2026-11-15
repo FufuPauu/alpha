@@ -125,6 +125,9 @@ def analyze(context: AnalysisContext) -> dict:
     from valuation.explanation import build_valuation_explanation
     result['valuation_explanation']=build_valuation_explanation(result)
     result['business_quality']=build_business_quality(result)
+    from financial_core.company_facts import build_company_facts,apply_investment_gate
+    result['financial_facts']=build_company_facts(result)
+    apply_investment_gate(result)
     result['sector_policy']=sector_policy(result)
     return jsonable(result)
 

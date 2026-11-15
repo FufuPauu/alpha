@@ -66,6 +66,8 @@ def test_hub_units_unreported_future_and_incomplete_arrays_are_not_invented():
 def test_forecasts_use_dated_consecutive_consensus_in_matching_currency_only():
     model=DCFAssumptions(currency="USD",revenue0=100,n_years=5,growth=[.25]*5,ebit_margin=[.2]*5)
     estimates=dict(currency="USD",fields=[dict(code="revenue",unit="money",points=[dict(fiscalLabel="2026",isReported=False,estimateDate="2026-01-01",estCount=5,estMedian=120),dict(fiscalLabel="2028",isReported=False,estimateDate="2026-01-01",estCount=5,estMedian=160)])])
+    from datetime import date
+    for point in estimates['fields'][0]['points']:point['estimateDate']=date.today().isoformat()
     data=dict(statements=[annual(2025),annual(2024,80)],consensus_estimates=estimates)
     r=annual_forecasts(model,data,8)
     assert len(r.growth)==len(r.da_forecast)==8

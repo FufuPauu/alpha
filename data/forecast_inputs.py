@@ -21,8 +21,16 @@ def annual_forecasts(model,data,years,overrides=None):
         raise ValueError("Analyst NWC ratio must be in [-5,5]")
     rows=sorted(data.get("statements",[]),key=lambda r:r.get("period",""),reverse=True)
     def get(row,key):return row.get("values",{}).get(key,{}).get("value")
-    valid=[r for r in rows if get(r,"revenue") is not None and get(r,"revenue")>0 and r.get("currency")==model.currency]
+    valid=[r for r in rows if isinstance(get(r,"revenue"),(int,float)) and np.isfinite(get(r,"revenue")) and get(r,"revenue")>0 and r.get("currency")==model.currency and r.get('period','9999')<=datetime.now(timezone.utc).date().isoformat()]
+    if len({r['period'] for r in valid})!=len(valid):raise ValueError('Forecast: cierres FY duplicados; concilia revisiones antes de proyectar')
+    if valid and not np.isclose(get(valid[0],'revenue'),model.revenue0,rtol=1e-6,atol=.01):
+        raise ValueError('Forecast: ingresos iniciales no concilian con el último FY de la misma divisa/unidad')
     consecutive=lambda newer,older:330<=(datetime.fromisoformat(newer["period"])-datetime.fromisoformat(older["period"])).days<=380
+    cohort=[]
+    for r in valid:
+        if cohort and not consecutive(cohort[-1],r):break
+        cohort.append(r)
+    valid=cohort
     growth=[get(a,"revenue")/get(b,"revenue")-1 for a,b in zip(valid,valid[1:]) if consecutive(a,b)]
     initial=float(np.median(growth[:3])) if growth else model.growth[0]
     path=np.linspace(initial,model.g_terminal,years).tolist()
@@ -35,21 +43,43 @@ def annual_forecasts(model,data,years,overrides=None):
     estimates=data.get("consensus_estimates") or {}
     fields={r.get("code"):r for r in estimates.get("fields",[]) if r.get("unit")=="money"} if estimates.get("currency")==model.currency else {}
     today=datetime.now(timezone.utc).date().isoformat()
-    label=re.search(r"(?:19|20)\d{2}",str(rows[0].get("fiscal_label") or "")) if rows else None
-    fiscal=int(label[0] if label else rows[0]["period"][:4]) if rows else datetime.now().year
+    anchor=valid[0] if valid else {}
+    label=re.search(r"(?:19|20)\d{2}",str(anchor.get("fiscal_label") or ""))
+    fiscal=int(label[0] if label else anchor["period"][:4]) if anchor else datetime.now().year
+    rejected_estimates=[]
     def forecast(code,year):
         row=fields.get(code,{})
+        eligible=[]
         for point in row.get("points",[]):
-            if str(point.get("fiscalLabel"))==str(year) and point.get("isReported") is False and (point.get("estimateDate") or "9999")<=today and (point.get("estCount") or 0)>=3:
+            match=re.search(r'(?:19|20)\d{2}',str(point.get('fiscalLabel','')))
+            if match and int(match[0])==year and point.get("isReported") is False and (point.get("estCount") or 0)>=3:
+                try:
+                    age=(datetime.now(timezone.utc).date()-datetime.fromisoformat(str(point['estimateDate'])[:10]).date()).days
+                    if not 0<=age<=180:raise ValueError('stale/future estimate')
+                except (ValueError,KeyError,TypeError):
+                    rejected_estimates.append(dict(code=code,year=year,reason='MISSING_STALE_OR_FUTURE_ESTIMATE_DATE'));continue
                 value=point.get("estMedian") if point.get("estMedian") is not None else point.get("estAvg")
-                if isinstance(value,(int,float)) and np.isfinite(value):return value,point
-        return None,None
+                if isinstance(value,(int,float)) and not isinstance(value,bool) and np.isfinite(value):eligible.append((value,point))
+        if not eligible:return None,None
+        eligible.sort(key=lambda p:str(p[1]['estimateDate']),reverse=True)
+        latest=[p for p in eligible if p[1]['estimateDate']==eligible[0][1]['estimateDate']]
+        if len(latest)>1 and any(not np.isclose(v,latest[0][0],rtol=.01,atol=.01) for v,_ in latest):
+            rejected_estimates.append(dict(code=code,year=year,reason='CONFLICTING_SAME_DATE_ESTIMATES'));return None,None
+        return eligible[0]
     revenue,known=model.revenue0,0
     reinvestment_estimates={};last_margin_estimate=None
     for i in range(years):
         expected,record=forecast("revenue",fiscal+i+1)
         if expected is None:expected,record=forecast("total_revenue",fiscal+i+1)
         if expected is None or expected<=0:break
+        if i==0:
+            implied=expected/revenue-1
+            spread=float(np.median(np.abs(np.asarray(growth[:5])-np.median(growth[:5]))))*1.4826 if growth else 0.
+            threshold=max(.30,3*spread)
+            if abs(implied-initial)>threshold:
+                rejected_estimates.append(dict(code='revenue',year=fiscal+1,reason='UNEXPLAINED_YEAR1_DISCONTINUITY',
+                    raw_estimate=expected,implied_growth=implied,historical_growth=initial,deviation_limit=threshold,estimate_date=record.get('estimateDate')))
+                break  # Preserve the observation; do not silently bridge a unit/perimeter/year jump.
         path[i]=expected/revenue-1
         operating,_=forecast("statement_operating_income",fiscal+i+1)
         if operating is None:operating,_=forecast("ebit",fiscal+i+1)
@@ -100,6 +130,15 @@ def annual_forecasts(model,data,years,overrides=None):
             details[-1][("depreciation_basis" if key=="da" else "capex_basis")]="Explicit analyst final-period ratio; supersedes that period's estimate if present"
     nwc_path=np.linspace(model.nwc_pct_sales,supplied.get("terminal_nwc_pct",model.nwc_pct_sales),years).tolist()
     data["forecast_overrides"]=supplied
+    projected=model.revenue0*(1+path[0]);jump=abs(path[0]-initial)
+    continuity_status='REVIEW_REQUIRED' if not anchor or any(r['reason']=='UNEXPLAINED_YEAR1_DISCONTINUITY' for r in rejected_estimates) or abs(path[0])>.50 else 'PASS'
+    data['forecast_reconciliation']=dict(status=continuity_status,base_period=anchor.get('period'),base_currency=model.currency,
+        reported_revenue=get(anchor,'revenue'),model_revenue0=model.revenue0,projected_year1_revenue=projected,
+        year1_growth=path[0],historical_growth_reference=initial,year1_deviation=jump,rejected_estimates=rejected_estimates,
+        checks=[dict(check='FY_BASE_RECONCILIATION',status='PASS' if anchor else 'UNMEASURED'),
+                dict(check='YEAR1_ROLLFORWARD',status='PASS' if np.isclose(projected/model.revenue0-1,path[0]) else 'FAIL'),
+                dict(check='YEAR1_ECONOMIC_CONTINUITY',status=continuity_status)],
+        definition='FY reportado → Año 1 completo, no TTM ni stub. Consenso >180 días o conflictivo se excluye. Un salto >30 pp frente a tendencia (o 3 MAD robustas) exige puente documentado; no se inventan adquisiciones, FX o demanda.')
     data["forecast_basis"]=dict(years=details,initial_annual_growth=initial,annual_observations=len(valid),consensus_years_used=known,
         terminal_normalization=dict(operating_margin=margin_path[-1],margin_policy=margin_policy,historical_margin_median=historical_margin,
             da_pct=da_path[-1],capex_pct=capex_path[-1],nwc_pct=nwc_path[-1],analyst_overrides=supplied),

@@ -26,9 +26,21 @@ def discover(*,pages=2,refresh=False,client=None,filters=None):
         if high is None or high>low:bands.append((band,(low,high)))
     country_groups={r:tuple(c for c in countries if not policy.countries or c in policy.countries) for r,countries in COUNTRIES.items()}
     requests=[(region,countries,band,cap_range) for region,countries in country_groups.items() if countries for band,cap_range in bands]
+    cycle=0
+    if client is None:
+        from pathlib import Path
+        import json
+        state=Path('.cache/discovery_rotation.json')
+        try:cycle=int(json.loads(state.read_text()).get('cycle',0))
+        except (OSError,ValueError,TypeError):pass
+        state.parent.mkdir(parents=True,exist_ok=True)
+        state.write_text(json.dumps({'cycle':cycle+1}))
+        # Supplement broad cap-ranked pages with rotating country cohorts.
+        requests += [(region,countries[cycle%3::3],band,cap_range) for region,countries in country_groups.items()
+                     if len(countries)>3 for band,cap_range in bands]
     def fetch(request):
         region,countries,band,cap_range=request
-        try:return (client or HubMarketClient()).screener(countries,pages=pages,direction='desc',refresh=refresh,cap_range=cap_range)
+        try:return (client or HubMarketClient()).screener(countries,pages=pages,direction='asc' if client is None and cycle%2 else 'desc',refresh=refresh,cap_range=cap_range)
         except Exception as exc:
             return dict(rows=[],sources=[dict(status='UNAVAILABLE',reason=type(exc).__name__,region=region,band=band)],complete=False,total_reported=None,next_cursor_available=False)
     if client is None:
@@ -37,7 +49,7 @@ def discover(*,pages=2,refresh=False,client=None,filters=None):
     else:batches=list(map(fetch,requests))
     def reject(reason):rejected[reason]=rejected.get(reason,0)+1
     for (region,countries,band,cap_range),batch in zip(requests,batches):
-        sources.extend(batch['sources']);coverage.append(dict(region=region,band=band,direction='desc',cap_range_eur=cap_range,**{k:batch[k] for k in ('complete','total_reported','next_cursor_available')},fetched_rows=len(batch['rows'])))
+        sources.extend(batch['sources']);coverage.append(dict(region=region,band=band,countries=list(countries),rotation=cycle,direction='asc' if client is None and cycle%2 else 'desc',cap_range_eur=cap_range,**{k:batch[k] for k in ('complete','total_reported','next_cursor_available')},fetched_rows=len(batch['rows'])))
         for row in batch['rows']:
             if row.get('isPrimary') is not True:reject('not_primary');continue
             if row.get('country') not in countries:reject('issuer_country_mismatch');continue
