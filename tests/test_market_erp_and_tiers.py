@@ -81,10 +81,10 @@ def test_scoped_documentary_review_can_validate_without_fabricating_criterion_pa
     assert result['research_validation']['status']=='BLOCKED' and result['final']['rating']=='UNRATED'
 
 
-def test_approved_broad_search_defaults_to_five_pages_from_zero_and_documented_erp():
+def test_full_search_defaults_to_provider_exhaustion_from_zero_and_documented_erp():
     from api.paper_manager import DiscoveryRequest
     request=DiscoveryRequest()
-    assert request.pages==5 and request.restart_universe and request.erp is None
+    assert request.pages==0 and request.restart_universe and request.erp is None
     assert DiscoveryRequest(erp=.02).erp==.02
     with pytest.raises(ValueError):DiscoveryRequest(erp=False)
 

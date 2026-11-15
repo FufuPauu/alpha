@@ -13,7 +13,7 @@ router=APIRouter(prefix='/desk/manager',tags=['Paper portfolio'])
 
 class DiscoveryRequest(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
-    pages:int=Field(default=5,ge=1,le=10)
+    pages:int=Field(default=0,ge=0,le=10)
     deep_count:int=Field(default=10,ge=0,le=15)
     research_budget:int=Field(default=30,ge=0,le=60)
     simulations:int=Field(default=5000,ge=1000,le=50000)

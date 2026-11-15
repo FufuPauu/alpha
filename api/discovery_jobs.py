@@ -65,7 +65,7 @@ def recent_analyses(enabled):
 def research_candidate(candidate,request,cache):
     started=time.monotonic();rf=request['rf_by_currency'].get(candidate['currency']);reused=False
     try:
-        analysis_request=AnalysisRequest(ticker=candidate['ticker'],simulations=request['simulations'],verify_sec=False,rf=rf,erp=request.get('erp'),erp_country=candidate.get('country'))
+        analysis_request=AnalysisRequest(ticker=candidate['ticker'],simulations=request['simulations'],verify_sec=False,rf=rf,erp=request.get('erp'),erp_country=None if candidate.get('country_basis')=='LISTING_MARKET_NOT_VERIFIED_DOMICILE' else candidate.get('country'))
         full=None
         for identifier in cache.get(candidate['ticker'],[]):
             previous=analysis(identifier);snapshot=previous.get('snapshot',{});cfg=snapshot.get('config',{})
@@ -85,6 +85,15 @@ def research_candidate(candidate,request,cache):
                 time.sleep(.25)
             if observed.get('status')!='complete':raise ValueError('Análisis no terminado: '+str(observed.get('message')))
             full=analysis(submitted['id'])
+        if candidate.get('country_basis')=='LISTING_MARKET_NOT_VERIFIED_DOMICILE':
+            from data.equity_premium import ALIASES
+            from data.company_discovery import COUNTRIES
+            data=full.get('data') or full.get('snapshot',{}).get('data',{})
+            country=data.get('issuer_country_code') or data.get('company_profile',{}).get('country')
+            iso=next((code for code,name in ALIASES.items() if str(country).casefold() in {code.casefold(),name.casefold()}),None)
+            region=next((r for r,countries in COUNTRIES.items() if iso in countries),None)
+            candidate=dict(candidate,listing_country=candidate.get('country'),country=iso,region=region or candidate['region'],
+                country_basis='VERIFIED_PROFILE_DOMICILE' if region else 'DOMICILE_UNVERIFIED')
         record=evaluate_analysis(candidate,full,request['filters'])
         record.update(cache_reused=reused,elapsed_seconds=round(time.monotonic()-started,3))
         return record
@@ -99,6 +108,12 @@ def execute_research(result,request,*,researcher=research_candidate,cache=None,n
     """Replace unavailable/unqualified candidates up to a distinct, bounded budget."""
     queue=result['research_sample']['items'];records=result['deep_analyses'];cursor=0
     def update():
+        from collections import Counter
+        result['filter_diagnostics']=dict(
+            annual_exclusions=dict(Counter(reason for row in records for reason in row.get('filter_failures',[]))),
+            prefilter_exclusions=dict(Counter(reason for row in result['items'] for reason in row.get('filter_failures',[]))),
+            pending_prefilter=sum(bool(row.get('prefilter_pending')) for row in result['items']),
+            definition='Exclusions overlap; missing data is distinct from measured failure. No thresholds relaxed.')
         result['ranked_analyses']=sorted(records,key=lambda r:(not r.get('quantitative_eligible'),-r.get('rank_score',0),r['ticker']))
         result['shortlist']=select_shortlist(records,request['deep_count'])
         result['funnel']=dict(discovered=len(result['items']),prefilter_passed=result['prescreen']['eligible_count'],

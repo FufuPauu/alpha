@@ -85,6 +85,20 @@ def discover(*,pages=2,refresh=False,client=None,filters=None):
             if base_name:issuer_names.add(issuer_hint)
             items.append(dict(ticker=ticker,name=row.get('name'),instrument_id=row.get('instrumentId'),listing_id=row.get('listingId'),isin=row.get('isin'),region=region,country=row.get('country'),mic=mic,currency=row.get('currency'),sector=row.get('sector'),industry=row.get('industry'),market_cap_eur=cap,capitalization_group='LARGE' if cap and cap>=10e9 else 'SMALL_MID' if cap and cap>=50e6 else 'MICRO' if cap else 'UNKNOWN',
                 quality_status='REQUIRES_ANNUAL_ANALYSIS',as_of=row.get('asOf'),source='https://financial-hub.es/api/market/screeners/equities',provider_ratios=f))
+    if client is None and (not items or pages==0):
+        from data.yahoo_universe import discover_yahoo
+        fallback=discover_yahoo(policy,pages)
+        fallback['sources']=sources+fallback['sources']
+        if items:
+            tickers={r['ticker'] for r in items}
+            combined=items+[r for r in fallback['items'] if r['ticker'] not in tickers]
+            screened=prescreen(combined,filters);fallback['items']=screened.pop('items');fallback['prescreen']=screened
+            fallback['coverage']=coverage+fallback['coverage']
+            fallback['region_counts']={r:sum(i['region']==r for i in fallback['items']) for r in TARGET}
+            fallback['primary_source_failure']='Full traversal combines independent Hub and Yahoo listings; coverage and market/domicile definitions remain explicit'
+        else:fallback['primary_source_failure']='Financial Hub returned no usable listings; independent Yahoo listing-market discovery used'
+        fallback.update(region_targets=TARGET,style_targets={'VALUE':.6,'LARGE':.2,'SMALL_MID':.2})
+        return fallback
     screened=prescreen(items,filters);items=screened.pop('items')
     return dict(items=items,prescreen=screened,sources=sources,coverage=coverage,rejected=rejected,region_targets=TARGET,style_targets={'VALUE':.6,'LARGE':.2,'SMALL_MID':.2},region_counts={r:sum(i['region']==r for i in items) for r in TARGET},
         universe_definition='Domicilio del emisor según Financial Hub, no bolsa ni exposición de ingresos. Grupos excluyentes de investigación; emergentes no reproduce un índice oficial. Exploración de grandes, medianas y pequeñas con cursores; cobertura y truncamiento declarados.',

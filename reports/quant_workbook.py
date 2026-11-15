@@ -45,7 +45,7 @@ def build_data_workbook(result):
 
 
 def build_matrix_workbook(result):
-    out,wb,header=_book();tickers=result["tickers"]
+    out,wb,header=_book();tickers=result["tickers"];count=len(tickers)
     summary=wb.add_worksheet("Metodologia");summary.set_column(0,0,35);summary.set_column(1,1,100)
     for i,(k,v) in enumerate([(k,result.get(k)) for k in ("status","observations","start","end","covariance_method","shrinkage","condition_number","reason")]):
         summary.write_row(i,0,[k,v])
@@ -68,9 +68,9 @@ def build_matrix_workbook(result):
         ws.write(count+5,0,"Suma pesos")
         ws.write_formula(count+5,1,f"=SUM({weights})",None,sum(result["weights"]))
         ws.write(count+6,0,"Pesos válidos")
-        ws.write_formula(count+6,1,f'=IF(AND(COUNT({weights})={count},ABS(SUM({weights})-1)<0.00000001,MIN({weights})>=0),"PASS","REVIEW")',None,"PASS")
+        ws.write_formula(count+6,1,f'=IF(AND(COUNT({weights})={count},SUM({weights})<=1.00000001,SUM({weights})>0,MIN({weights})>=0),"PASS","REVIEW")',None,"PASS")
         ws.data_validation(1,1,count,1,{"validate":"decimal","criteria":"between","minimum":0,"maximum":1,
-            "input_title":"Peso long-only","input_message":"Usa un decimal entre 0 y 1. La suma debe ser 1.","error_message":"El peso debe ser numérico, entre 0 y 1."})
+            "input_title":"Peso long-only","input_message":"Usa un decimal entre 0 y 1. Suma hasta 1; el resto es efectivo sin remunerar.","error_message":"El peso debe ser numérico, entre 0 y 1."})
         ws.write(count+8,0,"Editar pesos en B; matriz y frontera siguen siendo snapshots de la muestra capturada.")
         concentration=result.get("concentration",{})
         ws.set_column(7,7,38);ws.set_column(8,8,80)
@@ -106,6 +106,7 @@ def build_matrix_workbook(result):
             ws.write_formula(i,2,expression,None,p["risk_contributions"][i-1])
             ws.write_formula(i,3,f'=IF($B${volrow}=0,"n.a.",C{i+1}/$B${volrow})',None,p["risk_contribution_weights"][i-1])
     fr=wb.add_worksheet("Frontera");fr.write_row(0,0,["Retorno histórico","Volatilidad"]+tickers,header)
+    if p:ws.write(count+24,0,"Efectivo sin remunerar");ws.write_formula(count+24,1,f"=MAX(0,1-SUM(B2:B{count+1}))",None,result.get("cash_weight",0.))
     for i,r in enumerate(result.get("frontier",[]),1):fr.write_row(i,0,[r["historical_return"],r["volatility"]]+r["weights"])
     checks=wb.add_worksheet("Controles");checks.set_column(0,0,60);checks.set_column(1,1,100)
     for i,c in enumerate(result.get("checks",[])):checks.write_row(i,0,[c["check"],json.dumps(c,ensure_ascii=False)])

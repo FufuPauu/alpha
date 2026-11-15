@@ -23,7 +23,7 @@ def evaluate_matrix(histories, weights=None, *, currencies=None, days=1260, rf=.
         raise ValueError("Límite por activo debe permitir pesos long-only que sumen 1")
     series = []
     for ticker, history in histories.items():
-        frame = clean_history(history)
+        frame = clean_history(history).tail(days+1)
         returns = frame.set_index("date").close.pct_change(fill_method=None).dropna()
         if (returns.abs() > .5).any():
             raise ValueError(ticker+": salto diario >50%; revisar splits/unidades")
@@ -51,8 +51,9 @@ def evaluate_matrix(histories, weights=None, *, currencies=None, days=1260, rf=.
     if eigen[0] < -tol or not np.allclose(cov, cov.T, atol=tol) or residual > 1e-10:
         raise ValueError("La matriz no supera simetría/PSD/descomposición espectral")
     w = np.full(n,1/n) if weights is None else np.asarray(weights,float)
-    if w.shape != (n,) or not np.isfinite(w).all() or (w < 0).any() or not np.isclose(w.sum(),1,atol=1e-8,rtol=0):
-        raise ValueError("Pesos long-only finitos que sumen 1, uno por activo")
+    if w.shape != (n,) or not np.isfinite(w).all() or (w < 0).any() or w.sum()>1+1e-8 or w.sum()<=0:
+        raise ValueError("Pesos long-only finitos: suma positiva hasta 1; el resto es efectivo sin remunerar")
+    cash_weight=max(0.,1-float(w.sum()))
     mean = x.mean(axis=0)*252
     same_currency = bool(currencies) and len({currencies.get(t) for t in tickers}) == 1 and all(currencies.get(t) for t in tickers)
     variance = float(w@cov@w)
@@ -70,7 +71,7 @@ def evaluate_matrix(histories, weights=None, *, currencies=None, days=1260, rf=.
     if max_weight is not None:
         checks.append(dict(check="Límite de concentración",status="WARNING" if violates else "PASS",
                            detail="Peso actual supera el límite declarado" if violates else "Pesos actuales dentro del límite declarado"))
-    common = dict(tickers=tickers, weights=w.tolist(), observations=len(x),
+    common = dict(tickers=tickers, weights=w.tolist(), cash_weight=cash_weight,cash_policy='Residual cash, zero return; no implicit normalization or cash interest', observations=len(x),
                   start=aligned.index[0].date().isoformat(),end=aligned.index[-1].date().isoformat(),
                   correlation=corr.tolist(), covariance=cov.tolist(),sample_covariance=raw.tolist(),
                   covariance_method="Ledoit-Wolf on complete aligned daily returns, annualized ×252",
@@ -82,7 +83,7 @@ def evaluate_matrix(histories, weights=None, *, currencies=None, days=1260, rf=.
                   alignment=dict(method="Common dated price endpoints before returns; no forward-fill or zero holiday returns",
                     annualization=252,common_intervals_per_calendar_year=float(annual_count),
                     same_instant_closes_verified=False,qualification="Daily date labels do not establish simultaneous closes or intraday publication times"),
-                  optimization_policy=dict(long_only=True,max_weight=None if max_weight is None else cap,return_input="Historical arithmetic sample means; not forecasts"),
+                  optimization_policy=dict(long_only=True,max_weight=None if max_weight is None else cap,return_input="Historical arithmetic sample means; not forecasts",cash_policy='Frontier fully invested in risky assets; supplied portfolio may retain cash'),
                   warnings=["Retornos y covarianzas históricos; no son previsiones de rentabilidad.",
                             "Coincidencia de fecha no implica mismo instante de cierre; posible sesgo por husos horarios.",
                             "La frontera usa medias muestrales inestables y límites long-only; no constituye una asignación recomendada."])

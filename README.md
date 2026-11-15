@@ -3,6 +3,10 @@
 Terminal local de investigación financiera con un núcleo compartido para
 acciones, valoración, riesgo, carteras y warrants vanilla.
 
+La [guía de cotizaciones y carteras](docs/COTIZACIONES_Y_CARTERAS.md) explica
+la búsqueda alternativa, el recorrido completo por país, la selección de
+empresa/bolsa, los decimales con coma y las carteras con efectivo y FX histórico.
+
 La [revisión del coste de capital y Monte Carlo](docs/COSTE_CAPITAL_Y_CALIBRACION.md)
 incorpora contrastes públicos sectoriales y de crédito, sensibilidades WACC
 explícitas y errores históricos calculados cronológicamente. Convergencia

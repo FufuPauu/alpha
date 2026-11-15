@@ -53,11 +53,11 @@ function discoveryRows(rows){
  }).join('')||'<tr><td colspan="5"><div class="manager-empty">No hay empresas en esta vista. Los requisitos no se rebajan para completar una lista.</div></td></tr>'}</tbody></table></div>`;
 }
 function renderDiscoveryPanel(scan){
- const result=scan?.result,legacy=result&&(!String(result.screen_version||'').startsWith('discovery-v5')||(result.request?.filters?.min_passed_criteria||0)>=29),f=result?.funnel;
+ const result=scan?.result,legacy=result&&(!String(result.screen_version||'').startsWith('discovery-v6')||(result.request?.filters?.min_passed_criteria||0)>=29),f=result?.funnel;
  const section=document.createElement('section');section.id='company-discovery';
  section.innerHTML=`<section class="manager-card"><div class="manager-card-head"><div><h2>Buscar empresas</h2><p>Universo público de Financial Hub. Investigación con cuentas, escenarios y riesgo del núcleo compartido.</p></div><span class="manager-badge">Evidencia sólida · controles obligatorios</span></div>
   <form id="discovery-form"><div class="manager-search-bar">
-   <label class="field"><span>Amplitud</span><select name="pages"><option value="1">Rápida · hasta 1.500 filas</option><option value="2">Amplia · hasta 3.000 filas</option><option value="5" selected>Extensa · hasta 7.500 filas</option><option value="10">Intensiva · hasta 15.000 filas</option></select></label>
+   <label class="field"><span>Amplitud</span><select name="pages"><option value="0" selected>Recorrido completo por país (hasta límite del proveedor)</option><option value="1">Rápida · hasta 1.500 filas</option><option value="2">Amplia · hasta 3.000 filas</option><option value="5">Extensa · hasta 7.500 filas</option><option value="10">Intensiva · hasta 15.000 filas</option></select></label>
    <label class="field"><span>Empresas a investigar</span><input name="research_budget" type="number" min="0" max="60" value="30" required></label>
    <label class="field"><span>Lista objetivo</span><input name="deep_count" type="number" min="0" max="15" value="10" required></label>
    <label class="field"><span>Trayectorias iniciales</span><select name="simulations"><option value="1000">1.000</option><option value="5000" selected>5.000</option><option value="20000">20.000</option><option value="50000">50.000</option></select></label>
@@ -77,12 +77,12 @@ function renderDiscoveryPanel(scan){
  for(const key of ['pages','deep_count','research_budget','simulations','reuse_recent','restart_universe'])if(settings[key]!==undefined)form.elements[key].value=String(settings[key]);
  form.elements.rf_by_currency.value=JSON.stringify(settings.rf_by_currency||{});if(settings.erp!=null)form.elements.erp.value=String(settings.erp*100);
  for(const [key,value] of Object.entries(settings.filters||{}))if(form.elements[key]&&key!=='min_passed_criteria')form.elements[key].value=value==null?'':Array.isArray(value)?value.join(', '):String(DISCOVERY_PERCENT_FIELDS.includes(key)?value*100:value);
- if(legacy&&!PM.discoverySettings){form.elements.restart_universe.value='true';form.elements.pages.value='5';}
+ if(legacy&&!PM.discoverySettings){form.elements.restart_universe.value='true';form.elements.pages.value='0';}
  const target=section.querySelector('#discovery-results');
  if(result){
   const rows=PM.resultsTab==='validated'?(result.shortlist?.validated_items||[]):PM.resultsTab==='final'?(legacy?[]:(result.shortlist?.provisional_items||result.shortlist?.items||[]).filter(discoverySelectable)):result.ranked_analyses||result.deep_analyses||[];
   PM.visibleResearchRows=rows;
-  target.innerHTML=`<section class="manager-card"><div class="manager-card-head"><div><h2>Resultados de investigación</h2><p>El índice ordena la revisión. Ni su puntuación ni los cálculos disponibles sustituyen la solidez de la evidencia.</p></div><a class="manager-download" href="/desk/manager/discover/${E(scan.id)}" download>Auditoría JSON ↓</a></div>
+  target.innerHTML=discoveryCoverageHTML(result)+`<section class="manager-card"><div class="manager-card-head"><div><h2>Resultados de investigación</h2><p>El índice ordena la revisión. Ni su puntuación ni los cálculos disponibles sustituyen la solidez de la evidencia.</p></div><a class="manager-download" href="/desk/manager/discover/${E(scan.id)}" download>Auditoría JSON ↓</a></div>
     <div class="manager-result-tabs">${[['research','Investigadas'],['final','Candidatas provisionales'],['validated','Tesis validadas'],['universe','Universo']].map(([key,label])=>`<button type="button" data-discovery-view="${key}" aria-pressed="${PM.resultsTab===key}">${label}</button>`).join('')}</div>
     ${PM.resultsTab==='universe'?'<div class="manager-universe"><label class="field"><span>Buscar en todo el universo descargado</span><input id="discovery-universe-query" placeholder="Empresa, ticker, país o sector"></label><div id="manager-universe-rows"></div></div>':discoveryRows(rows)}
     ${result.shortlist?`<details class="manager-method"><summary>Cuotas pendientes y alcance de la búsqueda</summary><p>${E(result.universe_definition)}</p><p>Déficit por región: ${E(JSON.stringify(result.shortlist.region_shortfall))}. Por estilo: ${E(JSON.stringify(result.shortlist.style_shortfall))}.</p><p>${n(result.research_sample?.blocked_currency?.length||0,0)} empresas sin Rf de su divisa. La muestra es parcial y ordenada por capitalización en origen.</p></details>`:''}</section><div id="discovery-inspector"></div>`;
@@ -106,12 +106,13 @@ function discoveryInspector(row){
   <details class="manager-method"><summary>Ratios con fórmula, periodo y fuentes</summary><div class="manager-table-wrap"><table class="data-table"><thead><tr><th>Ratio</th><th>Valor</th><th>Fórmula / periodo</th><th>Fuente de operandos</th></tr></thead><tbody>${Object.values(facts.metrics||{}).map(m=>`<tr><td>${E(m.label)}</td><td>${m.value==null?'N/D':n(m.value,3)}<small>${E(m.status)}</small></td><td>${E(m.formula)}<small>${E(m.period||'')}</small></td><td>${[...new Set((m.inputs||[]).map(c=>c.source).filter(Boolean))].map(E).join('<br>')||E(m.source||'Sin fuente suficiente')}</td></tr>`).join('')}</tbody></table></div></details>
   <div class="manager-findings"><h3>Estado de tesis: ${E(row.research_validation?.status||'PROVISIONAL')}</h3><ul>${(row.research_validation?.pending||[]).map(v=>`<li>${E(v)}</li>`).join('')}</ul><h3>Controles de selección</h3><ul>${(row.filter_failures||[]).map(k=>`<li>${E(SCREEN_FAILURE_LABELS[k]||k)}</li>`).join('')||'<li>Filtros superados; revisión de tesis pendiente.</li>'}</ul></div>${discoveryAccess(row)}</section>`;
 }
+function discoveryCoverageHTML(result){const counts=result.filter_diagnostics||{},coverage=result.coverage||[];return `<section class="manager-card"><h3>Cobertura y motivos de exclusión</h3><p>${n(coverage.filter(x=>x.complete).length,0)} de ${n(coverage.length,0)} segmentos completos. Datos pendientes del prefiltro: ${n(counts.pending_prefilter||0,0)}. Los límites no se relajan.</p><p>${E(result.primary_source_failure||result.universe_definition||'')}</p><ul>${Object.entries(counts.annual_exclusions||counts.prefilter_exclusions||{}).sort((a,b)=>b[1]-a[1]).slice(0,12).map(([key,value])=>`<li>${E(SCREEN_FAILURE_LABELS[key]||key)}: ${n(value,0)}</li>`).join('')}</ul><details><summary>Países y segmentos recorridos</summary>${coverage.map(c=>`<p>${E((c.countries||[]).join(', '))}: ${n(c.fetched_rows,0)} filas / ${n(c.total_reported,0)} declaradas · ${c.complete?'Completo':'Parcial / no disponible'} ${E(c.reason||'')}</p>`).join('')}</details></section>`;}
 function discoveryPayload(form){
  const fd=new FormData(form),filters={min_passed_criteria:3};
- for(const [,fields] of DISCOVERY_GROUPS)for(const [key] of fields){const value=String(fd.get(key)||'').trim();filters[key]=value===''?null:Number(value)/(DISCOVERY_PERCENT_FIELDS.includes(key)?100:1);}
+ for(const [,fields] of DISCOVERY_GROUPS)for(const [key] of fields){const value=String(fd.get(key)||'').trim();filters[key]=value===''?null:parseDiscoveryNumber(value)/(DISCOVERY_PERCENT_FIELDS.includes(key)?100:1);}
  filters.countries=String(fd.get('countries')||'').toUpperCase().split(/[,;\s]+/).filter(Boolean);
  filters.sectors=String(fd.get('sectors')||'').split(',').map(v=>v.trim()).filter(Boolean);
- return {pages:Number(fd.get('pages')),research_budget:Number(fd.get('research_budget')),deep_count:Number(fd.get('deep_count')),simulations:Number(fd.get('simulations')),reuse_recent:fd.get('reuse_recent')!=='false',restart_universe:fd.get('restart_universe')!=='false',erp:String(fd.get('erp')||'').trim()===''?null:Number(fd.get('erp'))/100,rf_by_currency:JSON.parse(String(fd.get('rf_by_currency')||'{}')),filters};
+ return {pages:Number(fd.get('pages')),research_budget:Number(fd.get('research_budget')),deep_count:Number(fd.get('deep_count')),simulations:Number(fd.get('simulations')),reuse_recent:fd.get('reuse_recent')!=='false',restart_universe:fd.get('restart_universe')!=='false',erp:String(fd.get('erp')||'').trim()===''?null:parseDiscoveryNumber(fd.get('erp'))/100,rf_by_currency:JSON.parse(String(fd.get('rf_by_currency')||'{}')),filters};
 }
 function plotDiscovery(){
  const row=PM.visibleResearchRows?.find(r=>r.ticker===PM.detailTicker);if(!row)return;
@@ -131,3 +132,5 @@ document.addEventListener('click',event=>{
  if(event.target.closest('[data-close-inspector]')){PM.detailTicker=null;$('#discovery-inspector').innerHTML='';}
 });
 document.addEventListener('input',event=>{if(event.target.id!=='discovery-universe-query')return;PM.universeQuery=event.target.value;renderUniverseRows($('#manager-universe-rows'),PM.scan?.result?.items||[]);});
+
+function parseDiscoveryNumber(value){const raw=String(value).trim();if(!/^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(raw))throw new Error("Número no válido: "+raw+". Usa 1,35 o 1.35 sin separador de miles.");const number=Number(raw.replace(',','.'));if(!Number.isFinite(number))throw new Error("Número no finito");return number;}

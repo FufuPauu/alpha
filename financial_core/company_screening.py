@@ -13,7 +13,7 @@ from financial_core.company_facts import build_company_facts, MIN_PASSED_CRITERI
 
 REGION_TARGETS = {'EUROPE': .6, 'USA': .3, 'EMERGING': .1}
 STYLE_TARGETS = {'VALUE': .6, 'LARGE': .2, 'SMALL_MID': .2}
-SCREEN_VERSION = 'discovery-v5-market-erp-and-tiers'
+SCREEN_VERSION = 'discovery-v6-listing-universe-and-deferred-facts'
 
 
 class ScreeningFilters(BaseModel):
@@ -130,15 +130,18 @@ def prescreen(items, filters=None):
         cap = row.get('market_cap_eur')
         if not number(cap) or cap < policy.min_cap_eur: failures.append('CAP_MIN_OR_MISSING')
         if policy.max_cap_eur is not None and (not number(cap) or cap > policy.max_cap_eur): failures.append('CAP_MAX')
-        if coverage < policy.min_observed_coverage: failures.append('OBSERVED_COVERAGE')
+        pending=[]
+        if coverage < policy.min_observed_coverage:
+            (pending if row.get('defer_missing_prefilter') else failures).append('OBSERVED_COVERAGE')
         for key, threshold in [('roe', policy.min_roe), ('revenueGrowth', policy.min_revenue_growth)]:
             observed = (row.get('provider_ratios') or {}).get(key)
-            if threshold is not None and (not number(observed) or observed < threshold): failures.append('MIN_'+key.upper())
+            if threshold is not None and (not number(observed) or observed < threshold):
+                (pending if not number(observed) and row.get('defer_missing_prefilter') else failures).append('MIN_'+key.upper())
         if policy.sectors and row.get('sector') not in policy.sectors: failures.append('SECTOR_FILTER')
         if policy.countries and row.get('country') not in policy.countries: failures.append('COUNTRY_FILTER')
         row.update(preliminary_score=round(score, 6), preliminary_components=components,
                    observed_coverage=coverage, peer_scope=scope, peer_count=len(peers),
-                   filter_failures=failures, prescreen_eligible=not failures)
+                   filter_failures=failures,prefilter_pending=pending, prescreen_eligible=not failures)
     rows.sort(key=lambda r: (-r['preliminary_score'], str(r.get('ticker'))))
     return dict(items=rows, eligible_count=sum(r['prescreen_eligible'] for r in rows),
                 filters=policy.model_dump(), version=SCREEN_VERSION,
@@ -208,6 +211,25 @@ def evaluate_analysis(candidate, full, filters=None):
     forecast=(full.get('data') or full.get('snapshot',{}).get('data',{})).get('forecast_reconciliation') or {}
     documented=sum(r.get('status')=='PASS' and bool(r.get('sources')) and bool(r.get('periods')) for r in criteria.values())
     failures = []
+    if candidate.get('country_basis')=='DOMICILE_UNVERIFIED':failures.append('DOMICILE_UNVERIFIED')
+    # Deferred provider facts must be tested against the annual analysis, not silently waived.
+    fundamentals=(full.get('data') or full.get('snapshot',{}).get('data',{})).get('fundamentals',{})
+    if candidate.get('defer_missing_prefilter'):
+        f=fundamentals;rev=f.get('revenue');ni=f.get('common_net_income',f.get('net_income'));cap=f.get('market_cap')
+        ratios=dict(roe=f.get('roe'),revenueGrowth=f.get('revenue_growth'))
+        if number(rev) and rev>0:
+            for name,key in [('operatingMargin','ebit'),('netMargin','net_income')]:
+                if number(f.get(key)):ratios[name]=f[key]/rev
+        if number(cap) and number(ni) and ni!=0:ratios['pe']=cap/ni
+        if all(number(f.get(k)) for k in ('ebit','depreciation','debt','cash','market_cap')):
+            ebitda=f['ebit']+f['depreciation'];ev=cap+f['debt']-f['cash']
+            if ebitda>0 and ev>0:ratios['evEbitda']=ev/ebitda
+        weights,values=_features(dict(candidate,provider_ratios=ratios))
+        annual_coverage=sum(weights[k] for k,v in values.items() if v is not None)
+        if annual_coverage<policy.min_observed_coverage:failures.append('OBSERVED_COVERAGE')
+    for key,threshold in [('roe',policy.min_roe),('revenue_growth',policy.min_revenue_growth)]:
+        observed=fundamentals.get(key)
+        if threshold is not None and (not number(observed) or observed<threshold):failures.append('MIN_'+key.upper())
     if documented<policy.min_passed_criteria:failures.append('INSUFFICIENT_SOLID_EVIDENCE')
     evaluated=sum(r.get('status') in {'PASS','FAIL'} for r in criteria.values())
     if documented/max(evaluated,1)<.70:failures.append('INSUFFICIENT_EVIDENCE_CONSISTENCY')

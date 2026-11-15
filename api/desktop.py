@@ -82,6 +82,7 @@ class MatrixRequest(BaseModel):
     days:int=Field(default=1260,ge=126,le=5040)
     rf:float=Field(default=.03,gt=-.1,le=.5)
     max_weight:float|None=Field(default=None,gt=0,le=1)
+    base_currency:str=Field(default='EUR',pattern='^(EUR|LOCAL)$')
     @field_validator("tickers")
     @classmethod
     def check_tickers(cls,v):
@@ -343,7 +344,27 @@ def matrix(request:MatrixRequest):
         snaps=list(pool.map(load_company_data,request.tickers))
     histories={t:s.data.get("price_history",[]) for t,s in zip(request.tickers,snaps)}
     currencies={t:s.data.get("currency") for t,s in zip(request.tickers,snaps)}
+    missing=[dict(ticker=t,status=s.status,reason='No usable dated price history') for t,s in zip(request.tickers,snaps) if not s.data.get('price_history')]
+    if missing:raise HTTPException(422,detail=dict(message='Faltan historicos para estos instrumentos; revisa empresa y bolsa',assets=missing))
+    from financial_core.market_statistics import clean_history
+    issues=[]
+    for ticker,history in histories.items():
+        frame=clean_history(history).tail(request.days+1)
+        moves=frame.close.pct_change(fill_method=None)
+        jumps=frame.loc[moves.abs()>.5]
+        if len(jumps):issues.append(ticker+': saltos >50% en '+', '.join(jumps.date.dt.strftime('%Y-%m-%d')))
+        if len(frame)-1<max(126,10*len(request.tickers)):
+            issues.append(ticker+': solo '+str(len(frame)-1)+' retornos; insuficiente para '+str(len(request.tickers))+' activos')
+    if issues:raise HTTPException(422,detail='Revisa identidad, ajustes e historial antes de agregar. No se elimina ni renormaliza ningun peso. '+'; '.join(issues))
+    fx_metadata=None
+    if request.base_currency=='EUR':
+        import requests
+        from data.portfolio_fx import convert_to_eur
+        try:histories,currencies,fx_metadata=convert_to_eur(histories,currencies)
+        except (ValueError,requests.RequestException) as exc:
+            raise HTTPException(422,detail='No se puede convertir la cartera a EUR con FX observado: '+str(exc)) from exc
     result=evaluate_matrix(histories,request.weights,currencies=currencies,days=request.days,rf=request.rf,max_weight=request.max_weight)
+    result['fx_conversion']=fx_metadata
     result["sources"]={t:s.data.get("history_metadata",{}) for t,s in zip(request.tickers,snaps)}
     result["asset_metrics"]={t:dict(currency=s.data.get("currency"),price=s.data.get("price"),company=s.data.get("company"),
         sector=s.data.get("fundamentals",{}).get("sector"),fiscal_period=s.data.get("fundamentals",{}).get("fiscal_period"),
@@ -357,6 +378,12 @@ def matrix(request:MatrixRequest):
     result["combination_counts"]=dict(pairs=comb(len(request.tickers),2),triples=comb(len(request.tickers),3) if len(request.tickers)>=3 else 0)
     persist(result,"matrix",identifier)
     return jsonable(result)
+
+
+@router.post('/matrix/resolve')
+def matrix_resolve(request:MatrixRequest):
+    from data.symbol_resolution import resolve_symbols
+    return dict(items=resolve_symbols(request.tickers))
 
 
 @router.get("/matrices/{identifier}/{format}")

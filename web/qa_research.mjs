@@ -74,10 +74,18 @@ export async function checkResearch(root){
  assert(document.querySelector('[href$="comparisons3d"]'),'Triple bundle missing');
  assert(document.querySelector('[name="max_weight"]'),'Portfolio cap input missing');
  run(`var matrixForm=document.querySelector('#matrix-form');matrixForm.elements.tickers.value='A, B, C, D';matrixForm.elements.weights.value='0.25,0.25,0.25,0.25';matrixForm.elements.days.value='1260';matrixForm.elements.max_weight.value='30';matrixForm.elements.rf.value='4';`);
+ run("S.matrixResolvedKey='A|B|C|D'");
  await run('submitMatrix(matrixForm)');
  const matrixPost=calls.findLast(c=>c.path==='/desk/matrix');
  assert(matrixPost.body.max_weight===.3&&matrixPost.body.rf===.04,'Matrix policy or rate units lost in POST');
  assert(document.querySelector('[name="rf"]').value==='4','Matrix Rf reset after calculation');
+ assert(run("parseDiscoveryNumber('1,35')")===1.35,'Spanish decimal comma lost');
+ assert(run("parseDiscoveryNumber('7,5')")===7.5,'Spanish percentage decimal lost');
+ context.listingChoices=[{input:'UCB',status:'AMBIGUOUS',choices:[{ticker:'UCB',name:'US bank',exchange:'NYSE'},{ticker:'UCB.BR',name:'Belgian pharma',exchange:'Brussels'}]}];
+ run('renderMatrixResolution(listingChoices)');
+ assert(document.querySelectorAll('#matrix-resolution option').length===3,'Ambiguous issuer choices missing');
+ assert(document.querySelector('#matrix-resolution').textContent.includes('Belgian pharma'),'Issuer identity absent');
+ run('document.querySelector("#matrix-resolution").remove()');
  run(`var downloadAnchor=document.createElement('a');downloadAnchor.href='/desk/export-test/excel';downloadAnchor.setAttribute('download','');downloadAnchor.textContent='Excel';document.body.append(downloadAnchor);`);
  await run('downloadArtifact(downloadAnchor)');
  assert(createdURLs.length===1,'Artifact blob not prepared');
