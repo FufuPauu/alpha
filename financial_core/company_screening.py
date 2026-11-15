@@ -212,6 +212,7 @@ def evaluate_analysis(candidate, full, filters=None):
     documented=sum(r.get('status')=='PASS' and bool(r.get('sources')) and bool(r.get('periods')) for r in criteria.values())
     failures = []
     if candidate.get('country_basis')=='DOMICILE_UNVERIFIED':failures.append('DOMICILE_UNVERIFIED')
+    if policy.countries and candidate.get('country') not in policy.countries:failures.append('COUNTRY_FILTER')
     # Deferred provider facts must be tested against the annual analysis, not silently waived.
     fundamentals=(full.get('data') or full.get('snapshot',{}).get('data',{})).get('fundamentals',{})
     if candidate.get('defer_missing_prefilter'):
