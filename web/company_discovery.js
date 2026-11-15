@@ -53,7 +53,7 @@ function discoveryRows(rows){
  }).join('')||'<tr><td colspan="5"><div class="manager-empty">No hay empresas en esta vista. Los requisitos no se rebajan para completar una lista.</div></td></tr>'}</tbody></table></div>`;
 }
 function renderDiscoveryPanel(scan){
- const result=scan?.result,legacy=result&&!String(result.screen_version||'').startsWith('discovery-v4'),f=result?.funnel;
+ const result=scan?.result,legacy=result&&(!String(result.screen_version||'').startsWith('discovery-v4')||(result.request?.filters?.min_passed_criteria||0)>=29),f=result?.funnel;
  const section=document.createElement('section');section.id='company-discovery';
  section.innerHTML=`<section class="manager-card"><div class="manager-card-head"><div><h2>Buscar empresas</h2><p>Universo público de Financial Hub. Investigación con cuentas, escenarios y riesgo del núcleo compartido.</p></div><span class="manager-badge">Evidencia sólida · controles obligatorios</span></div>
   <form id="discovery-form"><div class="manager-search-bar">
