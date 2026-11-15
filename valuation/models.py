@@ -84,6 +84,7 @@ class DCFAssumptions:
     rf: float = 0.04
     beta_levered: float = 1.10
     erp: float = 0.02
+    country_risk_premium: float = 0.
     kd: float = 0.055
     equity_value_market: float = 8000.0
     debt_value_market: float = 2000.0

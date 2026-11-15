@@ -200,7 +200,7 @@ def value_model(raw: DCFAssumptions) -> DCFResult:
     d_e = d_mkt / e_mkt
     target_de = model.target_d_e if model.target_d_e is not None else d_e
     capital = WaccInputs(model.rf, model.erp, model.beta_levered, model.kd,
-                         model.equity_value_market, model.debt_value_market, tax, model.target_d_e).calculate()
+                         model.equity_value_market, model.debt_value_market, tax, model.target_d_e,country_risk_premium=model.country_risk_premium).calculate()
     beta_u, beta_l = capital["beta_u"], capital["beta_l"]
     ke = capital["ke"] if model.ke_override is None else model.ke_override
     ke_u = capital["ke_u"]

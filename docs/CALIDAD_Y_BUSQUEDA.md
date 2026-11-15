@@ -1,5 +1,69 @@
 # Búsqueda regional y revisión empresarial
 
+## Preferencias vigentes — 15 de noviembre de 2026
+
+Estas decisiones sustituyen los valores predeterminados anteriores:
+
+- **ERP documentado por país** en los análisis online de la terminal. Fuente:
+  [NYU Stern / Aswath Damodaran](https://pages.stern.nyu.edu/adamodar/New_Home_Page/datafile/ctryprem.html).
+  Se conservan fecha de publicación, recuperación, país y hash de la fuente.
+  `Ke = Rf + beta × ERP maduro + prima país`; el ERP total de la tabla no se
+  multiplica por beta y se vuelve a sumar como prima país. La misma definición
+  llega a L3, DCF, DDM/RI y fórmulas del Excel. El domicilio es una aproximación
+  declarada, no exposición de ingresos ponderada geográficamente. La referencia
+  Rf y sus convenciones siguen documentadas por separado.
+- **2% manual editable**: escribir 2 en el campo ERP de la interfaz, o pasar
+  `erp: 0.02` por API. Campo vacío / `erp: null` selecciona el dato documentado.
+  En modo manual no se añade prima país automáticamente. Si faltan fuente,
+  fecha o país no se introduce silenciosamente un 2%. Las APIs internas/offline
+  que reciben supuestos explícitos conservan el modo manual de compatibilidad.
+- **Dos niveles de investigación**: `PROVISIONAL` identifica candidatas con
+  controles numéricos suficientes y evidencia pendiente; `VALIDATED` identifica
+  tesis contrastadas documentalmente por un revisor nombrado dentro de su
+  alcance y límites aceptados. La valoración del modelo no constituye por sí
+  sola una tesis validada. Las tablas mantienen los criterios desconocidos.
+- **Búsqueda amplia desde cero**: cinco páginas por segmento por defecto,
+  hasta diez configurables. Reinicia los cursores y la rotación; puede consultar
+  hasta 7.500 filas antes de duplicados y controles, o 15.000 en modo intensivo.
+  Se conserva el modo reanudable como opción, no como valor predeterminado.
+  Las páginas y los mercados sin cobertura se declaran; no se promete agotar
+  todas las acciones mundiales en una ejecución. El presupuesto de análisis
+  profundo sigue separado del tamaño del universo descargado.
+
+La fuente ERP es una estimación publicada, no un rendimiento futuro observado.
+Una publicación de más de 550 días o futura se rechaza. La caché de transporte
+es diaria y el perfil se captura con el análisis; no se presenta la fecha de
+descarga como fecha económica del dato.
+
+### Revisión documental identificada
+
+En Evidencia y tesis existe un formulario para guardar una revisión final en
+una nueva captura; la original no cambia. `POST /desk/manager/thesis_review/{id}`
+recibe `reviewer`, `source_checks` y `accepted_limits`. Cada contraste requiere
+URL HTTPS, fecha publicada, extracto (≥40 caracteres), notas (≥20 caracteres)
+y estado `CORROBORATED` declarado por el revisor. Se exigen dos fuentes distintas.
+Los límites aceptados deben coincidir con los pendientes mostrados y justificar
+su aceptación. No se sobrescriben los PASS/FAIL ni los valores de los ratios.
+
+Esta revisión es una **declaración documental atribuida al revisor**, no una
+verificación independiente automática de todo el contenido de las fuentes.
+Los fallos matemáticos, la falta de convergencia, el deterioro grave de caja,
+los balances incoherentes y el Año 1 sin conciliar siguen bloqueando. Ningún
+nivel activa ejecución de órdenes real ni automática. Las revisiones se reflejan
+en las listas sin reescribir la búsqueda histórica ni su snapshot numérico.
+
+### Comprobaciones de esta revisión
+
+ERP automático y manual comprobados mediante dos análisis HTTP reales. Export
+comprobado: 21 hojas Excel y PDF de 23 páginas, con fuente y fecha ERP visibles.
+Prueba amplia desde cero: 3.593 emisores únicos (Europa 1.589, EEUU 1.460,
+emergentes 544); siete segmentos quedaron truncados por la configuración de
+páginas. Son resultados de una captura concreta, no cobertura permanente.
+El prefiltro reutiliza distribuciones sectoriales ordenadas para evitar repetir
+comparaciones cuadráticas al ampliar el universo. Un ensayo sintético de 5.000
+emisores tardó aproximadamente 0,05 s en este equipo; no es una garantía de
+latencia del proveedor ni una medida de capacidad predictiva.
+
 ## Recorrido en la aplicación
 
 1. Abre **Gestor simulado → Descubrir empresas**. No necesitas elegir tickers.

@@ -87,7 +87,7 @@ def build_company_workbook(result: dict) -> bytes:
         11:("Acciones diluidas usadas",cases.get("base",{}).get("diluted_shares",m.shares_basic)/scale),
         12:("Ingresos base",m.revenue0/scale),13:("Caja",m.cash/scale),14:("Deuda bruta",m.gross_debt/scale),15:("Leases adicionales (sin duplicar deuda)",m.lease_pv/scale),
         16:("Pensiones no financiadas",max(m.unfunded_pension,0)/scale),17:("Minorías / preferentes",m.minorities/scale),18:("Asociadas / activos no operativos",m.associates/scale),
-        19:("PV NOL base · recalculado",l2.get("bridge",{}).get("nol_pv",0)/scale),20:("Rf · misma divisa",m.rf),21:("ERP · supuesto, no error",m.erp),
+        19:("PV NOL base · recalculado",l2.get("bridge",{}).get("nol_pv",0)/scale),20:("Rf · misma divisa",m.rf),21:("ERP maduro · manual o documentado",m.erp),
         22:("Beta apalancada observada",m.beta_levered),23:("Kd antes de impuestos",m.kd),24:("Tasa fiscal marginal",m.tax_rate),25:("g terminal",m.g_terminal),
         26:("NWC operativo inicial",m.nwc0/scale),27:("D&A / ventas",m.da_pct_sales),28:("Capex / ventas",m.capex_pct_sales),29:("NWC / ventas",m.nwc_pct_sales),
         30:("Ingresos diferidos iniciales",m.deferred_revenue0/scale),31:("Crecimiento ingresos diferidos",m.deferred_revenue_growth),32:("Capital invertido operativo inicial",m.invested_capital0/scale),
@@ -99,7 +99,8 @@ def build_company_workbook(result: dict) -> bytes:
         46:("Activos financieros no operativos adicionales",m.non_operating_assets/scale),
         47:("Desplazamiento g bull/bear · supuesto",m.scenario_terminal_shift),
         53:("Pérdidas fiscales compensables iniciales",m.nol_balance/scale)}
-    percent_rows = {20,21,23,24,25,27,28,29,31,42,43,44,47}
+    parameters[54]=('Prima de riesgo país adicional (una vez)',m.country_risk_premium)
+    percent_rows = {20,21,23,24,25,27,28,29,31,42,43,44,47,54}
     ri = l2.get("residual_income", {})
     dividend_model = l2.get("ddm", {})
     if ri:
@@ -137,7 +138,7 @@ def build_company_workbook(result: dict) -> bytes:
     cap_rows = [(7,"Rf","='01_Inputs'!B20",m.rf),(8,"ERP","='01_Inputs'!B21",m.erp),
         (9,"Beta desapalancada","='01_Inputs'!B22/(1+(1-'01_Inputs'!B24)*'01_Inputs'!B35/'01_Inputs'!B34)",cap.get("beta_u")),
         (10,"Beta objetivo","=B9*(1+(1-'01_Inputs'!B24)*'01_Inputs'!B33)",cap.get("beta_l")),
-        (11,"Ke","=B7+B10*B8",cap.get("ke")),(12,"Kd pre-tax","='01_Inputs'!B23",m.kd),
+        (11,"Ke","=B7+B10*B8+'01_Inputs'!B54",cap.get("ke")),(12,"Kd pre-tax","='01_Inputs'!B23",m.kd),
         (13,"Kd después de impuestos","=B12*(1-'01_Inputs'!B24)",m.kd*(1-m.tax_rate)),
         (14,"Peso E","=1/(1+'01_Inputs'!B33)",1/(1+parameters[33][1])),(15,"Peso D","=1-B14",parameters[33][1]/(1+parameters[33][1])),
         (16,"WACC","=B11*B14+B13*B15",cap.get("wacc"))]
@@ -396,6 +397,8 @@ def build_company_workbook(result: dict) -> bytes:
         if dividend_model:formula(summary,"B9","='18_Dividendos'!B14",dividend_model["target_price"],"kpi")
         else:write(summary,8,1,None)
     write(summary,9,1,result["final"].get("target_price"),"kpi")
+    write(summary,12,0,'Estado de investigación','label')
+    write(summary,12,1,result.get('research_validation',{}).get('status','PROVISIONAL'),'warn')
     formula(summary,"B12",f'=IF(COUNTIF(\'19_Control_Cambios\'!D7:D{len(original_inputs)+6},"CHANGED")>0,"EDITADO: regenerar MC/bot/nodos","SNAPSHOT ORIGINAL")',"SNAPSHOT ORIGINAL","warn")
     summary.merge_range("A15:J17","Valoración condicionada a supuestos; no es probabilidad de beneficio. Las cotizaciones pueden estar retrasadas. Los controles numéricos no certifican un error predictivo del 2%.",fmt["warn"])
     for i,(name,s) in enumerate(sheets.items(),20):summary.write_url(i,0,f"internal:'{name}'!A1",string=name)

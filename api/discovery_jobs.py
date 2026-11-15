@@ -12,9 +12,9 @@ from financial_core.company_screening import research_queue, evaluate_analysis, 
 POOL=ThreadPoolExecutor(max_workers=1,thread_name_prefix='company-discovery');LOCK=RLock();JOBS={}
 
 
-def submit(pages,deep_count,rf_by_currency=None,*,research_budget=30,simulations=5000,filters=None,reuse_recent=True,restart_universe=False):
+def submit(pages,deep_count,rf_by_currency=None,*,research_budget=30,simulations=5000,filters=None,reuse_recent=True,restart_universe=True,erp=None):
     request=dict(pages=pages,deep_count=deep_count,rf_by_currency=rf_by_currency or {},
-                 research_budget=research_budget,simulations=simulations,filters=filters or {},reuse_recent=reuse_recent,restart_universe=restart_universe)
+                 research_budget=research_budget,simulations=simulations,filters=filters or {},reuse_recent=reuse_recent,restart_universe=restart_universe,erp=erp)
     with LOCK:
         if any(v['status']=='running' for v in JOBS.values()):raise ValueError('Hay una búsqueda en curso; espera a que termine')
         identifier=uuid4().hex
@@ -65,13 +65,13 @@ def recent_analyses(enabled):
 def research_candidate(candidate,request,cache):
     started=time.monotonic();rf=request['rf_by_currency'].get(candidate['currency']);reused=False
     try:
-        analysis_request=AnalysisRequest(ticker=candidate['ticker'],simulations=request['simulations'],verify_sec=False,rf=rf)
+        analysis_request=AnalysisRequest(ticker=candidate['ticker'],simulations=request['simulations'],verify_sec=False,rf=rf,erp=request.get('erp'),erp_country=candidate.get('country'))
         full=None
         for identifier in cache.get(candidate['ticker'],[]):
             previous=analysis(identifier);snapshot=previous.get('snapshot',{});cfg=snapshot.get('config',{})
             if previous.get('currency')!=candidate['currency']:continue
             if cfg.get('simulations',0)<request['simulations']:continue
-            if cfg.get('equity_risk_premium')!=.02 or cfg.get('seed')!=42:continue
+            if cfg.get('seed')!=42:continue
             assumptions=snapshot.get('assumptions',{})
             if rf is not None and abs(assumptions.get('rf',-100)-rf)>1e-12:continue
             if previous.get('analysis_request')!=analysis_request.model_dump():continue

@@ -184,6 +184,7 @@ def build_dcf_workbook(result: DCFResult) -> bytes:
         ("Capital invertido t0", model.invested_capital0, "#,##0.0"),
         ("Ingresos diferidos t0", model.deferred_revenue0, "#,##0.0"),
         ("Activos financieros no operativos", model.non_operating_assets, "#,##0.0"),
+        ("Prima riesgo país adicional", model.country_risk_premium, "0.00%"),
     ]
     inputs["B4"] = "Campo"
     inputs["C4"] = "Input"
@@ -199,7 +200,7 @@ def build_dcf_workbook(result: DCFResult) -> bytes:
         cell.fill = PatternFill("solid", fgColor=INPUT_FILL)
         cell.border = THIN
         inputs.cell(i, 2).border = THIN
-    inputs["E5"] = "Ke = Rf + β × ERP"
+    inputs["E5"] = "Ke = Rf + β × ERP + prima país"
     inputs["E6"] = "WACC = E/V×Ke + D/V×Kd×(1-T)"
     inputs["E7"] = "βu = βL / [1+(1-T)×D/E]"
     for addr in ("E5", "E6", "E7"):
@@ -275,10 +276,11 @@ def build_dcf_workbook(result: DCFResult) -> bytes:
     _col_widths(fcff, {"B": 28})
 
     wacc_s = wb.create_sheet("06_WACC")
-    _header(wacc_s, "WACC, CAPM y Hamada", "Ke = Rf + β×ERP   |   βu = βL / [1+(1-T)D/E]   |   Fisher: (1+WACCn)=(1+WACCr)×(1+π)")
+    _header(wacc_s, "WACC, CAPM y Hamada", "Ke = Rf + β×ERP + prima país   |   βu = βL / [1+(1-T)D/E]   |   Fisher: (1+WACCn)=(1+WACCr)×(1+π)")
     items = [
         ("Rf", model.rf, "0.00%"),
         ("Beta levered observada", model.beta_levered, "0.00"),
+        ("Prima riesgo país adicional", model.country_risk_premium, "0.00%"),
         ("D/E actual", model.debt_value_market / max(model.equity_value_market, 1e-9), "0.00"),
         ("Beta unlevered", result.beta_u, "0.00"),
         ("Beta relevered objetivo", result.beta_l_target, "0.00"),
@@ -464,7 +466,7 @@ def build_dcf_workbook(result: DCFResult) -> bytes:
         "NOPAT = EBIT − max(EBIT,0) × T; sin devolución fiscal inmediata en pérdidas",
         "FCFF = NOPAT + D&A − CapEx − ΔNWC",
         "WACC = E/V×Ke + D/V×Kd×(1−T)",
-        "Ke = Rf + β × ERP",
+        "Ke = Rf + β × ERP + prima país",
         "FCFF_(n+1) = (NOPAT_n+D&A_n−Capex_n)×(1+g) − NWC_n×g",
         "TV = FCFF_(n+1) / (WACC−g)",
         "EV = Σ FCFF_t/(1+WACC)^t + TV/(1+WACC)^n   [o t−0.5 mid-year]",

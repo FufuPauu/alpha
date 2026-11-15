@@ -3,6 +3,11 @@
 Terminal local de investigación financiera con un núcleo compartido para
 acciones, valoración, riesgo, carteras y warrants vanilla.
 
+La terminal online usa ERP documentado por país (el 2% sigue disponible como
+supuesto manual), distingue candidatas provisionales y tesis validadas por
+revisión documental, y busca desde cero con amplitud configurable. La
+[guía de búsqueda](docs/CALIDAD_Y_BUSQUEDA.md) detalla fuentes, límites y revisión.
+
 La [revisión V5](docs/REVISION_V5.md) documenta la corrección de sesgos de
 anticipación, las comprobaciones matemáticas y el alcance de los datos.
 La [auditoría de 100 riesgos](docs/AUDITORIA_100_PUNTOS.md) distingue fallos

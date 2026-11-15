@@ -54,7 +54,8 @@ class AnalysisRequest(BaseModel):
     model_config=ConfigDict(extra="forbid")
     ticker:str
     years:int=Field(default=8,ge=2,le=15)
-    erp:float=Field(default=.02,ge=0,le=.5)
+    erp:float|None=Field(default=None,ge=0,le=.5,strict=True)
+    erp_country:str|None=Field(default=None,max_length=80)
     rf:float|None=Field(default=None,gt=-.1,le=.5)
     kd:float|None=Field(default=None,ge=0,le=1)
     simulations:int=Field(default=10000,ge=100,le=100000)
@@ -142,11 +143,11 @@ def _equity_job(identifier,request):
         _progress(identifier,.05,"Conectando Yahoo y Financial Hub; comprobando identidad y divisa")
         from data.research_service import company_context
         from valuation.pipeline import analyze
-        cfg=ValuationConfig(equity_risk_premium=request.erp,simulations=request.simulations,
+        cfg=ValuationConfig(equity_risk_premium=request.erp if request.erp is not None else .02,simulations=request.simulations,
                             seed=request.seed,exit_multiple=request.exit_multiple)
         ctx=company_context(request.ticker,cfg,risk_free_rate=request.rf,cost_of_debt=request.kd,
             years=request.years,verify_sec=request.verify_sec,refresh=request.refresh,
-            simulation_method=request.simulation_method,forecast_overrides=request.forecast_overrides)
+            simulation_method=request.simulation_method,forecast_overrides=request.forecast_overrides,erp_mode='documented' if request.erp is None else 'manual',erp_country=request.erp_country)
         _progress(identifier,.25,"Añadiendo perfil, referencia sectorial y contexto macro oficial fechado")
         from data.research_context import build_research_context
         try:ctx.data["research_context"]=build_research_context(ctx.data)

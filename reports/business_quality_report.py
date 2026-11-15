@@ -26,6 +26,14 @@ def supplement(result):
         t=Table(cells,colWidths=widths,repeatRows=1,hAlign='LEFT');t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#E8EFF4')),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),7),('LINEBELOW',(0,0),(-1,-1),.3,colors.HexColor('#DCE4E9'))]));story.append(t)
     page('Calidad empresarial y decisión del gestor')
     s=quality['summary'];story.extend([p(result.get('ticker','')+' | Modelo '+quality['version']),p(f"{s['known']} / {s['applicable']} criterios aplicables con cálculo disponible ({s['coverage']:.1%}). {s['passes']} superan un umbral concreto. No es una probabilidad de acierto."),p('Decisión: investigación pendiente. No se fuerza una compra por completar cuotas geográficas o de estilo.')])
+    tier=result.get('research_validation',{})
+    labels={'PROVISIONAL':'Candidata provisional','VALIDATED':'Tesis validada documentalmente por el revisor','BLOCKED':'Bloqueada por controles'}
+    story.append(p('Estado: '+labels.get(tier.get('status'),'Revisión pendiente')+'. No supone ejecución ni aprobación automática de compra.'))
+    inputs=result.get('data') or result.get('snapshot',{}).get('data',{})
+    premium=inputs.get('equity_premium_input') or {}
+    if premium:
+        story.append(p('Coste de equity: Rf + beta × ERP maduro + prima país (una vez). ERP maduro: '+format(premium['mature_erp'],'.2%')+'; prima país: '+format(premium['country_risk_premium'],'.2%')+'. País: '+str(premium.get('country') or 'supuesto manual')+'. Publicación: '+str(premium.get('publication_date') or 'sin fecha de mercado')+'. Fuente: '+str(premium.get('source'))))
+    if tier.get('accepted_limits'):story.append(p('Límites aceptados por '+str(tier.get('reviewer'))+': '+str(tier['accepted_limits'])))
     table(['Bloque','Con cálculo','Carencias'],[(label,str(sum(r['status'] in {'PASS','FAIL','COMPUTED'} for r in quality['criteria'] if r['id'].startswith(prefix))),str(sum(r['status'] in {'UNKNOWN','REVIEW'} for r in quality['criteria'] if r['id'].startswith(prefix)))) for prefix,label in [('Q','32 criterios de negocio'),('A','15 pilares cuantitativos'),('S','15 juicios cualitativos')]],[220,100,179])
     story.extend(p(v) for v in quality['definitions']);story.append(p('Críticos pendientes: '+', '.join(s['critical_pending'])))
     if quality['annual_history']:page('Capital, caja y coherencia de los periodos')

@@ -13,13 +13,14 @@ router=APIRouter(prefix='/desk/manager',tags=['Paper portfolio'])
 
 class DiscoveryRequest(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
-    pages:int=Field(default=2,ge=1,le=5)
+    pages:int=Field(default=5,ge=1,le=10)
     deep_count:int=Field(default=10,ge=0,le=15)
     research_budget:int=Field(default=30,ge=0,le=60)
     simulations:int=Field(default=5000,ge=1000,le=50000)
     filters:ScreeningFilters=Field(default_factory=ScreeningFilters)
     reuse_recent:bool=True
-    restart_universe:bool=False
+    restart_universe:bool=True
+    erp:float|None=Field(default=None,ge=0,le=.5,strict=True)
     rf_by_currency:dict[str,float]=Field(default_factory=dict)
 
     @model_validator(mode='after')
@@ -37,7 +38,7 @@ def discover_companies(request:DiscoveryRequest):
     if unsupported:raise ValueError('Países fuera del universo Europa/EEUU/emergentes de esta política: '+', '.join(sorted(unsupported)))
     return submit(request.pages,request.deep_count,request.rf_by_currency,
                   research_budget=request.research_budget,simulations=request.simulations,
-                  filters=request.filters.model_dump(),reuse_recent=request.reuse_recent,restart_universe=request.restart_universe)
+                  filters=request.filters.model_dump(),reuse_recent=request.reuse_recent,restart_universe=request.restart_universe,erp=request.erp)
 
 @router.get('/discover/{identifier}')
 def discovery_progress(identifier:str):
@@ -82,6 +83,42 @@ class QuantInputs(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
     inputs:dict
     sources:dict=Field(default_factory=dict)
+
+class ThesisReview(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    reviewer:str=Field(min_length=3,max_length=150)
+    source_checks:list[dict]=Field(min_length=2,max_length=30)
+    accepted_limits:dict[str,str]=Field(default_factory=dict)
+
+@router.post('/thesis_review/{identifier}')
+def review_thesis(identifier:str,request:ThesisReview):
+    from copy import deepcopy
+    from urllib.parse import urlparse
+    from api.desktop import analysis,persist,timestamp
+    from financial_core.company_facts import apply_investment_gate
+    from uuid import uuid4
+    result=deepcopy(analysis(identifier))
+    if result.get('status')!='COMPLETE' or result.get('legacy_calculation'):raise ValueError('La revisión requiere un análisis numérico completo y vigente')
+    for check in request.source_checks:
+        try:published=datetime.fromisoformat(str(check['date'])[:10]).date()
+        except (ValueError,TypeError,KeyError):raise ValueError('Cada contraste necesita fecha publicada ISO')
+        if published>datetime.now(timezone.utc).date():raise ValueError('Una fuente futura no acredita una tesis actual')
+        parsed=urlparse(str(check.get('source','')))
+        if parsed.scheme!='https' or not parsed.netloc or check.get('status')!='CORROBORATED' or len(str(check.get('excerpt','')))<40 or len(str(check.get('review_notes','')))<20:
+            raise ValueError('Cada contraste requiere URL HTTPS, extracto, notas de revisión y estado CORROBORATED declarado por el revisor')
+    if len({c['source'] for c in request.source_checks})<2:raise ValueError('Se requieren al menos dos fuentes diferentes')
+    if any(len(note.strip())<20 for note in request.accepted_limits.values()):raise ValueError('Justifica cada limitación aceptada con al menos 20 caracteres')
+    result.setdefault('data',{})['thesis_review']=dict(status='CORROBORATED',reviewer=request.reviewer,reviewed_at=timestamp(),scope=['company','sector','qualitative'],source_checks=request.source_checks,accepted_limits=request.accepted_limits,origin='IDENTIFIED_REVIEWER_ATTESTATION')
+    result['snapshot']['data']=deepcopy(result['data']);result['parent_analysis_id']=identifier
+    result['root_analysis_id']=result.get('root_analysis_id',identifier)
+    apply_investment_gate(result)
+    new_id=uuid4().hex;result['id']=new_id
+    result['downloads']={k:'/desk/analyses/'+new_id+'/'+k for k in result.get('downloads',{})}
+    from hashlib import sha256
+    from valuation.serialization import dumps
+    result.setdefault('reproducibility',{})['snapshot_sha256']=sha256(dumps(result['snapshot']).encode()).hexdigest()
+    persist(result,'equity',new_id)
+    return dict(id=new_id,parent_analysis_id=identifier,research_validation=result['research_validation'],downloads=result['downloads'])
 
 @router.post('/quant/{identifier}')
 def quant_inputs(identifier:str,request:QuantInputs):
@@ -166,7 +203,7 @@ def ticket(request:Ticket):
         if quality['decision']!='REVIEW_CANDIDATE':raise HTTPException(422,'Criterios empresariales críticos pendientes; el prefiltro no autoriza una compra')
         from financial_core.company_facts import build_company_facts,apply_investment_gate
         result['business_quality']=quality;result['financial_facts']=build_company_facts(result);apply_investment_gate(result)
-        if result['investment_gate']['status']=='BLOCKED':raise HTTPException(422,'Compra bloqueada por controles de caja, balance o continuidad del Año 1')
+        if result['investment_gate']['status']!='VALIDATED':raise HTTPException(422,'Compra bloqueada: candidata provisional o controles pendientes; se requiere tesis validada documentalmente')
     return PaperManager().trade(**request.model_dump())
 
 @router.get('/candidates')
@@ -182,6 +219,7 @@ def candidates():
             quality=build_business_quality(item)
             if legacy_financial_model(item):policy['automated_purchase_allowed']=False
             rows.append(dict(id=path.stem,ticker=item.get('ticker'),status=item.get('status'),sector=policy,
+                root_analysis_id=item.get('root_analysis_id'),research_validation=item.get('research_validation',{'status':'PROVISIONAL'}),downloads=item.get('downloads',{}),
                 upside=item.get('final',{}).get('upside'),pdf='/desk/analyses/'+path.stem+'/pdf',quality=quality['summary'],quality_decision=quality['decision'],
                 reason='Revisión de evidencias antes de operar; ranking de valoración no es rentabilidad esperada'))
         except HTTPException:continue

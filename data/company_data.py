@@ -293,6 +293,7 @@ def load_company_data(ticker,*,refresh=False,progress=None,freshness_policy=None
     for key in ("fiscal_period","cashflow_period","balance_period"):f[key]=latest["period"]
     data["fundamentals"]=f
     data["financial_currency"]=latest["currency"]
+    if listing.get('country'):data['issuer_country_code']=listing['country']
     if f.get("beta") is None and data.get("history_metadata",{}).get("source")=="Yahoo adjusted history":
         try:
             estimated=historical_beta(data["price_history"],data["currency"])

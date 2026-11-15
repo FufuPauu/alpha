@@ -6,7 +6,7 @@ from layers.contracts import AnalysisContext, LayerResult
 
 def capital_inputs(model) -> WaccInputs:
     return WaccInputs(model.rf, model.erp, model.beta_levered, model.kd,
-                      model.equity_value_market, model.debt_value_market, model.tax_rate, model.target_d_e)
+                      model.equity_value_market, model.debt_value_market, model.tax_rate, model.target_d_e,country_risk_premium=model.country_risk_premium)
 
 
 def run(ctx: AnalysisContext) -> LayerResult:
@@ -20,9 +20,9 @@ def run(ctx: AnalysisContext) -> LayerResult:
                                 rng.normal(m.beta_levered, .1, 1000),
                                 rng.normal(m.kd, .005, 1000)):
         samples.append(WaccInputs(float(rf), max(float(erp), 0.), float(beta), max(float(kd), 0.),
-                                 m.equity_value_market, m.debt_value_market, m.tax_rate, m.target_d_e).calculate()["wacc"])
-    warnings = ["ERP es un supuesto del analista; dispersión WACC usa incertidumbres ilustrativas explícitas."]
-    values.update(rf=m.rf, erp=m.erp, wacc_p05=float(np.quantile(samples, .05)),
+                                 m.equity_value_market, m.debt_value_market, m.tax_rate, m.target_d_e,country_risk_premium=m.country_risk_premium).calculate()["wacc"])
+    warnings = [('ERP documentado por país; domicilio es una aproximación a exposición económica.' if ctx.data.get('equity_premium_input',{}).get('mode')=='DOCUMENTED_COUNTRY_PROXY' else 'ERP manual del analista.')+' Dispersión WACC con incertidumbres ilustrativas, no confianza predictiva.']
+    values.update(rf=m.rf, erp=m.erp,country_risk_premium=m.country_risk_premium,erp_input=ctx.data.get('equity_premium_input'), wacc_p05=float(np.quantile(samples, .05)),
                   wacc_p95=float(np.quantile(samples, .95)), wacc_samples=samples,
                   target_de=m.target_d_e, uncertainty_assumptions={"rf_sd": .005, "erp_sd": .005, "beta_sd": .1, "kd_sd": .005})
     ff = ctx.data.get("ff5")

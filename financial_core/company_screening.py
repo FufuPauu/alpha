@@ -3,16 +3,17 @@
 Prescreening uses only the observed screener cohort. Final screening consumes
 canonical layers and their all-draw statistics, never a second valuation model.
 """
-from collections import Counter
+from collections import Counter,defaultdict
+from bisect import bisect_left,bisect_right
 import math
 import re
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from financial_core.company_facts import build_company_facts, MIN_PASSED_CRITERIA
+from financial_core.company_facts import build_company_facts, MIN_PASSED_CRITERIA,research_tier
 
 
 REGION_TARGETS = {'EUROPE': .6, 'USA': .3, 'EMERGING': .1}
 STYLE_TARGETS = {'VALUE': .6, 'LARGE': .2, 'SMALL_MID': .2}
-SCREEN_VERSION = 'discovery-v4-evidence-cash-continuity'
+SCREEN_VERSION = 'discovery-v5-market-erp-and-tiers'
 
 
 class ScreeningFilters(BaseModel):
@@ -103,18 +104,24 @@ def prescreen(items, filters=None):
     policy = ScreeningFilters.model_validate(filters or {})
     rows = [dict(r) for r in items]
     features = [_features(r) for r in rows]
+    sectors=defaultdict(list);families=defaultdict(list);samples={}
+    for j,row in enumerate(rows):
+        if row.get('sector'):sectors[row['sector']].append(j)
+        families[financial(row)].append(j)
     for i, row in enumerate(rows):
         weights, values = features[i]
-        peers = [j for j, r in enumerate(rows) if r.get('sector') and r.get('sector') == row.get('sector')]
+        peers = sectors.get(row.get('sector'),[])
         scope = 'SECTOR'
+        group=('sector',row.get('sector'))
         if len(peers) < 5:
-            peers = [j for j, r in enumerate(rows) if financial(r) == financial(row)]
+            peers = families[financial(row)];group=('family',financial(row))
             scope = 'FINANCIAL_FAMILY' if financial(row) else 'NONFINANCIAL_FAMILY'
         components = {}
         for key, weight in weights.items():
             value = values[key]
-            sample = [features[j][1].get(key) for j in peers if number(features[j][1].get(key))]
-            rank = ((sum(v < value for v in sample)+.5*sum(v == value for v in sample))/len(sample)
+            if (group,key) not in samples:samples[(group,key)]=sorted(features[j][1][key] for j in peers if number(features[j][1].get(key)))
+            sample=samples[(group,key)]
+            rank = ((bisect_left(sample,value)+bisect_right(sample,value))/(2*len(sample))
                     if value is not None and sample else None)
             components[key] = dict(value=value, weight=weight, percentile=rank, observed_peers=len(sample))
         coverage = sum(weights[k] for k in weights if values[k] is not None)
@@ -250,6 +257,7 @@ def evaluate_analysis(candidate, full, filters=None):
     score = 100*sum(weights[k]*v for k,v in components.items())
     eligible = not failures
     value = eligible and mos is not None and mos >= policy.value_min_margin_of_safety
+    tier=research_tier(full,blocked=not eligible)
     style = 'VALUE' if value else candidate.get('capitalization_group')
     return dict(ticker=candidate['ticker'], name=candidate.get('name'), region=candidate['region'],
         sector=candidate.get('sector'), currency=candidate.get('currency'), capitalization_group=candidate.get('capitalization_group'),
@@ -258,6 +266,7 @@ def evaluate_analysis(candidate, full, filters=None):
         pdf=full.get('downloads', {}).get('pdf'), excel=full.get('downloads', {}).get('excel'),
         rank_score=round(score, 6), score_components=components, score_weights=weights,
         quantitative_eligible=eligible, screening_status='QUANT_FILTERS_PASSED' if eligible else 'REVIEW_REQUIRED',
+        research_validation=tier,equity_premium_input=(full.get('data') or full.get('snapshot',{}).get('data',{})).get('equity_premium_input'),
         filter_failures=failures, failed_math_checks=failed_checks, failed_cross_layer_nodes=failed_nodes,
         known_critical_failures=critical_fails, research_style=style, value_candidate=value,
         valuation=dict(spot=spot, base_price=base, margin_of_safety=mos, percentiles=p,
@@ -306,7 +315,7 @@ def select_shortlist(records, count):
         if any(abs(v-round(v)) > 1e-7 for v in fit.x): raise ValueError('Selección fraccionaria inesperada')
         selected = [r for r,v in zip(eligible, fit.x) if v > .5]
     found_regions = Counter(r['region'] for r in selected); found_styles = Counter(r['research_style'] for r in selected)
-    return dict(items=selected, requested=count, eligible_count=len(eligible),
+    return dict(items=selected,provisional_items=[r for r in selected if r.get('research_validation',{}).get('status')!='VALIDATED'],validated_items=[r for r in selected if r.get('research_validation',{}).get('status')=='VALIDATED'], requested=count, eligible_count=len(eligible),
         region_quotas=region, style_quotas=style,
         region_shortfall={k:v-found_regions[k] for k,v in region.items()},
         style_shortfall={k:v-found_styles[k] for k,v in style.items()},

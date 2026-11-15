@@ -8,7 +8,7 @@ async function loadManager(){
  try{
   const [state,candidates,watch,scan]=await Promise.all([api('/desk/manager'),api('/desk/manager/candidates'),api('/desk/manager/watch'),api('/desk/manager/discover')]);
   Object.assign(PM,{state,candidates,watch});
-  if(scan.id){PM.scan=scan;PM.scanId=scan.id;if(scan.status==='running'&&!PM.polling)pollDiscovery();}
+  if(scan.id){PM.scan=scan;reconcileThesisRevisions();PM.scanId=scan.id;if(scan.status==='running'&&!PM.polling)pollDiscovery();}
  }catch(error){toast(error.message);}
  finally{PM.busy=false;if(S.view==='manager'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))renderManager();}
 }
@@ -70,6 +70,8 @@ function renderQualityTable(quality){
  node.innerHTML=`<div class="panel-head"><h3>32 criterios de negocio + 15 cuantitativos + 15 subjetivos</h3></div><div class="panel-body"><p><strong>${quality.summary.documented_passes||0}  documentados criterios superados con evidencia.</strong> ${quality.summary.known}/${quality.summary.applicable} con cálculo disponible; estos no sustituyen los PASS. ${E(quality.decision)}. No es una probabilidad de acertar.</p><p>${E(quality.definitions.join(' '))}</p><div class="audit-scroll"><table class="data-table"><thead><tr><th>ID / criterio</th><th>Estado</th><th>Dato</th><th>Definición y límite</th></tr></thead><tbody>${quality.criteria.map(r=>`<tr><td>${E(r.id)} · ${E(r.label)}</td><td>${E(labels[r.status])}</td><td>${E(r.value===null?'N/D':typeof r.value==='number'?n(r.value,4):JSON.stringify(r.value))}</td><td>${E(r.definition)}${r.analyst_evidence?'<p>'+E(r.analyst_evidence.claim)+'</p><p>Contraevidencia: '+E(r.analyst_evidence.counterevidence)+'</p>':''}<br>${r.sources.slice(0,2).map(s=>link(s,'Fuente')).join(' ')}</td></tr>`).join('')}</tbody></table></div><details><summary>Aportar evidencia y una interpretación contrastable</summary><form id="quality-evidence-form" class="form-grid"><label class="field"><span>Criterio</span><select name="criterion">${quality.criteria.map(r=>`<option value="${E(r.id)}">${E(r.id+' · '+r.label)}</option>`).join('')}</select></label><label class="field"><span>Fuente URL</span><input type="url" name="source" required></label><label class="field"><span>Fecha publicada ISO con zona horaria</span><input name="date" required placeholder="AAAA-MM-DDTHH:MM:SS+00:00"></label><label class="field"><span>Hecho observado e interpretación (mín. 10 caracteres)</span><textarea name="claim" minlength="10" maxlength="3000" required></textarea></label><label class="field"><span>Contraevidencia / qué invalidaría la tesis</span><textarea name="counterevidence" minlength="10" maxlength="3000" required></textarea></label><button class="button primary" type="submit">Guardar revisión y conservar original</button></form><p>Opinión atribuida al analista, no hecho verificado ni aprobación automática. Crea otro snapshot y PDF.</p></details></div>`;
  ($('#manager-content')||$('#main')).append(node);
  const inputs=document.createElement('details');inputs.className='panel-body';inputs.innerHTML='<summary>Diagnósticos avanzados con inputs explícitos</summary><p>Claves admitidas: ff6, intangibles, operating_leverage y covenants. Especificación y fórmulas en la guía de calidad del repositorio. Rechaza periodos/unidades incompatibles y no cambia el DCF original.</p><form id="business-quant-form" class="form-grid"><label class="field"><span>Inputs JSON de los modelos</span><textarea name="inputs" required placeholder="{}"></textarea></label><label class="field"><span>Fuentes JSON por modelo (opcional)</span><textarea name="sources" placeholder="{}"></textarea></label><button class="button primary" type="submit">Calcular y guardar revisión</button></form>';node.append(inputs);
+ const review=document.createElement('details');review.className='panel-body';
+ review.innerHTML='<summary>Contraste documental final de la tesis</summary><p>Declaraci?n del revisor identificado. No modifica ratios, no convierte desconocidos en PASS y no elude controles matem?ticos. Dos fuentes distintas con fecha, extracto y notas de contraste; l?mites aceptados con justificaci?n.</p><form id="thesis-review-form" class="form-grid"><label class="field"><span>Revisor</span><input name="reviewer" required minlength="3"></label><label class="field"><span>Contrastes de fuentes (JSON)</span><textarea name="source_checks" required placeholder="[]"></textarea></label><label class="field"><span>L?mites aceptados (JSON: pendiente ? justificaci?n)</span><textarea name="accepted_limits" placeholder="{}"></textarea></label><button class="button primary" type="submit">Guardar revisi?n en una nueva captura</button></form>';node.append(review);
 }
 async function pollDiscovery(){
  const identifier=PM.scanId;if(!identifier)return;PM.polling=true;
@@ -87,3 +89,21 @@ document.addEventListener('submit',async event=>{if(event.target.id!=='quality-e
 document.addEventListener('submit',async event=>{if(event.target.id!=='business-quant-form')return;event.preventDefault();const fd=new FormData(event.target);try{const revised=await post('/desk/manager/quant/'+PM.qualityId,{inputs:JSON.parse(String(fd.get('inputs'))),sources:JSON.parse(String(fd.get('sources')||'{}'))});PM.qualityId=revised.id;PM.quality=revised.quality;renderManager();loadHistory();toast('Cálculo guardado en nueva revisión; originales conservados.');}catch(error){toast(error.message);}});
 
 if(location.hash==='#manager')view('manager');
+
+document.addEventListener('submit',async event=>{if(event.target.id!=='thesis-review-form')return;event.preventDefault();const fd=new FormData(event.target);try{const review=await post('/desk/manager/thesis_review/'+PM.qualityId,{reviewer:String(fd.get('reviewer')),source_checks:JSON.parse(String(fd.get('source_checks'))),accepted_limits:JSON.parse(String(fd.get('accepted_limits')||'{}'))});toast('Revisi?n guardada: '+review.research_validation.status);PM.qualityId=review.id;PM.quality=await api('/desk/manager/quality/'+review.id);await loadManager();renderManager();}catch(error){toast(error.message);}});
+
+function reconcileThesisRevisions(){
+ const result=PM.scan?.result;if(!result)return;
+ const revisions=(PM.candidates?.items||[]).filter(r=>r.root_analysis_id);
+ for(const row of result.deep_analyses||[]){
+  const revision=revisions.find(r=>r.root_analysis_id===(row.root_analysis_id||row.analysis_id));if(!revision)continue;
+  row.root_analysis_id=revision.root_analysis_id;row.analysis_id=revision.id;row.research_validation=revision.research_validation;
+  row.quality_summary=revision.quality;row.pdf=revision.downloads?.pdf;row.excel=revision.downloads?.excel;
+ }
+ const list=result.shortlist;if(list){
+  list.items=(list.items||[]).map(r=>(result.deep_analyses||[]).find(d=>d.ticker===r.ticker)||r);
+  list.validated_items=list.items.filter(r=>r.research_validation?.status==='VALIDATED');
+  list.provisional_items=list.items.filter(r=>r.research_validation?.status!=='VALIDATED');
+ }
+ result.ranked_analyses=(result.ranked_analyses||[]).map(r=>(result.deep_analyses||[]).find(d=>d.ticker===r.ticker)||r);
+}

@@ -10,7 +10,7 @@ from layers.contracts import AnalysisContext
 
 def company_context(ticker: str, config: ValuationConfig | None = None, *, risk_free_rate=None,
                     cost_of_debt=None, refresh=False, verify_sec=True, cik=None,
-                    financial_hub_url=None, financial_hub_price=False,years=8,simulation_method="auto",progress=None,forecast_overrides=None) -> AnalysisContext:
+                    financial_hub_url=None, financial_hub_price=False,years=8,simulation_method="auto",progress=None,forecast_overrides=None,erp_mode='manual',erp_country=None) -> AnalysisContext:
     cfg = config or ValuationConfig()
     from data.company_data import load_company_data
     snap = load_company_data(ticker,refresh=refresh,progress=progress)
@@ -22,6 +22,12 @@ def company_context(ticker: str, config: ValuationConfig | None = None, *, risk_
     data = dict(snap.data)
     notes = list(snap.warnings)
     currency = data.get("currency")
+    from data.equity_premium import resolve_premium
+    if erp_mode not in {'manual','documented'}:raise ValueError('ERP mode must be manual or documented')
+    premium=resolve_premium(data,manual=cfg.equity_risk_premium if erp_mode=='manual' else None,country=erp_country,refresh=refresh)
+    cfg=replace(cfg,equity_risk_premium=premium['mature_erp'])
+    data['equity_premium_input']=premium
+    sources.append(dict(id='ERP',status='OK',source=premium['source'],date=premium.get('publication_date'),retrieved_at=premium.get('retrieved_at'),methodology=premium['method']+'; country='+str(premium.get('country'))))
     if risk_free_rate is None:
         rf = public.risk_free(currency)
         risk_free_rate = rf["rate"]
@@ -30,6 +36,7 @@ def company_context(ticker: str, config: ValuationConfig | None = None, *, risk_
     data["risk_free_input"] = rf
     if progress:progress("Construyendo supuestos con cuentas anuales y tipos de la misma divisa")
     model, assumptions_notes = assumptions_from_snapshot(snap, erp=cfg.equity_risk_premium, risk_free_rate=risk_free_rate, cost_of_debt=cost_of_debt)
+    model=replace(model,country_risk_premium=premium['country_risk_premium'])
     from data.forecast_inputs import annual_forecasts
     if not data.get("fundamentals",{}).get("report_type") in {"banking","insurance"}:
         model=annual_forecasts(model,data,years,overrides=forecast_overrides)

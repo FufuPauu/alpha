@@ -36,6 +36,7 @@ def discover(*,pages=2,refresh=False,client=None,filters=None):
         state=Path('.cache/discovery_rotation.json')
         try:cycle=int(json.loads(state.read_text()).get('cycle',0))
         except (OSError,ValueError,TypeError):pass
+        if refresh:cycle=0
         state.parent.mkdir(parents=True,exist_ok=True)
         state.write_text(json.dumps({'cycle':cycle+1}))
         # Supplement broad cap-ranked pages with rotating country cohorts.

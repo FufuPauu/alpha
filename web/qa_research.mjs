@@ -103,7 +103,7 @@ export async function checkResearch(root){
  const settings=run('discoveryPayload(screeningForm)');
  assert(settings.filters.min_roiic_3y===.12&&settings.filters.max_net_debt_to_ebitda===1.5&&settings.filters.min_roe===null,'Percent, ratio or optional filter units changed');
  assert(settings.filters.countries.join(',')==='ES,US','Country inputs must normalize ISO codes');
- assert(settings.restart_universe===false,'Ordinary search must continue the saved provider cursor');
+ assert(settings.restart_universe===true,'Broad search must restart from the beginning by default');
  context.screeningSettings=settings;run('PM.discoverySettings=screeningSettings;renderManager();');
  assert(document.querySelector('#discovery-form [name="min_roiic_3y"]').value==='12','Filter values reset after render');
  assert(settings.filters.min_passed_criteria===3,'The evidence minimum must not be weakened');

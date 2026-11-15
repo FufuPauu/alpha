@@ -3,11 +3,34 @@
 The deterioration thresholds are disclosed research rules, not fraud/default
 probabilities. Missing cash-flow detail never proves a working-capital cause.
 """
-from datetime import date
+from datetime import date,datetime
 import math
 import statistics
 
 MIN_PASSED_CRITERIA = 3
+
+
+def research_tier(result,*,blocked=False):
+    """Separate research candidacy from a corroborated thesis and from execution."""
+    from financial_core.sector_policy import sector_policy
+    data=result.get('data') or result.get('snapshot',{}).get('data',{})
+    quality=result.get('business_quality') or {};sector=sector_policy(result)
+    pending=['Criterio '+k for k in quality.get('summary',{}).get('critical_pending',[])]
+    pending.extend(sector.get('missing',[]))
+    review=data.get('thesis_review') or {}
+    checks=review.get('source_checks') or []
+    try:
+        reviewed=datetime.fromisoformat(review['reviewed_at']).date()
+        dated=reviewed<=date.today()
+    except (ValueError,TypeError,KeyError):dated=False
+    corroborated=review.get('status')=='CORROBORATED' and bool(review.get('reviewer')) and dated and isinstance(checks,list) and len(checks)>=2 and all(isinstance(c,dict) and c.get('status')=='CORROBORATED' and c.get('source') for c in checks)
+    corroborated=corroborated and {'company','sector','qualitative'}.issubset(set(review.get('scope') or []))
+    if corroborated:
+        accepted=review.get('accepted_limits') or {}
+        pending=[item for item in pending if not isinstance(accepted.get(item),str) or len(accepted[item].strip())<20]
+    if not corroborated:pending.append('Contraste documental de la tesis por un revisor identificado')
+    status='BLOCKED' if blocked else 'VALIDATED' if not pending else 'PROVISIONAL'
+    return dict(status=status,pending=pending,reviewer=review.get('reviewer'),accepted_limits=review.get('accepted_limits',{}) if corroborated else {},definition='Validada documentalmente por el revisor identificado dentro del alcance y límites declarados; no predicción certificada ni autorización automática de compra.',automated_purchase_allowed=False)
 
 
 def apply_investment_gate(result):
@@ -22,11 +45,18 @@ def apply_investment_gate(result):
     forecast=(result.get('data') or result.get('snapshot',{}).get('data',{})).get('forecast_reconciliation') or {}
     if 'residual_income' not in result.get('layers',{}).get('2',{}).get('metrics',{}) and forecast.get('status')!='PASS':reasons.append('YEAR1_FORECAST_REVIEW')
     if quality.get('decision')!='REVIEW_CANDIDATE':reasons.append('CRITICAL_EVIDENCE_PENDING')
-    result['investment_gate']=dict(status='BLOCKED' if reasons else 'REVIEW_REQUIRED',required=MIN_PASSED_CRITERIA,
+    if any(r.get('status')=='FAIL' for r in result.get('checkpoints',[])+result.get('nodes',[])):reasons.append('NUMERICAL_CHECK_FAILED')
+    mc=result.get('layers',{}).get('4',{}).get('metrics',{})
+    if mc and not (mc.get('numerical_checkpoints') or [{}])[-1].get('converged'):reasons.append('MONTE_CARLO_NOT_CONVERGED')
+    tier=research_tier(result,blocked=bool(reasons));result['research_validation']=tier
+    result['investment_gate']=dict(status=tier['status'],required=MIN_PASSED_CRITERIA,
         documented_passes=passes,reasons=reasons,definition='Se exige evidencia suficiente y coherente; no un recuento fijo de 29. UNKNOWN no es aprobado.')
-    if reasons and result.get('final'):
+    if tier['status']!='VALIDATED' and result.get('final'):
         final=result['final'];final.setdefault('model_rating',final.get('rating'))
         final.update(rating='UNRATED',actionable=False,decision_status='BLOCKED_BY_EVIDENCE')
+    elif result.get('final'):
+        final=result['final'];final['rating']=final.get('model_rating',final.get('rating','UNRATED'))
+        final.update(actionable=False,decision_status='DOCUMENTED_REVIEW')
     return result
 
 
