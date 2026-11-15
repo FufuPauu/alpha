@@ -36,7 +36,9 @@ búsquedas acotadas. No se intenta eludir un bloqueo del proveedor.
 
 Se informa por país del total declarado, filas leídas y si el recorrido es
 completo. Los límites de seguridad son 500 páginas por segmento Hub y 200
-páginas de 250 filas por país Yahoo; los límites del servicio o una respuesta
+páginas de 250 filas por consulta Yahoo; si un país supera 10.000 filas, se
+divide en intervalos disjuntos de capitalización del proveedor. Las cotizaciones
+sin capitalización particionable pueden seguir pendientes. Los límites del servicio o una respuesta
 repetida pueden cortar antes. No se afirma cobertura de todas las bolsas del
 mundo. Yahoo clasifica por mercado de cotización, no por domicilio: el perfil
 empresarial debe confirmar el domicilio antes de asignar la cuota regional

@@ -14,17 +14,30 @@ def discover_yahoo(policy,pages):
     def fetch(group):
         region,country=group;rows=[];total=None;failure=None;complete=False
         if country.lower() not in supported:return rows,dict(region=region,countries=[country],complete=False,reason='YAHOO_REGION_UNSUPPORTED',fetched_rows=0)
-        seen=set()
-        for page in range(pages if pages else 200):
-            try:
-                payload=yf.screen(yf.EquityQuery('eq',['region',country.lower()]),offset=page*250,size=250,sortField='intradaymarketcap',sortAsc=False)
-                total=payload.get('total');quotes=payload.get('quotes',[])
-                identities={r.get('symbol') for r in quotes}
-                if not identities or identities<=seen:
-                    complete=not quotes and (total is None or page*250>=total);break
-                seen|=identities;rows.extend(dict(r,_region=region,_country=country) for r in quotes)
-                if total is not None and (page+1)*250>=total:complete=True;break
-            except Exception as exc:failure=type(exc).__name__;break
+        seen=set();base=yf.EquityQuery('eq',['region',country.lower()]);queries=[base];segments=[]
+        while queries:
+            query=queries.pop(0);segment_complete=False;partition=False
+            for page in range(pages if pages else 200):
+                try:
+                    payload=yf.screen(query,offset=page*250,size=250,sortField='intradaymarketcap',sortAsc=False)
+                    matched=payload.get('total');quotes=payload.get('quotes',[])
+                    if query is base:total=matched
+                    if not pages and query is base and page==0 and matched and matched>10000:
+                        # Disjoint provider-cap intervals avoid the offset=10000 ceiling.
+                        # They partition source values; EUR filtering still uses dated FX below.
+                        boundaries=[0,1e3,1e4,1e5,1e6,1e7,1e8,1e9,1e10,1e11,1e20]
+                        queries.extend(yf.EquityQuery('and',[base,yf.EquityQuery('gte' if low==0 else 'gt',['intradaymarketcap',low]),yf.EquityQuery('lte',['intradaymarketcap',high])]) for low,high in zip(boundaries,boundaries[1:]))
+                        partition=True;break
+                    identities={r.get('symbol') for r in quotes}
+                    if not identities or identities<=seen:
+                        segment_complete=not quotes and (matched is None or page*250>=matched);break
+                    rows.extend(dict(r,_region=region,_country=country) for r in quotes if r.get('symbol') not in seen)
+                    seen|=identities
+                    if matched is not None and (page+1)*250>=matched:segment_complete=True;break
+                except Exception as exc:failure=type(exc).__name__;break
+            if not partition:segments.append(segment_complete)
+        complete=bool(segments) and all(segments) and (total is None or len(rows)>=total)
+        if not complete and not failure:failure='Provider pagination limit, repeated page, or listings without partitionable market cap'
         return rows,dict(region=region,countries=[country],complete=complete,total_reported=total,fetched_rows=len(rows),
             next_cursor_available=not complete,reason=failure,source='Yahoo Finance EquityQuery',country_basis='Listing market, not verified issuer domicile')
     with ThreadPoolExecutor(max_workers=3) as pool:batches=list(pool.map(fetch,groups))

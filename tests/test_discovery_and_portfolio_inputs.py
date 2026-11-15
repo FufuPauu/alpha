@@ -76,3 +76,18 @@ def test_pence_quote_does_not_divide_pound_market_cap_by_100_again(monkeypatch):
     result=discover_yahoo(ScreeningFilters(countries=['GB'],min_cap_eur=10e6),0)
     assert result['items'][0]['market_cap_eur']==pytest.approx(12.5e6)
     assert result['items'][0]['prescreen_eligible']
+
+
+def test_full_search_partitions_oversized_queries_and_keeps_missing_coverage_visible(monkeypatch):
+    from data.yahoo_universe import discover_yahoo
+    from financial_core.company_screening import ScreeningFilters
+    calls=[]
+    def screen(query,**kwargs):
+        calls.append(query)
+        if len(calls)==1:return dict(total=10001,quotes=[])
+        return dict(total=1,quotes=[dict(symbol='TEST'+str(len(calls)),quoteType='EQUITY',currency='EUR',marketCap=1e8)])
+    monkeypatch.setattr('data.yahoo_universe.yf.screen',screen)
+    result=discover_yahoo(ScreeningFilters(countries=['US']),0)
+    assert len(calls)==11 and len(result['items'])==10
+    assert result['coverage'][0]['complete'] is False
+    assert result['coverage'][0]['total_reported']==10001
