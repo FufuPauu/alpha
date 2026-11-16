@@ -279,12 +279,17 @@ def evaluate_analysis(candidate, full, filters=None):
     weights = dict(valuation=.30, financial_quality=.25, model_downside=.20, historical_risk=.15, evidence=.10)
     score = 100*sum(weights[k]*v for k,v in components.items())
     eligible = not failures
+    unmeasured=[]
+    for key,limit,code in [('roiic_5y',policy.min_roiic_5y,'MIN_ROIIC_5Y'),('roiic_3y',policy.min_roiic_3y,'MIN_ROIIC_3Y'),
+        ('fcf_conversion',policy.min_fcf_conversion,'MIN_FCF_CONVERSION'),('roic_spread',policy.min_roic_spread,'MIN_ROIC_SPREAD')]:
+        if limit is not None and not number(business_metrics.get(key)):unmeasured.append(code)
+    if full.get('status')!='COMPLETE':unmeasured.extend(['VALUATION_INCOMPLETE','VALUATION_MC_UNAVAILABLE'])
     value = eligible and mos is not None and mos >= policy.value_min_margin_of_safety
     tier=research_tier(full,blocked=not eligible)
     style = 'VALUE' if value else candidate.get('capitalization_group')
     return dict(ticker=candidate['ticker'], name=candidate.get('name'), region=candidate['region'],
         sector=candidate.get('sector'), currency=candidate.get('currency'), capitalization_group=candidate.get('capitalization_group'),
-        analysis_id=full.get('id'), status=full.get('status'), reason=full.get('reason'),
+        analysis_id=full.get('id'), status=full.get('status'), reason=full.get('reason'),unmeasured_filters=unmeasured,
         quality_summary=summary, decision=quality.get('decision', 'RESEARCH_ONLY'),
         pdf=full.get('downloads', {}).get('pdf'), excel=full.get('downloads', {}).get('excel'),
         rank_score=round(score, 6), score_components=components, score_weights=weights,
