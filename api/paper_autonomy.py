@@ -60,7 +60,10 @@ def step():
     from api.discovery_jobs import submit,status as discovery_status
     pending=STATE.get('current_job')
     if not pending:
-        job=submit(0,10,research_budget=30,reuse_recent=True,restart_universe=True)
+        policy=STATE.get('research_request') or {}
+        job=submit(policy.get('pages',0),policy.get('deep_count',10),research_budget=policy.get('research_budget',30),
+            simulations=policy.get('simulations',5000),filters=policy.get('filters'),rf_by_currency=policy.get('rf_by_currency'),
+            erp=policy.get('erp'),reuse_recent=True,restart_universe=True)
         with LOCK:STATE['current_job']=job['id'];STATE['phase']='RESEARCHING';save()
         return
     observed=discovery_status(pending)
