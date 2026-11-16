@@ -16,7 +16,7 @@ previas, manteniendo los criterios de ranking y cuotas regionales. Los intentos
 se registran en `.cache/manager/research_visits.json`; renovar el universo no
 borra ese historial. Las cotizaciones secundarias siguen visibles en Universo.
 
-Una compra automática exige: selección cuantitativa superada, upside positivo,
+En la modalidad documentada, una compra automática exige: selección cuantitativa superada, upside positivo,
 tesis validada, evidencia sectorial y seis verificaciones documentadas vigentes
 (macro, micro, empresa, sector, temática, noticias). La revisión de tesis admite
 el campo opcional `paper_execution_checks`; no se generan PASS ni fuentes falsas.
@@ -30,3 +30,24 @@ instalación del trabajador no garantiza que existan acciones que cumplan los
 filtros ni completa automáticamente una investigación cualitativa profesional.
 Las ventas autónomas y la producción de los seis contrastes documentales por
 agentes investigadores siguen pendientes. No se ha conectado ningún broker.
+
+
+## Compras provisionales autorizadas (16/11/2026)
+
+La simulacion admite PROVISIONAL_PAPER_V1 sin convertir la tesis en VALIDATED.
+Se recalculan los filtros originales sobre un analisis completo de menos de
+24 horas. El permiso cubre carencias de revision cualitativa, nunca fallos
+contables/matematicos, filtros numericos incumplidos o datos insuficientes para
+esos filtros. Debe existir upside positivo del modelo y cotizacion observada
+convertida a EUR. No se generan seis PASS ficticios: el diario registra dos
+bloques separados, cuantitativo PASS y cualitativo PENDING con sus riesgos.
+
+Limites conservadores de politica, no optimizados: 500 EUR por entrada,
+2% del capital contable por ticker, 20% de exposicion provisional agregada y
+10% de efectivo disponible tras la reserva fiscal. Se conservan los limites
+regionales/estilo del ledger; no se fuerza invertir para cumplir cuotas.
+El capital contable usa efectivo y coste de adquisicion, no un NAV observado.
+Las compras documentadas conservan la ruta estricta anterior; los tickets
+manuales no pueden activar esta excepcion mediante campos adicionales.
+Puede pausarse el gestor; la API de control admite allow_provisional=false.
+Ventas autonomas y aprendizaje de estrategia siguen pendientes.

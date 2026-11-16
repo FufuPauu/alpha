@@ -180,12 +180,16 @@ def configure_watch(request:WatchRequest):
 class AutonomyControl(BaseModel):
     model_config=ConfigDict(extra='forbid')
     enabled:bool
+    allow_provisional:bool|None=None
+    run_now:bool=False
 
 @router.post('/autonomy')
 def control_autonomy(request:AutonomyControl):
     from api import paper_autonomy
     with paper_autonomy.LOCK:
         paper_autonomy.STATE['enabled']=request.enabled
+        if request.allow_provisional is not None:paper_autonomy.STATE['allow_provisional']=request.allow_provisional
+        if request.run_now:paper_autonomy.STATE['next_cycle_at']=0
         paper_autonomy.save()
     paper_autonomy.resume()
     return paper_autonomy.status()

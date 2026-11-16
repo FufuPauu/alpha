@@ -58,11 +58,16 @@ class PaperManager:
             regions=REGIONS,styles=STYLES,tax_year=year,tax_source=TAX_SOURCE,
             tax_definition='Reserva estimada por ganancias positivas realizadas, sin compensar pérdidas. No es retención practicada ni liquidación IRPF. No incluye dividendos, otras rentas, créditos extranjeros ni reglas de recompra; reserva de años anteriores sigue segregada.',
             review_definition='El diario conserva tesis, controles y P&L. No reentrena un modelo ni acredita aprendizaje causal por acertar una operación.')
-    def trade(self,*,request_id,side,ticker,quantity,price_eur,fees_eur=0,region,style,analysis_id,thesis,checks):
+    def trade(self,*,request_id,side,ticker,quantity,price_eur,fees_eur=0,region,style,analysis_id,thesis,checks,execution_policy='VALIDATED'):
         if side not in {'BUY','SELL'} or region not in REGIONS or style not in STYLES:raise ValueError('Clasificación o lado no válido')
         if not isinstance(quantity,int) or isinstance(quantity,bool) or quantity<=0:raise ValueError('Cantidad entera positiva')
         if not request_id or len(request_id)>120 or not thesis.strip() or not analysis_id:raise ValueError('Identificador, análisis y tesis obligatorios')
-        if set(checks)!={'macro','micro','company','sector','theme','news'} or any(not isinstance(v,dict) or v.get('status')!='PASS' or not v.get('source') or not v.get('date') for v in checks.values()):raise ValueError('Faltan seis validaciones con estado, fuente y fecha')
+        if execution_policy not in {'VALIDATED','PROVISIONAL_PAPER_V1'}:raise ValueError('Unknown paper execution policy')
+        provisional=execution_policy=='PROVISIONAL_PAPER_V1'
+        if provisional:
+            if side!='BUY' or set(checks)!={'quantitative','qualitative'}:raise ValueError('Provisional policy requires explicit quantitative and qualitative records')
+            if checks['quantitative'].get('status')!='PASS' or checks['qualitative'].get('status')!='PENDING' or not checks['qualitative'].get('gaps'):raise ValueError('Provisional risks must remain pending and visible')
+        elif set(checks)!={'macro','micro','company','sector','theme','news'} or any(not isinstance(v,dict) or v.get('status')!='PASS' or not v.get('source') or not v.get('date') for v in checks.values()):raise ValueError('Faltan seis validaciones con estado, fuente y fecha')
         now=datetime.now(timezone.utc)
         for row in checks.values():
             try:date=datetime.fromisoformat(str(row['date']).replace('Z','+00:00'))
@@ -74,6 +79,7 @@ class PaperManager:
         # and EUR FX conversions otherwise create a systematic P&L error.
         total=money(price*quantity)
         payload=dict(ticker=ticker.upper(),quantity=quantity,price_eur_exact=str(price),fees_cents=fee,region=region,style=style,analysis_id=analysis_id,thesis=thesis,checks=checks,side=side)
+        if provisional:payload['execution_policy']=execution_policy
         fingerprint=hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
@@ -89,6 +95,14 @@ class PaperManager:
                 existing=[dict(r) for r in db.execute('SELECT * FROM lots WHERE remaining>0')]
                 # Conservative acquisition-cost policy, not an unobserved live NAV.
                 capital=cash+sum(r['cost'] for r in existing)
+                if provisional:
+                    ticker_cost=sum(r['cost'] for r in existing if r['ticker']==payload['ticker'])
+                    if ticker_cost+total+fee>capital*.02+1:raise ValueError('Provisional ticker cap: 2% of book capital')
+                    prior_ids={json.loads(r['payload'])['analysis_id'] for r in db.execute("SELECT payload FROM events WHERE kind='BUY'") if json.loads(r['payload']).get('execution_policy')=='PROVISIONAL_PAPER_V1'}
+                    provisional_cost=sum(r['cost'] for r in existing if r['analysis'] in prior_ids)
+                    if total+fee>min(50000,capital*.02)+1:raise ValueError('Provisional entry limit: 500 EUR and 2% of book capital')
+                    if provisional_cost+total+fee>capital*.20+1:raise ValueError('Provisional aggregate limit: 20% of book capital')
+                    if money(state['available_eur'])-total-fee<capital*.10:raise ValueError('Provisional policy retains 10% available cash after tax reserve')
                 limits=[('ticker',payload['ticker'],.10),('region',region,REGIONS[region]),('style',style,STYLES[style])]
                 for key,value,limit in limits:
                     exposure=sum(r['cost'] for r in existing if r[key]==value)

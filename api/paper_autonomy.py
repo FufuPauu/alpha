@@ -3,9 +3,10 @@ from pathlib import Path
 from datetime import datetime,timezone
 from threading import Event,Thread,RLock
 import json,math,time
+from decimal import Decimal
 
 PATH=Path('.cache/manager/autonomy.json');STOP=Event();LOCK=RLock();THREAD=None
-STATE=dict(enabled=True,interval_seconds=21600,cycles=[],mode='PAPER_ONLY')
+STATE=dict(enabled=True,interval_seconds=21600,cycles=[],mode='PAPER_ONLY',allow_provisional=True)
 
 def save():
     PATH.parent.mkdir(parents=True,exist_ok=True)
@@ -20,26 +21,40 @@ def execute(candidate):
     if not identifier:raise ValueError('Candidate has no analysis identity')
     result=analysis(identifier)
     candidate=dict(candidate,style=candidate.get('research_style') or candidate.get('style'))
-    if result.get('investment_gate',{}).get('status')!='VALIDATED':raise ValueError('Thesis not validated; no automatic evidence approval')
+    data=result.get('data') or result.get('snapshot',{}).get('data',{})
+    checks=data.get('paper_execution_checks',{})
+    provisional=STATE.get('allow_provisional',False) and (result.get('investment_gate',{}).get('status')!='VALIDATED' or set(checks)!={'macro','micro','company','sector','theme','news'})
+    if provisional:
+        from financial_core.provisional_policy import assess
+        candidate,checks=assess(candidate,result)
+        candidate=dict(candidate,style=candidate.get('research_style'))
+    elif result.get('investment_gate',{}).get('status')!='VALIDATED':raise ValueError('Thesis not validated; no automatic evidence approval')
     if candidate.get('quantitative_eligible') is not True:raise ValueError('Company has not passed quantitative selection filters')
     upside=result.get('final',{}).get('upside')
     if not isinstance(upside,(int,float)) or not math.isfinite(upside) or upside<=0:raise ValueError('No positive model upside; no purchase')
-    data=result.get('data') or result.get('snapshot',{}).get('data',{})
-    checks=data.get('paper_execution_checks',{})
-    if set(checks)!={'macro','micro','company','sector','theme','news'}:raise ValueError('Missing six sourced execution checks: macro/micro/company/sector/theme/news')
+    if not provisional and set(checks)!={'macro','micro','company','sector','theme','news'}:raise ValueError('Missing six sourced execution checks: macro/micro/company/sector/theme/news')
     ledger=PaperManager().state()
     if any(lot['ticker']==candidate['ticker'] for lot in ledger['lots']):return dict(action='HOLD',reason='Position already held')
     marks=mark_portfolio(dict(ledger,lots=[dict(ticker=candidate['ticker'],remaining=1,cost=0,region=candidate['region'],style=candidate['style'])]))
     quote=marks['positions'][0]
     if quote['status']!='OBSERVED':raise ValueError('No observed EUR quote: '+quote.get('reason',''))
-    price=quote['market_value_cents']/100
-    quantity=math.floor(min(1000.,ledger['available_eur'])/price)
+    exact_price=(Decimal(quote['price'])*Decimal(quote['eur_per_currency']) if 'price' in quote and 'eur_per_currency' in quote
+                 else Decimal(quote['market_value_cents'])/100)
+    price=float(exact_price)
+    book_capital=ledger.get('cash_eur',ledger['available_eur'])+sum(lot.get('cost',0) for lot in ledger['lots'])/100
+    budget=min(500.,book_capital*.02,max(0.,ledger['available_eur']-book_capital*.10)) if provisional else min(1000.,ledger['available_eur'])
+    quantity=int(Decimal(str(budget))//exact_price)
     if quantity<1:raise ValueError('Insufficient available capital after tax reserve')
     request=Ticket(request_id='auto-'+identifier,side='BUY',ticker=candidate['ticker'],quantity=quantity,price_eur=price,
         region=candidate['region'],style=candidate['style'],analysis_id=identifier,
-        thesis='Paper execution of sourced, validated thesis '+identifier,checks=checks)
-    ticket(request)
-    return dict(action='BUY',quantity=quantity,price_eur=price,analysis_id=identifier,simulation=True)
+        thesis=('PROVISIONAL experimental paper entry; qualitative gaps pending: ' if provisional else 'Paper execution of sourced, validated thesis ')+identifier,checks=checks)
+    if provisional:
+        from financial_core.provisional_policy import POLICY
+        PaperManager().trade(**request.model_dump(),execution_policy=POLICY)
+    else:ticket(request)
+    return dict(action='BUY',quantity=quantity,price_eur=price,analysis_id=identifier,simulation=True,
+                execution_policy='PROVISIONAL_PAPER_V1' if provisional else 'VALIDATED',
+                unverified_risks=checks.get('qualitative',{}).get('gaps',[]) if provisional else [])
 
 def step():
     from api.discovery_jobs import submit,status as discovery_status
@@ -54,6 +69,7 @@ def step():
     if observed['status']=='complete':
         for candidate in observed['result'].get('ranked_analyses',[]):
             if not STATE.get('enabled') or STOP.is_set():break
+            candidate=dict(candidate,selection_filters=observed['result'].get('request',{}).get('filters',{}))
             try:decision=execute(candidate)
             except Exception as exc:decision=dict(action='BLOCKED',reason=str(exc))
             cycle['decisions'].append(dict(ticker=candidate['ticker'],**decision))

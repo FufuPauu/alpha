@@ -2,10 +2,12 @@ import pytest
 from api import paper_autonomy as a
 
 def test_provisional_thesis_never_creates_paper_fill(monkeypatch):
+    monkeypatch.setattr(a,'STATE',{'allow_provisional':False})
     monkeypatch.setattr('api.desktop.analysis',lambda _:dict(investment_gate={'status':'PROVISIONAL'}))
     with pytest.raises(ValueError,match='not validated'):a.execute(dict(ticker='ABC',analysis_id='id'))
 
 def test_validated_thesis_does_not_invent_six_execution_sources(monkeypatch):
+    monkeypatch.setattr(a,'STATE',{'allow_provisional':False})
     monkeypatch.setattr('api.desktop.analysis',lambda _:dict(investment_gate={'status':'VALIDATED'},final={'upside':.2},data={}))
     with pytest.raises(ValueError,match='six sourced'):a.execute(dict(ticker='ABC',analysis_id='id',quantitative_eligible=True))
 
