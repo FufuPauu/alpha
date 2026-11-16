@@ -10,6 +10,9 @@ def mark_portfolio(state,loader=None,fx_loader=None):
     positions={}
     for lot in state['lots']:
         p=positions.setdefault(lot['ticker'],dict(ticker=lot['ticker'],quantity=0,cost_cents=0,region=lot['region'],style=lot['style']))
+        if lot.get('execution_policy')=='PROVISIONAL_PAPER_V1':
+            p['execution_policy']='PROVISIONAL_PAPER_V1'
+            p['unverified_risks']=list(dict.fromkeys(p.get('unverified_risks',[])+lot.get('unverified_risks',[])))
         p['quantity']+=lot['remaining'];p['cost_cents']+=lot['cost']
     output=[]
     for ticker,position in positions.items():

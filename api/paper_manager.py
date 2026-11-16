@@ -190,6 +190,7 @@ def control_autonomy(request:AutonomyControl):
     with paper_autonomy.LOCK:
         paper_autonomy.STATE['enabled']=request.enabled
         if request.allow_provisional is not None:paper_autonomy.STATE['allow_provisional']=request.allow_provisional
+        if request.enabled and (request.allow_provisional is not None or request.research_request is not None):paper_autonomy.STATE['next_cycle_at']=0
         if request.research_request is not None:
             if request.research_request.deep_count==0:raise ValueError('El gestor autonomo requiere investigacion profunda')
             paper_autonomy.STATE['research_request']=request.research_request.model_dump()

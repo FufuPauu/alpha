@@ -43,6 +43,11 @@ class PaperManager:
         events=[dict(row) for row in db.execute('SELECT * FROM events ORDER BY rowid')]
         for row in events:row['payload']=json.loads(row['payload'])
         lots=[dict(row) for row in db.execute('SELECT * FROM lots WHERE remaining>0')]
+        purchases={row['payload']['analysis_id']:row['payload'] for row in events if row['kind']=='BUY'}
+        for lot in lots:
+            entry=purchases.get(lot['analysis'],{})
+            lot['execution_policy']=entry.get('execution_policy','VALIDATED')
+            lot['unverified_risks']=entry.get('checks',{}).get('qualitative',{}).get('gaps',[])
         year=datetime.now(timezone.utc).year
         # Do not release reserves for losses until wash-sale eligibility and the
         # full tax return are reviewed. Keep previous-year reserves segregated.
