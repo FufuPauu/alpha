@@ -11,6 +11,14 @@ from financial_core.company_screening import research_queue, evaluate_analysis, 
 
 POOL=ThreadPoolExecutor(max_workers=1,thread_name_prefix='company-discovery');LOCK=RLock();JOBS={}
 
+def progress_snapshot(result):
+    # Do not repeatedly deep-copy tens of thousands of listings for every poll/fill.
+    view=dict(result)
+    view['universe_total']=len(result.get('items',[]))
+    view['items']=result.get('items',[])[:200]
+    view['progress_universe_truncated']=view['universe_total']>200
+    return deepcopy(view)
+
 
 def submit(pages,deep_count,rf_by_currency=None,*,research_budget=30,simulations=5000,filters=None,reuse_recent=True,restart_universe=True,erp=None):
     request=dict(pages=pages,deep_count=deep_count,rf_by_currency=rf_by_currency or {},
@@ -162,7 +170,7 @@ def run(identifier,request):
         except (OSError,ValueError):visits={}
         for row in result['items']:row['research_visits']=int(visits.get(row['ticker'],0))
         result['research_sample']=research_queue(result['items'],request['research_budget'] if request['deep_count'] else 0,request['rf_by_currency'])
-        with LOCK:JOBS[identifier].update(progress=.15,result=deepcopy(result),message='Prefiltro completo; valorando y reemplazando candidatas insuficientes')
+        with LOCK:JOBS[identifier].update(progress=.15,result=progress_snapshot(result),message='Prefiltro completo; valorando y reemplazando candidatas insuficientes')
         recorded_visits=set()
         def notify():
             for row in result['deep_analyses']:
@@ -174,7 +182,7 @@ def run(identifier,request):
                 temporary=visits_path.with_suffix('.tmp');temporary.write_text(json.dumps(visits),encoding='utf8');temporary.replace(visits_path)
             count=len(result['deep_analyses']);total=len(result['research_sample']['items'])
             with LOCK:JOBS[identifier].update(progress=.15+.8*count/max(total,1),
-                result=deepcopy(result),
+                result=progress_snapshot(result),
                 message=f"{count}/{total} investigaciones · {result['funnel']['valued']} valoradas · {result['funnel']['finalists']} finalistas")
         execute_research(result,request,cache=recent_analyses(request['reuse_recent']),notify=notify)
         result['decision']='RESEARCH_ONLY'
