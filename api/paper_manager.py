@@ -89,6 +89,7 @@ class ThesisReview(BaseModel):
     reviewer:str=Field(min_length=3,max_length=150)
     source_checks:list[dict]=Field(min_length=2,max_length=30)
     accepted_limits:dict[str,str]=Field(default_factory=dict)
+    paper_execution_checks:dict=Field(default_factory=dict)
 
 @router.post('/thesis_review/{identifier}')
 def review_thesis(identifier:str,request:ThesisReview):
@@ -109,6 +110,13 @@ def review_thesis(identifier:str,request:ThesisReview):
     if len({c['source'] for c in request.source_checks})<2:raise ValueError('Se requieren al menos dos fuentes diferentes')
     if any(len(note.strip())<20 for note in request.accepted_limits.values()):raise ValueError('Justifica cada limitación aceptada con al menos 20 caracteres')
     result.setdefault('data',{})['thesis_review']=dict(status='CORROBORATED',reviewer=request.reviewer,reviewed_at=timestamp(),scope=['company','sector','qualitative'],source_checks=request.source_checks,accepted_limits=request.accepted_limits,origin='IDENTIFIED_REVIEWER_ATTESTATION')
+    if request.paper_execution_checks:
+        checks=request.paper_execution_checks
+        if set(checks)!={'macro','micro','company','sector','theme','news'}:raise ValueError('Se requieren seis comprobaciones de ejecucion documentadas')
+        for check in checks.values():
+            day=datetime.fromisoformat(str(check.get('date'))[:10]).date()
+            if check.get('status')!='PASS' or not str(check.get('source','')).startswith('https://') or not 0<=(datetime.now(timezone.utc).date()-day).days<=30:raise ValueError('Cada comprobacion de ejecucion requiere fuente HTTPS, PASS y fecha vigente')
+        result['data']['paper_execution_checks']=checks
     result['snapshot']['data']=deepcopy(result['data']);result['parent_analysis_id']=identifier
     result['root_analysis_id']=result.get('root_analysis_id',identifier)
     apply_investment_gate(result)
@@ -161,12 +169,38 @@ class WatchRequest(BaseModel):
 @router.get('/watch')
 def watch_status():
     from api.paper_watch import status
-    return status()
+    from api.paper_autonomy import status as autonomy_status
+    return dict(status(),autonomy=autonomy_status())
 
 @router.post('/watch')
 def configure_watch(request:WatchRequest):
     from api.paper_watch import configure
     return configure(request.enabled,request.tickers,request.interval_seconds)
+
+class AutonomyControl(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    enabled:bool
+
+@router.post('/autonomy')
+def control_autonomy(request:AutonomyControl):
+    from api import paper_autonomy
+    with paper_autonomy.LOCK:
+        paper_autonomy.STATE['enabled']=request.enabled
+        paper_autonomy.save()
+    paper_autonomy.resume()
+    return paper_autonomy.status()
+
+class AutonomyControl(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    enabled:bool
+
+@router.post('/autonomy')
+def configure_autonomy(request:AutonomyControl):
+    from api import paper_autonomy as auto
+    with auto.LOCK:
+        auto.STATE['enabled']=request.enabled;auto.save()
+    auto.resume()
+    return auto.status()
 
 class Ticket(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)

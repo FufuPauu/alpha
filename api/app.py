@@ -85,10 +85,14 @@ def create_app() -> FastAPI:
     @asynccontextmanager
     async def paper_lifespan(_app):
         resume_paper_watch()
+        from api.paper_autonomy import resume as resume_autonomy
+        resume_autonomy()
         try:yield
         finally:
             from api.paper_watch import STOP
             STOP.set()
+            from api.paper_autonomy import STOP as autonomy_stop
+            autonomy_stop.set()
     app.router.lifespan_context=paper_lifespan
     web_dir=Path(__file__).resolve().parents[1]/"web"
     web_dir.mkdir(exist_ok=True)

@@ -155,9 +155,23 @@ def run(identifier,request):
         result.update(deep_analyses=[],macro_regions=macro,request=request,screen_version=SCREEN_VERSION)
         sequence.append(dict(stage='SECTOR_RELATIVE_PRESCREEN',at=datetime.now(timezone.utc).isoformat()))
         result['research_sequence']=sequence
+        from pathlib import Path
+        import json
+        visits_path=Path('.cache/manager/research_visits.json')
+        try:visits=json.loads(visits_path.read_text(encoding='utf8'))
+        except (OSError,ValueError):visits={}
+        for row in result['items']:row['research_visits']=int(visits.get(row['ticker'],0))
         result['research_sample']=research_queue(result['items'],request['research_budget'] if request['deep_count'] else 0,request['rf_by_currency'])
         with LOCK:JOBS[identifier].update(progress=.15,result=deepcopy(result),message='Prefiltro completo; valorando y reemplazando candidatas insuficientes')
+        recorded_visits=set()
         def notify():
+            for row in result['deep_analyses']:
+                if row['ticker'] not in recorded_visits:
+                    visits[row['ticker']]=visits.get(row['ticker'],0)+1;recorded_visits.add(row['ticker'])
+            import os
+            if not os.environ.get('PYTEST_CURRENT_TEST'):
+                visits_path.parent.mkdir(parents=True,exist_ok=True)
+                temporary=visits_path.with_suffix('.tmp');temporary.write_text(json.dumps(visits),encoding='utf8');temporary.replace(visits_path)
             count=len(result['deep_analyses']);total=len(result['research_sample']['items'])
             with LOCK:JOBS[identifier].update(progress=.15+.8*count/max(total,1),
                 result=deepcopy(result),

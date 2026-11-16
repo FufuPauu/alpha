@@ -173,7 +173,7 @@ def research_queue(items, budget, rf_by_currency=None):
         need_small = small < math.ceil((len(selected)+1)*.2)
         def priority(x):
             # Explicit diversification penalty; not a financial estimate.
-            return (-(x['preliminary_score']-12*sectors[(region, x.get('sector'))]
+            return (bool(x.get('secondary_listing')),x.get('research_visits',0),-(x['preliminary_score']-12*sectors[(region, x.get('sector'))]
                       + (15 if need_small and x.get('capitalization_group') == 'SMALL_MID' else 0)), x['ticker'])
         row = min(group, key=priority)
         pending.remove(row); selected.append(row); used[region] += 1
