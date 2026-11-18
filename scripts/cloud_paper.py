@@ -43,6 +43,19 @@ def checkpoint(path):
         for ext in ('json','sha256'):
             name=f'.cache/terminal/{identifier}.{ext}'
             if allowed(name):names.add(name)
+    # Keep the latest researched reports too, not only purchased companies.
+    # Bound optional snapshots so a checkpoint cannot outgrow restore limits.
+    runs_path=ROOT/'.cache/manager/cloud_runs.json'
+    if runs_path.exists():
+        runs=json.loads(runs_path.read_text(encoding='utf8'));remaining=55_000_000
+        for record in reversed((runs[-1] if runs else {}).get('items',[])):
+            identifier=record.get('analysis_id','')
+            paths=[f'.cache/terminal/{identifier}.{ext}' for ext in ('json','sha256')]
+            paths=[name for name in paths if allowed(name) and (ROOT/name).exists()]
+            size=sum((ROOT/name).stat().st_size for name in paths if name not in names)
+            if size<=remaining:names.update(paths);remaining-=size
+    if sum((ROOT/name).stat().st_size for name in names if (ROOT/name).exists())>145_000_000:
+        raise ValueError('Protected checkpoint exceeds restore limit; previous remote ledger retained')
     temporary=Path(str(path)+'.tmp');temporary.parent.mkdir(parents=True,exist_ok=True)
     with tarfile.open(temporary,'w:gz') as archive:
         for name in sorted(names):

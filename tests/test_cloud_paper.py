@@ -36,3 +36,14 @@ def test_sqlite_checkpoint_retains_cash_events_and_policies(tmp_path,monkeypatch
     db.close()
     cloud.restore(archive)
     assert PaperManager().state()['cash_eur']==23456.78
+
+def test_checkpoint_keeps_latest_researched_analysis_without_requiring_a_buy(tmp_path,monkeypatch):
+    import json
+    from financial_core.paper_manager import PaperManager
+    monkeypatch.chdir(tmp_path);monkeypatch.setattr(cloud,'ROOT',tmp_path)
+    PaperManager();identifier='a'*32
+    terminal=tmp_path/'.cache/terminal';terminal.mkdir()
+    (terminal/(identifier+'.json')).write_text('{"kind":"equity"}')
+    (tmp_path/'.cache/manager/cloud_runs.json').write_text(json.dumps([{'items':[{'analysis_id':identifier,'action':'BLOCKED'}]}]))
+    archive=tmp_path/'state.tar.gz';cloud.checkpoint(archive)
+    with tarfile.open(archive,'r:gz') as tar:assert '.cache/terminal/'+identifier+'.json' in tar.getnames()
