@@ -5,6 +5,8 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));os.chdir(ROOT)
 
 def main():
+    # Cloud owns execution. Never keep a desktop process resident in this mode.
+    if (ROOT/'.cache/manager/cloud_authority.json').exists():return
     import msvcrt
     folder=ROOT/'.cache/manager';folder.mkdir(parents=True,exist_ok=True)
     lock=(folder/'background.lock').open('a+b');lock.seek(0)

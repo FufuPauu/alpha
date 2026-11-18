@@ -11,6 +11,11 @@ from scripts.terminal_runtime import URL,health,ready,ensure_runtime
 
 
 def main(open_browser=True):
+    from scripts.cloud_sync import sync
+    try:sync()
+    except Exception:
+        # Opening the local viewer must not depend on GitHub connectivity.
+        pass
     from utils.runtime_identity import build_id
     ensure_runtime(build_id())
     if open_browser:webbrowser.open(URL, new=2)

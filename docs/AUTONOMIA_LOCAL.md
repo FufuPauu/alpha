@@ -5,11 +5,12 @@ horas. Conserva el identificador de la búsqueda, próximas fechas, decisiones
 y bloqueos en `.cache/manager/autonomy.json`. No depende del navegador.
 El monitor anterior de una lista de tickers sigue siendo un generador de alertas.
 
-`scripts/background_manager.py` mantiene el servidor disponible y evita dos
-watchdogs mediante bloqueo de archivo. En este equipo se ha instalado un acceso
-directo en Inicio de Windows para el usuario actual. No necesita CMD visible;
-necesita ordenador encendido y sesión iniciada. No es un servicio cloud y no
-opera durante apagado/suspensión. Puede pausarse desde Seguimiento.
+En modo cloud, `scripts/background_manager.py` termina inmediatamente. Se ha
+retirado el acceso directo del Inicio de Windows: no queda un watchdog residente.
+PLAY abre el visor bajo demanda, sincroniza el libro y ejecuta los subprocesos
+sin consola. Tras cerrar todas las pesta?as, el servidor libera su memoria en
+unos tres minutos, siempre que no queden solicitudes ni an?lisis pendientes.
+El gestor de GitHub sigue ejecut?ndose independientemente del ordenador.
 
 La cola prioriza mercados principales y empresas con menos investigaciones
 previas, manteniendo los criterios de ranking y cuotas regionales. Los intentos

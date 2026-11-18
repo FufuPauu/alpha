@@ -3,22 +3,23 @@ from pathlib import Path
 import base64,json,os,shutil,subprocess,tempfile
 ROOT=Path(__file__).resolve().parents[1]
 MARKER=ROOT/'.cache/manager/cloud_authority.json'
+QUIET_PROCESS=dict(creationflags=subprocess.CREATE_NO_WINDOW) if os.name=='nt' else {}
 
 def gh(*args,input_data=None):
     binary=ROOT/'.cache/tools/gh/bin/gh.exe'
     command=str(binary) if binary.exists() else shutil.which('gh')
     if not command:raise ValueError('GitHub CLI is required for private cloud synchronization')
     return subprocess.run([command,*args],cwd=ROOT,input=input_data,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
-                          check=True,timeout=35).stdout
+                          check=True,timeout=35,**QUIET_PROCESS).stdout
 
 def sync():
     if not MARKER.exists():return
     config=json.loads(MARKER.read_text(encoding='utf8'))
     subprocess.run(['git','fetch','--quiet','origin','paper-state:refs/remotes/origin/paper-state'],cwd=ROOT,check=True,timeout=40,
-                   stdout=subprocess.PIPE,stderr=subprocess.PIPE)
-    revision=subprocess.check_output(['git','rev-parse','origin/paper-state'],cwd=ROOT,text=True).strip()
+                   stdout=subprocess.PIPE,stderr=subprocess.PIPE,**QUIET_PROCESS)
+    revision=subprocess.check_output(['git','rev-parse','origin/paper-state'],cwd=ROOT,text=True,**QUIET_PROCESS).strip()
     if revision==config.get('revision'):return
-    content=subprocess.check_output(['git','show','origin/paper-state:state.tar.gz'],cwd=ROOT,timeout=20)
+    content=subprocess.check_output(['git','show','origin/paper-state:state.tar.gz'],cwd=ROOT,timeout=20,**QUIET_PROCESS)
     if len(content)>50_000_000:raise ValueError('Cloud checkpoint exceeds synchronization limit')
     from scripts.cloud_paper import restore
     with tempfile.NamedTemporaryFile(suffix='.tar.gz',delete=False) as f:f.write(content);name=f.name

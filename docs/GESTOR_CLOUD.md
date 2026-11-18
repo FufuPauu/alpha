@@ -15,8 +15,9 @@ y el resumen `latest.json`. El archivo incluye el SQLite, historial de visitas,
 universo y decisiones; conserva los análisis de compras para su auditoría.
 La concurrencia del workflow impide dos escritores cloud simultáneos.
 La terminal local bloquea sus propias compras cuando existe el marcador de
-autoridad cloud; no crea otra cartera independiente. El watchdog sincroniza
-el libro al encender el PC. La pausa desde la terminal controla la variable
+autoridad cloud; no crea otra cartera independiente. El libro se sincroniza al abrir PLAY, sin watchdog residente ni arranque
+autom?tico de Windows. El visor local se cierra tras unos tres minutos sin
+pesta?as abiertas ni trabajos pendientes. La pausa desde la terminal controla la variable
 GitHub `CLOUD_PAPER_ENABLED`; una ronda ya iniciada puede terminar.
 
 Los checkpoints solo permiten nombres de archivo concretos: no incluyen `.env`,

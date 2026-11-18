@@ -88,7 +88,7 @@ def ensure_runtime(expected_build):
                 process.terminate();process.wait(timeout=6)
             python=ROOT/".venv"/("Scripts/pythonw.exe" if os.name=="nt" else "bin/python")
             if not python.exists():raise RuntimeError("Falta el entorno Python .venv del proyecto.")
-            env=dict(os.environ,PYTHONIOENCODING="utf-8",PYTHONUTF8="1",OMP_NUM_THREADS="2",OPENBLAS_NUM_THREADS="2",MKL_NUM_THREADS="2")
+            env=dict(os.environ,PYTHONIOENCODING="utf-8",PYTHONUTF8="1",OMP_NUM_THREADS="2",OPENBLAS_NUM_THREADS="2",MKL_NUM_THREADS="2",FINDING_ALPHAS_DESKTOP_IDLE_SECONDS='180')
             with (FOLDER/"terminal.log").open("ab") as log:
                 process=subprocess.Popen([str(python),"-m","uvicorn","api.app:app","--host","127.0.0.1","--port",str(PORT),"--no-access-log"],
                     cwd=ROOT,stdin=subprocess.DEVNULL,stdout=log,stderr=log,env=env,

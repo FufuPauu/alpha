@@ -55,6 +55,11 @@ def create_app() -> FastAPI:
     from api.request_limits import RequestBodyLimitMiddleware
     app.add_middleware(RequestBodyLimitMiddleware,max_bytes=2_000_000)
     app.add_middleware(TrustedHostMiddleware,allowed_hosts=["127.0.0.1","localhost","testserver"])
+    from api.desktop_idle import DesktopActivity,start as start_idle_exit
+    import os
+    activity=DesktopActivity(max(30,int(os.environ.get('FINDING_ALPHAS_DESKTOP_IDLE_SECONDS','180'))))
+    @app.post('/desk/session/heartbeat')
+    def desktop_heartbeat():return {'status':'ok'}
     @app.middleware("http")
     async def local_security(request: Request, call_next):
         if request.method in {"POST","PUT","PATCH","DELETE"}:
@@ -63,7 +68,9 @@ def create_app() -> FastAPI:
                 return JSONResponse(status_code=403,content={"detail":"Origen externo no autorizado"})
             if request.headers.get("sec-fetch-site")=="cross-site":
                 return JSONResponse(status_code=403,content={"detail":"Solicitud cross-site rechazada"})
-        response=await call_next(request)
+        activity.enter(request.url.path)
+        try:response=await call_next(request)
+        finally:activity.leave()
         response.headers["X-Content-Type-Options"]="nosniff"
         response.headers["X-Frame-Options"]="DENY"
         response.headers["Referrer-Policy"]="no-referrer"
@@ -84,11 +91,18 @@ def create_app() -> FastAPI:
     from contextlib import asynccontextmanager
     @asynccontextmanager
     async def paper_lifespan(_app):
+        def busy():
+            from api.desktop import JOBS as desktop_jobs
+            from api.discovery_jobs import JOBS as discovery_jobs
+            return (any(j.get('status') in {'running','queued'} for jobs in (desktop_jobs,discovery_jobs) for j in list(jobs.values()))
+                    or any(j.status in {'running','queued'} for j in job_manager.list()))
+        idle_stop=start_idle_exit(activity,busy)
         resume_paper_watch()
         from api.paper_autonomy import resume as resume_autonomy
         resume_autonomy()
         try:yield
         finally:
+            idle_stop.set()
             from api.paper_watch import STOP
             STOP.set()
             from api.paper_autonomy import STOP as autonomy_stop
