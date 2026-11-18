@@ -162,7 +162,7 @@ def research_queue(items, budget, rf_by_currency=None):
             blocked.append(dict(ticker=row['ticker'], currency=row.get('currency'), reason='MISSING_CURRENCY_RF'))
         else: pending.append(row)
     limits = quotas(budget, REGION_TARGETS)
-    selected = []; sectors = Counter(); small = 0
+    selected = []; sectors = Counter(); small = 0;groups=Counter()
     # Interleaving prevents a long Europe queue from hiding all other markets.
     used = Counter()
     while len(selected) < budget:
@@ -173,10 +173,13 @@ def research_queue(items, budget, rf_by_currency=None):
         need_small = small < math.ceil((len(selected)+1)*.2)
         def priority(x):
             # Explicit diversification penalty; not a financial estimate.
-            return (bool(x.get('secondary_listing')),x.get('research_visits',0),-(x['preliminary_score']-12*sectors[(region, x.get('sector'))]
+            from data.research_identity import group_key,is_secondary
+            return (groups[group_key(x)],is_secondary(x),x.get('research_visits',0),-(x['preliminary_score']-12*sectors[(region, x.get('sector'))]
                       + (15 if need_small and x.get('capitalization_group') == 'SMALL_MID' else 0)), x['ticker'])
         row = min(group, key=priority)
         pending.remove(row); selected.append(row); used[region] += 1
+        from data.research_identity import group_key
+        groups[group_key(row)]+=1
         sectors[(region, row.get('sector'))] += 1
         small += row.get('capitalization_group') == 'SMALL_MID'
     return dict(items=selected, quotas=limits, shortfall={r: max(0, limits[r]-used[r]) for r in limits},

@@ -25,15 +25,23 @@ TAGS = {
     "capex": ("PaymentsToAcquirePropertyPlantAndEquipment",),
     "depreciation": ("DepreciationDepletionAndAmortization", "DepreciationDepletionAndAmortizationPropertyPlantAndEquipment", "DepreciationAmortizationAndAccretionNet"),
     "sbc": ("ShareBasedCompensation",), "assets": ("Assets",), "liabilities": ("Liabilities",),
-    "equity": ("StockholdersEquity",), "cash": ("CashAndCashEquivalentsAtCarryingValue",),
+    "equity": ("StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest","StockholdersEquity"),
+    "total_equity": ("StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",),
+    "parent_equity": ("StockholdersEquity",),"minorities": ("MinorityInterest",),
+    "cash": ("CashAndCashEquivalentsAtCarryingValue",),
     "current_assets": ("AssetsCurrent",), "current_liabilities": ("LiabilitiesCurrent",),
     "receivables": ("AccountsReceivableNetCurrent",), "inventory": ("InventoryNet",),
     "ppe": ("PropertyPlantAndEquipmentNet",), "retained_earnings": ("RetainedEarningsAccumulatedDeficit",),
     "gross_profit": ("GrossProfit",), "sga": ("SellingGeneralAndAdministrativeExpense",),
     "long_term_debt": ("LongTermDebtNoncurrent", "LongTermDebt"),
     "interest": ("InterestExpenseNonOperating", "InterestAndDebtExpense"),
+    "income_tax": ("IncomeTaxExpenseBenefit",),
+    "pretax_income": ("IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",),
+    "long_term_debt_current": ("LongTermDebtCurrent",),
+    "long_term_debt_noncurrent": ("LongTermDebtNoncurrent",),
+    "short_term_borrowings": ("ShortTermBorrowings",),
 }
-INSTANT = {"assets", "liabilities", "equity", "cash", "current_assets", "current_liabilities", "receivables", "inventory", "ppe", "retained_earnings", "long_term_debt"}
+INSTANT = {"assets", "liabilities", "equity", "total_equity", "parent_equity", "minorities", "cash", "current_assets", "current_liabilities", "receivables", "inventory", "ppe", "retained_earnings", "long_term_debt", "long_term_debt_current", "long_term_debt_noncurrent", "short_term_borrowings"}
 _LOCK = threading.Lock()
 _LAST = 0.
 
@@ -76,6 +84,9 @@ class PublicDataClient:
         url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json"
         raw = self.get_json(url)
         statements = normalize_companyfacts(raw, as_of or datetime.now(timezone.utc).date().isoformat())
+        for row in statements:
+            row['source']=url
+            for cell in row['values'].values():cell['source']=url
         if not statements:raise ValueError("SEC no tiene estados anuales normalizables con estas etiquetas/fecha")
         return dict(status="OK", source=url, cik=str(cik), entity=raw.get("entityName"), statements=statements,
                     retrieved_at=datetime.now(timezone.utc).isoformat())
@@ -194,12 +205,18 @@ def normalize_companyfacts(raw: dict, as_of: str) -> list[dict]:
                 if len(currency) != 3 or not currency.isupper():
                     continue
                 for record in records:
+                    if not isinstance(record.get('val'),(int,float)) or isinstance(record.get('val'),bool) or not math.isfinite(record['val']):continue
+                    try:
+                        filed_day=date.fromisoformat(record['filed']);end_day=date.fromisoformat(record['end'])
+                        if filed_day<end_day:continue
+                    except (ValueError,TypeError,KeyError):continue
                     if record.get("form") not in {"10-K", "10-K/A", "20-F", "20-F/A"} or record.get("filed", "9999") > as_of or record.get("end", "9999") > as_of:
                         continue
                     if name not in INSTANT:
                         if not record.get("start"):
                             continue
-                        days = (date.fromisoformat(record["end"])-date.fromisoformat(record["start"])).days
+                        try:days = (date.fromisoformat(record["end"])-date.fromisoformat(record["start"])).days
+                        except (ValueError,TypeError,KeyError):continue
                         if not 330 <= days <= 380:
                             continue
                     key = (record["end"], currency)
@@ -207,11 +224,18 @@ def normalize_companyfacts(raw: dict, as_of: str) -> list[dict]:
                     # Later available filing wins; preferred alias breaks ties.
                     rank = (record["filed"], -aliases.index(tag))
                     if current is None or rank > current["_rank"]:
-                        selected[key][name] = dict(value=record["val"], filed=record["filed"], tag=tag,
+                        selected[key][name] = dict(value=record["val"], filed=record["filed"], tag=tag,source='SEC XBRL',period=record['end'],currency=currency,unit='currency',
                             accession=record.get("accn"), start=record.get("start"), _rank=rank)
     result = []
     for (end, currency), values in sorted(selected.items(), reverse=True):
         if "revenue" not in values:
             continue
+        debt_keys=('long_term_debt_current','long_term_debt_noncurrent','short_term_borrowings')
+        if all(k in values and values[k]['value']>=0 for k in debt_keys):
+            components=[values[k] for k in debt_keys]
+            if components[0].get('accession') and len({(c.get('accession'),c['filed']) for c in components})==1:
+                values['debt']=dict(components[0],value=sum(c['value'] for c in components),
+                    tag='DERIVED: LongTermDebtCurrent + LongTermDebtNoncurrent + ShortTermBorrowings',
+                    derivation='Same-filing observed components; includes no assumed zero for missing debt')
         result.append(dict(period=end, currency=currency, source="SEC XBRL", values={k: {n: v for n, v in r.items() if n != "_rank"} for k, r in values.items()}))
-    return result[:6]
+    return result[:16]

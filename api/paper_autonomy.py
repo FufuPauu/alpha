@@ -74,7 +74,7 @@ def step():
         policy=STATE.get('research_request') or {}
         job=submit(policy.get('pages',0),policy.get('deep_count',10),research_budget=policy.get('research_budget',30),
             simulations=policy.get('simulations',5000),filters=policy.get('filters'),rf_by_currency=policy.get('rf_by_currency'),
-            erp=policy.get('erp'),reuse_recent=True,restart_universe=True)
+            erp=policy.get('erp'),verify_sec=policy.get('verify_sec',True),reuse_recent=True,restart_universe=True)
         with LOCK:STATE['current_job']=job['id'];STATE['phase']='RESEARCHING';save()
         return
     observed=discovery_status(pending)

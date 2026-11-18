@@ -22,6 +22,15 @@ def company_context(ticker: str, config: ValuationConfig | None = None, *, risk_
     data = dict(snap.data)
     notes = list(snap.warnings)
     currency = data.get("currency")
+    official=None
+    if verify_sec:
+        try:
+            official=public.company(ticker,cik=cik)
+            from data.statement_enrichment import extend_history
+            audit=extend_history(data,official)
+            sources.append(dict(id='SEC_HISTORY',source=official['source'],status=audit['status'],added_periods=audit['added_periods']))
+        except Exception as exc:
+            data['historical_enrichment']=dict(status='UNAVAILABLE',reason=type(exc).__name__)
     from data.equity_premium import resolve_premium
     if erp_mode not in {'manual','documented'}:raise ValueError('ERP mode must be manual or documented')
     premium=resolve_premium(data,manual=cfg.equity_risk_premium if erp_mode=='manual' else None,country=erp_country,refresh=refresh)
@@ -70,7 +79,8 @@ def company_context(ticker: str, config: ValuationConfig | None = None, *, risk_
     if verify_sec:
         try:
             if progress:progress("Contrastando los cierres publicados con SEC XBRL cuando existe cobertura")
-            sec = public.company(ticker, cik=cik)
+            if official is None:raise ValueError('SEC acquisition unavailable; no duplicate network retry')
+            sec = official
             data["sec_statements"] = sec["statements"]
             sources.append(dict(id="SEC", source=sec["source"], status="OK", retrieved_at=sec["retrieved_at"]))
             reported = {r["period"]: r for r in data.get("statements", [])}

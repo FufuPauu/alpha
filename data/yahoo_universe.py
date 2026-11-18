@@ -64,7 +64,7 @@ def discover_yahoo(policy,pages):
                 elif abs(ratio-1)>=.10:cap_eur=None
             else:cap_eur=None  # unknown market-cap unit is not silently inferred from pence quotes
         items.append(dict(ticker=ticker,name=q.get('longName') or q.get('shortName') or ticker,region=q['_region'],country=q['_country'],
-            country_basis='LISTING_MARKET_NOT_VERIFIED_DOMICILE',exchange=q.get('exchange'),secondary_listing=q.get('exchange') in {'PNK','OQB','OQX'} or ticker.endswith(('.F','.BE','.DU','.HA','.HM','.MU','.SG')),currency=currency,sector=q.get('sector'),industry=q.get('industry'),
+            country_basis='LISTING_MARKET_NOT_VERIFIED_DOMICILE',exchange=q.get('exchange'),secondary_listing=q.get('exchange') in {'PNK','OQB','OQX'} or ticker.endswith(('.F','.BE','.DU','.HA','.HM','.MU','.SG','.IL','.XC','.XD')),currency=currency,sector=q.get('sector'),industry=q.get('industry'),
             market_cap_eur=cap_eur,capitalization_group='LARGE' if cap_eur and cap_eur>=10e9 else 'SMALL_MID' if cap_eur and cap_eur>=50e6 else 'MICRO',
             provider_ratios=dict(pe=q.get('trailingPE'),pb=q.get('priceToBook'),roe=q.get('returnOnEquity'),revenueGrowth=q.get('revenueGrowth'),netMargin=q.get('profitMargins')),
             defer_missing_prefilter=True,source='Yahoo Finance EquityQuery',as_of=datetime.fromtimestamp(stamp,timezone.utc).isoformat() if stamp else None))

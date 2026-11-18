@@ -103,7 +103,8 @@ def run(output,budget=210):
         universe.parent.mkdir(parents=True,exist_ok=True);universe.write_text(json.dumps(saved),encoding='utf8')
         visits_path=Path('.cache/manager/research_visits.json')
         visits=json.loads(visits_path.read_text(encoding='utf8')) if visits_path.exists() else {}
-        for row in saved['items']:row['research_visits']=visits.get(row['ticker'],0)
+        from data.research_identity import apply_visits,record_visit
+        apply_visits(saved['items'],visits)
         screened=prescreen(saved['items'],policy.get('filters'))
         queue=research_queue(screened['items'],policy.get('research_budget',25),policy.get('rf_by_currency'))
         run_record.update(universe=len(saved['items']),prefilter=screened['eligible_count'],queued=len(queue['items']))
@@ -111,7 +112,7 @@ def run(output,budget=210):
             remaining=deadline-time.monotonic()
             if remaining<35:run_record['stop_reason']='TIME_BUDGET';break
             request=dict(candidate=candidate,request=dict(rf_by_currency=policy.get('rf_by_currency',{}),simulations=policy.get('simulations',5000),
-                erp=policy.get('erp'),filters=policy.get('filters',{})))
+                erp=policy.get('erp'),filters=policy.get('filters',{}),verify_sec=policy.get('verify_sec',True)))
             task=Path('.cache/manager/cloud_task.json');task.write_text(json.dumps(request),encoding='utf8')
             record=dict(ticker=candidate['ticker'],action='BLOCKED')
             try:
@@ -119,7 +120,7 @@ def run(output,budget=210):
                 record.update(analysis_id=result.get('analysis_id'),status=result.get('status'),filter_failures=result.get('filter_failures'))
                 record.update(auto.execute(dict(result,selection_filters=policy.get('filters',{}))))
             except Exception as exc:record['reason']=str(exc)[:1500]
-            run_record['items'].append(record);visits[candidate['ticker']]=visits.get(candidate['ticker'],0)+1
+            run_record['items'].append(record);record_visit(visits,candidate)
             visits_path.write_text(json.dumps(visits),encoding='utf8')
     except Exception as exc:run_record['error']=str(exc)[:1500]
     finally:

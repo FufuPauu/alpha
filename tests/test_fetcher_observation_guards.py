@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 from data.company_data import load_company_data
-from data.fetcher import DataFetcher, FetchResult, MarketObservationError
+from data.fetcher import DataFetcher, FetchResult, MarketObservationError, FETCH_SCHEMA
 from data.hub_api import HubMarketClient
 
 
@@ -25,6 +25,18 @@ def yahoo_stub(monkeypatch, *, quote_type="EQUITY", closes=(10., 11.), **quotes)
                             income_stmt=pd.DataFrame(), cashflow=pd.DataFrame(), balance_sheet=pd.DataFrame())
     monkeypatch.setitem(sys.modules, "yfinance", SimpleNamespace(Ticker=lambda ticker: stock))
     return calls
+
+def test_yahoo_consolidated_and_common_equity_remain_distinct(monkeypatch,tmp_path):
+    yahoo_stub(monkeypatch,currentPrice=12.)
+    stock=sys.modules['yfinance'].Ticker('TEST');period=pd.Timestamp('2025-12-31')
+    stock.income_stmt=pd.DataFrame({period:{'Total Revenue':100.,'Operating Income':20.}})
+    stock.cashflow=pd.DataFrame({period:{'Operating Cash Flow':25.,'Capital Expenditure':-5.}})
+    stock.balance_sheet=pd.DataFrame({period:{'Total Assets':200.,'Total Liabilities Net Minority Interest':120.,
+        'Stockholders Equity':60.,'Total Equity Gross Minority Interest':80.,'Common Stock Equity':60.,'Minority Interest':20.}})
+    result=DataFetcher(tmp_path,retries=1).fetch('TEST');values=result.data['statements'][0]['values']
+    assert values['equity']['value']==values['total_equity']['value']==80.
+    assert values['common_equity']['value']==60. and values['minorities']['value']==20.
+    assert values['equity']['raw_code']=='Total Equity Gross Minority Interest'
 
 
 @pytest.mark.parametrize("quote_type", ["EQUITY", "ETF", "INDEX"])
@@ -86,7 +98,7 @@ def test_future_type_or_suffix_rejects_before_history_even_with_positive_prices(
 
 
 def test_invalid_cache_is_not_returned_or_used_as_stale_fallback(tmp_path):
-    path = tmp_path / (sha256(b"v10:TEST").hexdigest() + ".json")
+    path = tmp_path / (sha256((FETCH_SCHEMA+":TEST").encode()).hexdigest() + ".json")
     bad = FetchResult("TEST", dict(price=12., closes=[0.]), "OK", .8,
                       datetime.now(timezone.utc).isoformat())
     path.write_text(json.dumps(bad.__dict__), encoding="utf-8")

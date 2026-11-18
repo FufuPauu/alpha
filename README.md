@@ -3,6 +3,10 @@
 Terminal local de investigación financiera con un núcleo compartido para
 acciones, valoración, riesgo, carteras y warrants vanilla.
 
+La [revisión de integridad de información](docs/INTEGRIDAD_DE_INFORMACION.md)
+documenta el patrimonio consolidado, los históricos SEC contrastados y la
+diversidad de investigación entre cotizaciones.
+
 El [gestor cloud](docs/GESTOR_CLOUD.md) ejecuta rondas programadas en GitHub
 sin depender del PC; mantiene un libro privado único y sincroniza la terminal.
 

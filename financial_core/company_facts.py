@@ -131,7 +131,12 @@ def build_company_facts(result):
             formula=label+'; base actual de acciones y balance/resultado FY fechado, no consenso',period=current.get('period'),unit='ratio',
             inputs=([income] if income else [])+[dict(field='market_cap',value=cap,currency=result.get('currency'),source='Precio y acciones del snapshot')],
             missing_fields=[] if value_ is not None else ['Capitalización y dato común positivos en la misma moneda'])
-    assets=value(current,'assets');liab=value(current,'liabilities');equity=value(current,'equity')
+    assets=value(current,'assets');liab=value(current,'liabilities');equity=value(current,'total_equity')
+    if equity is None:
+        equity=value(current,'equity')
+        cell=current.get('values',{}).get('equity',{})
+        if (cell.get('raw_code') or cell.get('tag')) in {'Stockholders Equity','StockholdersEquity'} and value(current,'minorities') is not None:
+            equity=equity+value(current,'minorities') if equity is not None else None
     balance=dict(status='MISSING',difference=None,relative_error=None,definition='Activos − pasivos − patrimonio consolidado del mismo FY; tolerancia 0,1% por redondeo')
     if all(finite(v) for v in (assets,liab,equity)) and assets>0:
         difference=assets-liab-equity;relative=abs(difference)/max(assets,abs(liab)+abs(equity),1)

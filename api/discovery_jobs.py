@@ -20,9 +20,9 @@ def progress_snapshot(result):
     return deepcopy(view)
 
 
-def submit(pages,deep_count,rf_by_currency=None,*,research_budget=30,simulations=5000,filters=None,reuse_recent=True,restart_universe=True,erp=None):
+def submit(pages,deep_count,rf_by_currency=None,*,research_budget=30,simulations=5000,filters=None,reuse_recent=True,restart_universe=True,erp=None,verify_sec=True):
     request=dict(pages=pages,deep_count=deep_count,rf_by_currency=rf_by_currency or {},
-                 research_budget=research_budget,simulations=simulations,filters=filters or {},reuse_recent=reuse_recent,restart_universe=restart_universe,erp=erp)
+                 research_budget=research_budget,simulations=simulations,filters=filters or {},reuse_recent=reuse_recent,restart_universe=restart_universe,erp=erp,verify_sec=verify_sec)
     with LOCK:
         if any(v['status']=='running' for v in JOBS.values()):raise ValueError('Hay una búsqueda en curso; espera a que termine')
         identifier=uuid4().hex
@@ -73,7 +73,7 @@ def recent_analyses(enabled):
 def research_candidate(candidate,request,cache):
     started=time.monotonic();rf=request['rf_by_currency'].get(candidate['currency']);reused=False
     try:
-        analysis_request=AnalysisRequest(ticker=candidate['ticker'],simulations=request['simulations'],verify_sec=False,rf=rf,erp=request.get('erp'),erp_country=None if candidate.get('country_basis')=='LISTING_MARKET_NOT_VERIFIED_DOMICILE' else candidate.get('country'))
+        analysis_request=AnalysisRequest(ticker=candidate['ticker'],simulations=request['simulations'],verify_sec=request.get('verify_sec',False),rf=rf,erp=request.get('erp'),erp_country=None if candidate.get('country_basis')=='LISTING_MARKET_NOT_VERIFIED_DOMICILE' else candidate.get('country'))
         full=None
         for identifier in cache.get(candidate['ticker'],[]):
             previous=analysis(identifier);snapshot=previous.get('snapshot',{});cfg=snapshot.get('config',{})
@@ -168,14 +168,15 @@ def run(identifier,request):
         visits_path=Path('.cache/manager/research_visits.json')
         try:visits=json.loads(visits_path.read_text(encoding='utf8'))
         except (OSError,ValueError):visits={}
-        for row in result['items']:row['research_visits']=int(visits.get(row['ticker'],0))
+        from data.research_identity import apply_visits,record_visit
+        apply_visits(result['items'],visits);universe_by_ticker={r['ticker']:r for r in result['items']}
         result['research_sample']=research_queue(result['items'],request['research_budget'] if request['deep_count'] else 0,request['rf_by_currency'])
         with LOCK:JOBS[identifier].update(progress=.15,result=progress_snapshot(result),message='Prefiltro completo; valorando y reemplazando candidatas insuficientes')
         recorded_visits=set()
         def notify():
             for row in result['deep_analyses']:
                 if row['ticker'] not in recorded_visits:
-                    visits[row['ticker']]=visits.get(row['ticker'],0)+1;recorded_visits.add(row['ticker'])
+                    record_visit(visits,universe_by_ticker.get(row['ticker'],row));recorded_visits.add(row['ticker'])
             import os
             if not os.environ.get('PYTEST_CURRENT_TEST'):
                 visits_path.parent.mkdir(parents=True,exist_ok=True)

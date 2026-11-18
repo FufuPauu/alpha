@@ -16,6 +16,7 @@ import time
 import threading
 from numbers import Real
 import requests
+FETCH_SCHEMA='v11'
 import numpy as np
 
 _YAHOO_LOCK=threading.RLock()
@@ -77,7 +78,7 @@ class DataFetcher:
         ticker = ticker.strip().upper()
         if not re.fullmatch(r"[A-Z0-9^][A-Z0-9.^=\-]{0,24}", ticker):
             raise ValueError("Invalid ticker")
-        path = self.cache_dir/(sha256(("v10:"+ticker).encode()).hexdigest()+".json")
+        path = self.cache_dir/(sha256((FETCH_SCHEMA+":"+ticker).encode()).hexdigest()+".json")
         cached = None
         errors = []
         rejection = None
@@ -202,7 +203,9 @@ class DataFetcher:
             "operating_cashflow": (cashflow, ("Operating Cash Flow",)), "capex": (cashflow, ("Capital Expenditure",)),
             "depreciation": (cashflow, ("Depreciation And Amortization", "Depreciation Amortization Depletion")),
             "sbc": (cashflow, ("Stock Based Compensation",)), "assets": (balance, ("Total Assets",)),
-            "liabilities": (balance, ("Total Liabilities Net Minority Interest",)), "equity": (balance, ("Stockholders Equity",)),
+            "liabilities": (balance, ("Total Liabilities Net Minority Interest",)), "equity": (balance, ("Total Equity Gross Minority Interest","Stockholders Equity")),
+            "total_equity": (balance, ("Total Equity Gross Minority Interest",)),
+            "parent_equity": (balance, ("Stockholders Equity",)), "minorities": (balance, ("Minority Interest",)),
             "cash": (balance, ("Cash And Cash Equivalents",)), "debt": (balance, ("Total Debt",)),
             "current_assets": (balance, ("Current Assets",)), "current_liabilities": (balance, ("Current Liabilities",)),
             "current_debt": (balance, ("Current Debt And Capital Lease Obligation", "Current Debt")),
@@ -326,7 +329,7 @@ def assumptions_from_snapshot(snapshot: FetchResult, *, erp: float, risk_free_ra
     statements = d.get("statements", [])
     if statements:
         latest = statements[0]["values"]
-        book_equity = latest.get("equity", {}).get("value")
+        book_equity = latest.get("total_equity",latest.get("equity", {})).get("value")
         if book_equity is not None:
             m.invested_capital0 = book_equity+(f.get("debt") or 0)-(cash or 0)-m.non_operating_assets
         warnings.append("NWC e invested capital usan balance anual; comprobar efectivo operativo, deuda y excesos de caja.")

@@ -62,7 +62,7 @@ def build_business_quality(result):
         tax=divide(v.get('income_tax'),v.get('pretax_income'))
         if tax is not None and not 0<=tax<=1:tax=None
         nopat=v['ebit']*(1-tax) if numeric(v.get('ebit')) and tax is not None else None
-        equity=v.get('equity')
+        equity=v.get('total_equity',v.get('equity'))
         if not numeric(equity) and numeric(v.get('common_equity')) and numeric(v.get('minorities')):equity=v['common_equity']+v['minorities']
         ic=v['debt']+equity-v['cash'] if all(numeric(x) for x in (v.get('debt'),equity,v.get('cash'))) else None
         prior=history[-1]['invested_capital'] if history else None
