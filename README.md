@@ -3,6 +3,9 @@
 Terminal local de investigación financiera con un núcleo compartido para
 acciones, valoración, riesgo, carteras y warrants vanilla.
 
+El [gestor cloud](docs/GESTOR_CLOUD.md) ejecuta rondas programadas en GitHub
+sin depender del PC; mantiene un libro privado único y sincroniza la terminal.
+
 La [guía de cotizaciones y carteras](docs/COTIZACIONES_Y_CARTERAS.md) explica
 la búsqueda alternativa, el recorrido completo por país, la selección de
 empresa/bolsa, los decimales con coma y las carteras con efectivo y FX histórico.

@@ -1,6 +1,11 @@
 import pytest
 from api import paper_autonomy as a
 
+@pytest.fixture(autouse=True)
+def isolated_authority(monkeypatch,tmp_path):
+    monkeypatch.setattr(a,'CLOUD_AUTHORITY',tmp_path/'authority.json')
+
+
 def test_provisional_thesis_never_creates_paper_fill(monkeypatch):
     monkeypatch.setattr(a,'STATE',{'allow_provisional':False})
     monkeypatch.setattr('api.desktop.analysis',lambda _:dict(investment_gate={'status':'PROVISIONAL'}))
@@ -45,3 +50,9 @@ def test_ready_candidate_produces_bounded_idempotent_ticket(monkeypatch):
     a.execute(candidate)
     assert orders[0].quantity==8 and orders[0].quantity*orders[0].price_eur<=1000
     assert orders[0].request_id==orders[1].request_id
+
+
+def test_local_worker_cannot_trade_when_cloud_owns_ledger(monkeypatch):
+    a.CLOUD_AUTHORITY.write_text('{}')
+    monkeypatch.delenv('FINDING_ALPHAS_CLOUD',raising=False)
+    with pytest.raises(ValueError,match='sole paper ledger writer'):a.execute({})

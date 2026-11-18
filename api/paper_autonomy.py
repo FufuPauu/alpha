@@ -5,6 +5,7 @@ from threading import Event,Thread,RLock
 import json,math,time
 from decimal import Decimal
 
+CLOUD_AUTHORITY=Path('.cache/manager/cloud_authority.json')
 PATH=Path('.cache/manager/autonomy.json');STOP=Event();LOCK=RLock();THREAD=None
 STATE=dict(enabled=True,interval_seconds=21600,cycles=[],mode='PAPER_ONLY',allow_provisional=True)
 
@@ -13,6 +14,8 @@ def save():
     temp=PATH.with_suffix('.tmp');temp.write_text(json.dumps(STATE),encoding='utf8');temp.replace(PATH)
 
 def execute(candidate):
+    import os
+    if CLOUD_AUTHORITY.exists() and os.environ.get('FINDING_ALPHAS_CLOUD')!='1':raise ValueError('Cloud is the sole paper ledger writer; local fills disabled')
     from api.desktop import analysis
     from api.paper_manager import ticket,Ticket
     from financial_core.paper_manager import PaperManager
@@ -97,6 +100,7 @@ def resume():
     global THREAD
     import os
     if os.environ.get('PYTEST_CURRENT_TEST') or (THREAD and THREAD.is_alive()):return
+    if CLOUD_AUTHORITY.exists():return
     try:STATE.update(json.loads(PATH.read_text(encoding='utf8')))
     except (OSError,ValueError):pass
     pending=STATE.get('current_job')
@@ -107,4 +111,12 @@ def resume():
 
 
 def status():
+    if CLOUD_AUTHORITY.exists():
+        try:
+            saved=json.loads(PATH.read_text(encoding='utf8'))
+            authority=json.loads(CLOUD_AUTHORITY.read_text(encoding='utf8'))
+            saved['enabled']=authority.get('enabled',saved.get('enabled'))
+            return dict(saved,execution_location='GITHUB_ACTIONS',alive=False,
+                requirement='Cloud scheduled rounds continue with the PC off; local terminal is a synchronized viewer')
+        except (OSError,ValueError):pass
     with LOCK:return dict(STATE,alive=bool(THREAD and THREAD.is_alive()),requirement='Computer and local server running; no operation while powered off')

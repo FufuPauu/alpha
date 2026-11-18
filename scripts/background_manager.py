@@ -17,6 +17,8 @@ def main():
     while True:
         try:
             data=ensure_runtime(build_id());state=dict(status='RUNNING',server_pid=data.get('pid'),at=time.time())
+            from scripts.cloud_sync import sync
+            sync()
         except Exception as exc:state=dict(status='ERROR',reason=str(exc),at=time.time())
         (folder/'background_status.json').write_text(json.dumps(state),encoding='utf8')
         time.sleep(60)

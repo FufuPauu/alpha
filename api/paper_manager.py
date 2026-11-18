@@ -186,6 +186,8 @@ class AutonomyControl(BaseModel):
 
 @router.post('/autonomy')
 def control_autonomy(request:AutonomyControl):
+    from scripts.cloud_sync import MARKER,configure
+    if MARKER.exists():return configure(request)
     from api import paper_autonomy
     with paper_autonomy.LOCK:
         paper_autonomy.STATE['enabled']=request.enabled
@@ -198,18 +200,6 @@ def control_autonomy(request:AutonomyControl):
         paper_autonomy.save()
     paper_autonomy.resume()
     return paper_autonomy.status()
-
-class AutonomyControl(BaseModel):
-    model_config=ConfigDict(extra='forbid')
-    enabled:bool
-
-@router.post('/autonomy')
-def configure_autonomy(request:AutonomyControl):
-    from api import paper_autonomy as auto
-    with auto.LOCK:
-        auto.STATE['enabled']=request.enabled;auto.save()
-    auto.resume()
-    return auto.status()
 
 class Ticket(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
@@ -234,6 +224,9 @@ def state():
 
 @router.post('/tickets')
 def ticket(request:Ticket):
+    import os
+    from api.paper_autonomy import CLOUD_AUTHORITY
+    if CLOUD_AUTHORITY.exists() and os.environ.get('FINDING_ALPHAS_CLOUD')!='1':raise HTTPException(409,'El libro autoritativo esta en GitHub; no se admiten operaciones sobre la copia local')
     from api.desktop import captured,legacy_financial_model
     result=captured(request.analysis_id,'equity')['result']
     if result.get('ticker')!=request.ticker.upper():raise HTTPException(422,'El análisis no corresponde al ticker')
