@@ -45,6 +45,11 @@ INSTANT = {"assets", "liabilities", "equity", "total_equity", "parent_equity", "
 _LOCK = threading.Lock()
 _LAST = 0.
 
+class PublicSourceCooldown(ValueError):
+    def __init__(self,retry_at):
+        self.retry_at=retry_at
+        super().__init__('SEC access paused after HTTP 403/429 until '+datetime.fromtimestamp(retry_at,timezone.utc).isoformat())
+
 
 class PublicDataClient:
     def __init__(self, cache_dir=".cache/public", timeout=12):
@@ -58,10 +63,27 @@ class PublicDataClient:
                 cached=json.loads(path.read_text(encoding="utf-8"))
                 if isinstance(cached,dict):return cached
             except (OSError,ValueError):pass
+        from urllib.parse import urlsplit
+        sec=urlsplit(url).hostname in {'www.sec.gov','data.sec.gov'}
+        cooldown=self.cache_dir/'sec_cooldown.json'
+        if sec:
+            try:
+                retry_at=json.loads(cooldown.read_text(encoding='utf8'))['retry_at']
+                if isinstance(retry_at,(int,float)) and time.time()<retry_at:raise PublicSourceCooldown(retry_at)
+            except PublicSourceCooldown:raise
+            except (OSError,ValueError,KeyError,TypeError):pass
         with _LOCK:
             time.sleep(max(0., .3-(time.monotonic()-_LAST)))
             response = requests.get(url, headers={"User-Agent": os.getenv("SEC_USER_AGENT", "FindingAlphas/0.2 personal financial research"), "Accept-Encoding": "gzip, deflate"}, timeout=self.timeout)
             _LAST = time.monotonic()
+        if sec and response.status_code in {403,429}:
+            try:delay=float(response.headers.get('Retry-After',900))
+            except (TypeError,ValueError):delay=900
+            delay=min(86400,max(900,delay)) if math.isfinite(delay) else 900
+            self.cache_dir.mkdir(parents=True,exist_ok=True)
+            with NamedTemporaryFile(mode='w',encoding='utf8',dir=self.cache_dir,delete=False,suffix='.tmp') as temp:
+                json.dump(dict(retry_at=time.time()+delay,status=response.status_code),temp);temporary=Path(temp.name)
+            temporary.replace(cooldown)
         response.raise_for_status()
         payload = response.json()
         if not isinstance(payload,dict):raise ValueError("Unexpected public JSON response")

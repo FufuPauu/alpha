@@ -67,3 +67,16 @@ def test_debt_derivation_requires_all_observed_components_from_same_filing():
     assert 'debt' not in normalize_companyfacts(raw(missing),'2026-03-01')[0]['values']
     mismatch=deepcopy(tags);mismatch['ShortTermBorrowings']['filed']='2026-02-02'
     assert 'debt' not in normalize_companyfacts(raw(mismatch),'2026-03-01')[0]['values']
+
+def test_sec_access_block_is_shared_across_clients_without_repeating_requests(monkeypatch,tmp_path):
+    import requests
+    from data.free_sources import PublicDataClient,PublicSourceCooldown
+    calls=[]
+    class Response:
+        status_code=429;headers={'Retry-After':'1200'}
+        def raise_for_status(self):raise requests.HTTPError('rate limited',response=self)
+    def get(*a,**k):calls.append(a[0]);return Response()
+    monkeypatch.setattr('data.free_sources.requests.get',get)
+    with pytest.raises(requests.HTTPError):PublicDataClient(tmp_path).get_json('https://www.sec.gov/files/company_tickers.json')
+    with pytest.raises(PublicSourceCooldown):PublicDataClient(tmp_path).get_json('https://data.sec.gov/api/xbrl/companyfacts/CIK0000000001.json')
+    assert len(calls)==1

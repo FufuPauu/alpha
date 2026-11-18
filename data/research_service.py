@@ -30,7 +30,8 @@ def company_context(ticker: str, config: ValuationConfig | None = None, *, risk_
             audit=extend_history(data,official)
             sources.append(dict(id='SEC_HISTORY',source=official['source'],status=audit['status'],added_periods=audit['added_periods']))
         except Exception as exc:
-            data['historical_enrichment']=dict(status='UNAVAILABLE',reason=type(exc).__name__)
+            code=getattr(getattr(exc,'response',None),'status_code',None)
+            data['historical_enrichment']=dict(status='UNAVAILABLE',reason=('HTTP '+str(code)) if code else type(exc).__name__,retry_at=getattr(exc,'retry_at',None))
     from data.equity_premium import resolve_premium
     if erp_mode not in {'manual','documented'}:raise ValueError('ERP mode must be manual or documented')
     premium=resolve_premium(data,manual=cfg.equity_risk_premium if erp_mode=='manual' else None,country=erp_country,refresh=refresh)

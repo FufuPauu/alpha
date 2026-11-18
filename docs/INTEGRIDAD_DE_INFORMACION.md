@@ -30,6 +30,11 @@ Datos no finitos, booleanos o fechas inválidas/futuras se rechazan. Los errores
 de acceso se declaran; no se reintenta la misma adquisición fallida durante el
 contraste del mismo análisis.
 
+Una respuesta SEC 403/429 activa una pausa compartida por los procesos de la
+misma ronda, respetando el bloqueo sin cambiar de identidad ni inventar datos.
+Una caché oficial todavía válida puede seguir utilizándose. Se mantiene visible
+la cobertura no disponible; no se afirma que todas las empresas tengan 16 FY.
+
 La deuda total solo se deriva cuando se observan deuda LP corriente, deuda LP
 no corriente y financiación CP, todos en la misma presentación identificada.
 Un componente ausente no se toma como cero. Si no hay información suficiente,
