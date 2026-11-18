@@ -14,6 +14,7 @@ def save():
     temp=PATH.with_suffix('.tmp');temp.write_text(json.dumps(STATE),encoding='utf8');temp.replace(PATH)
 
 def execute(candidate):
+    selection_filters=candidate.get('selection_filters') or {}
     import os
     if CLOUD_AUTHORITY.exists() and os.environ.get('FINDING_ALPHAS_CLOUD')!='1':raise ValueError('Cloud is the sole paper ledger writer; local fills disabled')
     from api.desktop import analysis
@@ -41,6 +42,13 @@ def execute(candidate):
     marks=mark_portfolio(dict(ledger,lots=[dict(ticker=candidate['ticker'],remaining=1,cost=0,region=candidate['region'],style=candidate['style'])]))
     quote=marks['positions'][0]
     if quote['status']!='OBSERVED':raise ValueError('No observed EUR quote: '+quote.get('reason',''))
+    filters=selection_filters
+    fundamental_cap=data.get('fundamentals',{}).get('market_cap')
+    if filters.get('min_cap_eur') is not None or filters.get('max_cap_eur') is not None:
+        if not isinstance(fundamental_cap,(int,float)) or not math.isfinite(fundamental_cap) or fundamental_cap<=0:raise ValueError('No current market cap to recheck selection')
+        cap_eur=Decimal(str(fundamental_cap))*Decimal(quote['eur_per_currency'])
+        if filters.get('min_cap_eur') is not None and cap_eur<Decimal(str(filters['min_cap_eur'])):raise ValueError('Current market cap below selected minimum')
+        if filters.get('max_cap_eur') is not None and cap_eur>Decimal(str(filters['max_cap_eur'])):raise ValueError('Current market cap above selected maximum')
     exact_price=(Decimal(quote['price'])*Decimal(quote['eur_per_currency']) if 'price' in quote and 'eur_per_currency' in quote
                  else Decimal(quote['market_value_cents'])/100)
     price=float(exact_price)

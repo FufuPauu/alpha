@@ -85,7 +85,8 @@ def run(output,budget=210):
         def recent(row):
             try:return 0<=(today-auto.datetime.fromisoformat(str(row['as_of'])[:10]).date()).days<=7
             except (KeyError,ValueError,TypeError):return False
-        saved['items']=[r for r in saved.get('items',[]) if recent(r)]
+        run_record['recent_listing_observations']=sum(recent(r) for r in saved.get('items',[]))
+        saved['inventory_note']='Persistent listing directory; old observations are ranking inputs, never executable prices. Quotes and valuation inputs are fetched again.'
         universe.parent.mkdir(parents=True,exist_ok=True);universe.write_text(json.dumps(saved),encoding='utf8')
         visits_path=Path('.cache/manager/research_visits.json')
         visits=json.loads(visits_path.read_text(encoding='utf8')) if visits_path.exists() else {}

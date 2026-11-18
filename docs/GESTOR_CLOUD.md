@@ -29,9 +29,9 @@ La copia de SQLite usa su API de backup, no una copia inconsistente en caliente.
 
 Cada ronda dispone de 210 segundos de trabajo, más instalación y publicación;
 el job completo tiene un máximo de diez minutos. Refresca una muestra de mercado
-y conserva el universo previo de hasta siete días como cola de investigación,
+y conserva las identidades del universo previo como directorio de investigacion,
 no como precios de ejecución. Aplica los filtros originales y prioriza empresas
-menos visitadas. Las consultas acotadas no certifican cobertura global completa.
+menos visitadas. La antiguedad de esas observaciones se declara: no son precios actuales ni autorizan compras. La capitalizacion se verifica de nuevo antes de ejecutar. Las consultas acotadas no certifican cobertura global completa.
 
 Los análisis se ejecutan en subprocesos con timeout. Las cotizaciones y cuentas
 de cada candidata se consultan nuevamente; los precios de ejecución proceden
