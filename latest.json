@@ -1,11 +1,113 @@
 {
-  "at": "2026-11-19T00:33:59.263616+00:00",
+  "at": "2026-11-19T15:54:56.159744+00:00",
   "mode": "PAPER_ONLY",
   "items": [
     {
-      "ticker": "XCMIG.MC",
+      "ticker": "YTST.MC",
       "action": "BLOCKED",
-      "analysis_id": "7fbe158c18a2453280ddc3bc003e317c",
+      "analysis_id": "37e971ca13ad436c8cb7fe6c4e4be65d",
+      "status": "COMPLETE",
+      "filter_failures": [
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "MC_NOT_CONVERGED",
+        "BUSINESS_COVERAGE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MIN_CFO_MARGIN",
+        "CROSS_LAYER_FAIL",
+        "KNOWN_CRITICAL_BUSINESS_FAIL"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "TCOM",
+      "action": "BLOCKED",
+      "analysis_id": "693182e1ab144f94b435ef6a6d80b7c1",
+      "status": "PARTIAL",
+      "filter_failures": [
+        "DOMICILE_UNVERIFIED",
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "SEVERE_CASH_CONVERSION_DETERIORATION",
+        "YEAR1_FORECAST_REVIEW",
+        "VALUATION_INCOMPLETE",
+        "VALUATION_MC_UNAVAILABLE",
+        "BUSINESS_COVERAGE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MAX_PRICE_EARNINGS"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "900948.SS",
+      "action": "BLOCKED",
+      "analysis_id": "665c083a8d8e46dca9954c272565d90c",
+      "status": "PARTIAL",
+      "filter_failures": [
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "YEAR1_FORECAST_REVIEW",
+        "VALUATION_INCOMPLETE",
+        "VALUATION_MC_UNAVAILABLE",
+        "BUSINESS_COVERAGE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MAX_PRICE_EARNINGS"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "SSUN.VI",
+      "action": "BLOCKED",
+      "analysis_id": "489e6bc16ce84c55805ac392dea57a70",
+      "status": "PARTIAL",
+      "filter_failures": [
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "YEAR1_FORECAST_REVIEW",
+        "VALUATION_INCOMPLETE",
+        "VALUATION_MC_UNAVAILABLE",
+        "BUSINESS_COVERAGE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MAX_PRICE_EARNINGS"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "B",
+      "action": "BLOCKED",
+      "analysis_id": "e43b9398922d440b81ae9a188054acac",
+      "status": "COMPLETE",
+      "filter_failures": [
+        "DOMICILE_UNVERIFIED",
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "MODEL_FRAGILITY",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MAX_PRICE_EARNINGS"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "TSK.MC",
+      "action": "BLOCKED",
+      "analysis_id": "15d773e9d95a49f98289e8bf2962f5b7",
+      "status": "COMPLETE",
+      "filter_failures": [
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "BUSINESS_COVERAGE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MAX_PRICE_EARNINGS"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "ICK.VI",
+      "action": "BLOCKED",
+      "analysis_id": "b8ca329c5f304d69a5f407cae52da2df",
       "status": "PARTIAL",
       "filter_failures": [
         "INSUFFICIENT_SOLID_EVIDENCE",
@@ -17,15 +119,68 @@
         "HISTORICAL_RISK_UNAVAILABLE",
         "MIN_ROIIC_5Y",
         "MIN_FCF_CONVERSION",
+        "MIN_CFO_MARGIN",
+        "MIN_OPERATING_MARGIN",
+        "MAX_PRICE_EARNINGS"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "FSLR",
+      "action": "BLOCKED",
+      "analysis_id": "d9dab3f94ddb4e65a939400204462552",
+      "status": "COMPLETE",
+      "filter_failures": [
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "MODEL_FRAGILITY",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MAX_PRICE_EARNINGS"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "CARM.PA",
+      "action": "BLOCKED",
+      "analysis_id": "beeba958b0e04428967c8dc624110808",
+      "status": "COMPLETE",
+      "filter_failures": [
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "MC_NOT_CONVERGED",
+        "BUSINESS_COVERAGE",
+        "HISTORICAL_RISK_UNAVAILABLE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
         "MAX_PRICE_EARNINGS",
         "KNOWN_CRITICAL_BUSINESS_FAIL"
       ],
       "reason": "Original quantitative selection did not pass"
     },
     {
-      "ticker": "FUTU",
+      "ticker": "PRX.AS",
       "action": "BLOCKED",
-      "analysis_id": "b8d73b358eab4bd393cefa2fab979a71",
+      "analysis_id": "3eeece64bd7f48ed825cb5aecd679306",
+      "status": "PARTIAL",
+      "filter_failures": [
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "YEAR1_FORECAST_REVIEW",
+        "VALUATION_INCOMPLETE",
+        "VALUATION_MC_UNAVAILABLE",
+        "BUSINESS_COVERAGE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MAX_PRICE_EARNINGS",
+        "KNOWN_CRITICAL_BUSINESS_FAIL"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "PUK",
+      "action": "BLOCKED",
+      "analysis_id": "49709b850fff495d9697c3970638fde8",
       "status": "PARTIAL",
       "filter_failures": [
         "DOMICILE_UNVERIFIED",
@@ -43,65 +198,179 @@
       "reason": "Original quantitative selection did not pass"
     },
     {
-      "ticker": "GE.SN",
+      "ticker": "VIG.VI",
       "action": "BLOCKED",
-      "analysis_id": "bb7e7da2e6404da093e87f0448abf5a2",
+      "analysis_id": "a533cf6d662944048e5f88277041bbc3",
       "status": "PARTIAL",
+      "filter_failures": [
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "YEAR1_FORECAST_REVIEW",
+        "VALUATION_INCOMPLETE",
+        "VALUATION_MC_UNAVAILABLE",
+        "BUSINESS_COVERAGE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MIN_CFO_MARGIN",
+        "MAX_PRICE_EARNINGS"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "CNCB.VI",
+      "action": "BLOCKED",
+      "analysis_id": "943970daa4854976a84eed09dda3ec6f",
+      "status": "PARTIAL",
+      "filter_failures": [
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "YEAR1_FORECAST_REVIEW",
+        "VALUATION_INCOMPLETE",
+        "VALUATION_MC_UNAVAILABLE",
+        "BUSINESS_COVERAGE",
+        "HISTORICAL_RISK_UNAVAILABLE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MIN_CFO_MARGIN",
+        "MIN_OPERATING_MARGIN",
+        "MAX_PRICE_EARNINGS"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "PAAS",
+      "action": "BLOCKED",
+      "analysis_id": "8b54a4f2b2ad45ab8d7fd13d134e00bf",
+      "status": "COMPLETE",
+      "filter_failures": [
+        "DOMICILE_UNVERIFIED",
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MAX_PRICE_EARNINGS",
+        "CROSS_LAYER_FAIL"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "NVDA.SN",
+      "action": "BLOCKED",
+      "analysis_id": "9f4cb00c64474d28b9b2ee783c34e87b",
+      "status": "COMPLETE",
+      "filter_failures": [
+        "YEAR1_FORECAST_REVIEW",
+        "BUSINESS_COVERAGE",
+        "HISTORICAL_RISK_UNAVAILABLE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MAX_PRICE_EARNINGS",
+        "CROSS_LAYER_FAIL"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "ISUR.MC",
+      "action": "BLOCKED",
+      "analysis_id": "dbe520b07c9e40a6857aa741c693a8b4",
+      "status": "COMPLETE",
+      "filter_failures": [
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "MC_NOT_CONVERGED",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MAX_PRICE_EARNINGS",
+        "KNOWN_CRITICAL_BUSINESS_FAIL"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "KOF.PA",
+      "action": "BLOCKED",
+      "analysis_id": "8595bb4067db40aa878a71e5513b360d",
+      "status": "PARTIAL",
+      "filter_failures": [
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "SEVERE_CASH_CONVERSION_DETERIORATION",
+        "YEAR1_FORECAST_REVIEW",
+        "VALUATION_INCOMPLETE",
+        "VALUATION_MC_UNAVAILABLE",
+        "BUSINESS_COVERAGE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MIN_CFO_MARGIN",
+        "MAX_PRICE_EARNINGS"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "SKHSY",
+      "action": "BLOCKED",
+      "analysis_id": "91b6756183d44baca5084ac60b3907d6",
+      "status": "PARTIAL",
+      "filter_failures": [
+        "DOMICILE_UNVERIFIED",
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "YEAR1_FORECAST_REVIEW",
+        "VALUATION_INCOMPLETE",
+        "VALUATION_MC_UNAVAILABLE",
+        "BUSINESS_COVERAGE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MAX_PRICE_EARNINGS",
+        "KNOWN_CRITICAL_BUSINESS_FAIL"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "SBMO.AS",
+      "action": "BLOCKED",
+      "analysis_id": "d3d6c581ae0f49549c392ee0309ad0c8",
+      "status": "PARTIAL",
+      "filter_failures": [
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "YEAR1_FORECAST_REVIEW",
+        "VALUATION_INCOMPLETE",
+        "VALUATION_MC_UNAVAILABLE",
+        "BUSINESS_COVERAGE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MAX_PRICE_EARNINGS",
+        "KNOWN_CRITICAL_BUSINESS_FAIL"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "ROS.VI",
+      "action": "BLOCKED",
+      "analysis_id": "77a7aa6a815748a7a6064ea917b9ae28",
+      "status": "COMPLETE",
+      "filter_failures": [
+        "INSUFFICIENT_SOLID_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "MC_NOT_CONVERGED",
+        "BUSINESS_COVERAGE",
+        "MIN_ROIIC_5Y",
+        "MIN_FCF_CONVERSION",
+        "MAX_PRICE_EARNINGS",
+        "KNOWN_CRITICAL_BUSINESS_FAIL"
+      ],
+      "reason": "Original quantitative selection did not pass"
+    },
+    {
+      "ticker": "AER",
+      "action": "BLOCKED",
+      "analysis_id": "3a1e4a6656904bbbba6aa15aa6bf9c2f",
+      "status": "COMPLETE",
       "filter_failures": [
         "INSUFFICIENT_SOLID_EVIDENCE",
         "INSUFFICIENT_EVIDENCE_CONSISTENCY",
         "VALUATION_INCOMPLETE",
         "MODEL_FRAGILITY",
         "BUSINESS_COVERAGE",
-        "HISTORICAL_RISK_UNAVAILABLE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MAX_PRICE_EARNINGS"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "ALEXA.PA",
-      "action": "BLOCKED",
-      "analysis_id": "5d470e97ba0e4d23b70d4854bdc5446b",
-      "status": "COMPLETE",
-      "filter_failures": [
-        "MC_NOT_CONVERGED",
-        "BUSINESS_COVERAGE",
-        "HISTORICAL_RISK_UNAVAILABLE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MAX_PRICE_EARNINGS"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "AR",
-      "action": "BLOCKED",
-      "analysis_id": "05f31d03f2ba4a79b7c040a55f528a84",
-      "status": "PARTIAL",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "YEAR1_FORECAST_REVIEW",
-        "VALUATION_INCOMPLETE",
-        "VALUATION_MC_UNAVAILABLE",
-        "BUSINESS_COVERAGE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MAX_PRICE_EARNINGS"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "TUI1.VI",
-      "action": "BLOCKED",
-      "analysis_id": "ba886b829a974faab0c76fccece3bbb7",
-      "status": "COMPLETE",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
-        "MC_NOT_CONVERGED",
-        "BUSINESS_COVERAGE",
         "MIN_ROIIC_5Y",
         "MIN_FCF_CONVERSION",
         "KNOWN_CRITICAL_BUSINESS_FAIL"
@@ -109,120 +378,13 @@
       "reason": "Original quantitative selection did not pass"
     },
     {
-      "ticker": "CMO.PA",
+      "ticker": "SFPI.PA",
       "action": "BLOCKED",
-      "analysis_id": "902d03141b344d07983da894f8979bba",
-      "status": "PARTIAL",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
-        "YEAR1_FORECAST_REVIEW",
-        "VALUATION_INCOMPLETE",
-        "VALUATION_MC_UNAVAILABLE",
-        "BUSINESS_COVERAGE",
-        "HISTORICAL_RISK_UNAVAILABLE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MIN_CFO_MARGIN",
-        "MIN_OPERATING_MARGIN"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "MKC",
-      "action": "BLOCKED",
-      "analysis_id": "953118b294ec434e8ee755d6c37d0c26",
-      "status": "COMPLETE",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MAX_PRICE_EARNINGS",
-        "KNOWN_CRITICAL_BUSINESS_FAIL"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "CPINV.BR",
-      "action": "BLOCKED",
-      "analysis_id": "8cf418b7281749ce82179391e09b448a",
-      "status": "COMPLETE",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
-        "MC_NOT_CONVERGED",
-        "BUSINESS_COVERAGE",
-        "HISTORICAL_RISK_UNAVAILABLE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MAX_PRICE_EARNINGS",
-        "KNOWN_CRITICAL_BUSINESS_FAIL"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "CALT.MI",
-      "action": "BLOCKED",
-      "analysis_id": "0db77b46fb214ae59873731d8db83d42",
-      "status": "COMPLETE",
-      "filter_failures": [
-        "BUSINESS_COVERAGE",
-        "HISTORICAL_RISK_UNAVAILABLE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MAX_PRICE_EARNINGS"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "DB",
-      "action": "BLOCKED",
-      "analysis_id": "a1ddebe4b1fd48e9ad66624e161bc1c2",
-      "status": "PARTIAL",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
-        "YEAR1_FORECAST_REVIEW",
-        "VALUATION_INCOMPLETE",
-        "VALUATION_MC_UNAVAILABLE",
-        "BUSINESS_COVERAGE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MIN_CFO_MARGIN",
-        "MIN_OPERATING_MARGIN",
-        "MAX_PRICE_EARNINGS"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "BKS.VI",
-      "action": "BLOCKED",
-      "analysis_id": "7ab6bbc4099f4de3bdfa3fa816cf195b",
-      "status": "PARTIAL",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
-        "YEAR1_FORECAST_REVIEW",
-        "VALUATION_INCOMPLETE",
-        "VALUATION_MC_UNAVAILABLE",
-        "BUSINESS_COVERAGE",
-        "HISTORICAL_RISK_UNAVAILABLE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MIN_CFO_MARGIN",
-        "MIN_OPERATING_MARGIN"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "OPM.PA",
-      "action": "BLOCKED",
-      "analysis_id": "ee4cf9026d8541698c1ff6de55a08fd6",
+      "analysis_id": "9e7e57f65fa24908a6e3fba29b93ea74",
       "status": "COMPLETE",
       "filter_failures": [
         "MC_NOT_CONVERGED",
-        "HISTORICAL_RISK_UNAVAILABLE",
+        "BUSINESS_COVERAGE",
         "MIN_ROIIC_5Y",
         "MIN_FCF_CONVERSION",
         "MAX_PRICE_EARNINGS"
@@ -230,163 +392,47 @@
       "reason": "Original quantitative selection did not pass"
     },
     {
-      "ticker": "ITUB",
+      "ticker": "COV.PA",
       "action": "BLOCKED",
-      "analysis_id": "193783805a434f57b176e44608bc8427",
-      "status": "PARTIAL",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
-        "YEAR1_FORECAST_REVIEW",
-        "VALUATION_INCOMPLETE",
-        "VALUATION_MC_UNAVAILABLE",
-        "BUSINESS_COVERAGE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MIN_CFO_MARGIN",
-        "MIN_OPERATING_MARGIN",
-        "MAX_PRICE_EARNINGS"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "900945.SS",
-      "action": "BLOCKED",
-      "analysis_id": "01a97bc493644a5abe406ae954a9883a",
-      "status": "PARTIAL",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
-        "YEAR1_FORECAST_REVIEW",
-        "VALUATION_INCOMPLETE",
-        "VALUATION_MC_UNAVAILABLE",
-        "BUSINESS_COVERAGE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MAX_PRICE_EARNINGS",
-        "KNOWN_CRITICAL_BUSINESS_FAIL"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "ALDLT.PA",
-      "action": "BLOCKED",
-      "analysis_id": "b0f25b8763f048a6ab5b3fec75845d68",
+      "analysis_id": "6ba8d599782c40dfbe0b78391bd3cc5e",
       "status": "COMPLETE",
       "filter_failures": [
         "INSUFFICIENT_SOLID_EVIDENCE",
         "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "VALUATION_INCOMPLETE",
         "MC_NOT_CONVERGED",
-        "BUSINESS_COVERAGE",
-        "HISTORICAL_RISK_UNAVAILABLE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "KNOWN_CRITICAL_BUSINESS_FAIL"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "CTVA.VI",
-      "action": "BLOCKED",
-      "analysis_id": "5b1741072ecf46f68d373b31f79eb4c3",
-      "status": "PARTIAL",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "YEAR1_FORECAST_REVIEW",
-        "VALUATION_INCOMPLETE",
-        "VALUATION_MC_UNAVAILABLE",
-        "BUSINESS_COVERAGE",
-        "HISTORICAL_RISK_UNAVAILABLE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MAX_PRICE_EARNINGS"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "ZM",
-      "action": "BLOCKED",
-      "analysis_id": "fcf1dfcf1fe246429aa022bfbff87e3b",
-      "status": "COMPLETE",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
         "MODEL_FRAGILITY",
         "BUSINESS_COVERAGE",
         "MIN_ROIIC_5Y",
         "MIN_FCF_CONVERSION",
-        "MAX_PRICE_EARNINGS"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "CFEB.BR",
-      "action": "BLOCKED",
-      "analysis_id": "4263a1789fdd4a5e90f7923982d71d8b",
-      "status": "COMPLETE",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
-        "BUSINESS_COVERAGE",
-        "HISTORICAL_RISK_UNAVAILABLE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MIN_OPERATING_MARGIN",
-        "MAX_PRICE_EARNINGS",
         "KNOWN_CRITICAL_BUSINESS_FAIL"
       ],
       "reason": "Original quantitative selection did not pass"
     },
     {
-      "ticker": "ALGIL.PA",
+      "ticker": "EG",
       "action": "BLOCKED",
-      "analysis_id": "14f1c8074f444f1188471ab852f7b525",
-      "status": "COMPLETE",
+      "analysis_id": "e0128db09e2347618f0bc9b3657c87ed",
+      "status": "PARTIAL",
       "filter_failures": [
-        "MC_NOT_CONVERGED",
-        "BUSINESS_COVERAGE",
-        "HISTORICAL_RISK_UNAVAILABLE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MAX_PRICE_EARNINGS"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "TTE",
-      "action": "BLOCKED",
-      "analysis_id": "daf79a4b3edb4553b670dea545329c08",
-      "status": "COMPLETE",
-      "filter_failures": [
+        "DOMICILE_UNVERIFIED",
         "INSUFFICIENT_SOLID_EVIDENCE",
         "INSUFFICIENT_EVIDENCE_CONSISTENCY",
-        "MC_NOT_CONVERGED",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MAX_PRICE_EARNINGS"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "BLEKEDROS.AT",
-      "action": "BLOCKED",
-      "analysis_id": "467d5fd3f1de4bbcb026483a4acdbde7",
-      "status": "COMPLETE",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
+        "YEAR1_FORECAST_REVIEW",
+        "VALUATION_INCOMPLETE",
+        "VALUATION_MC_UNAVAILABLE",
         "BUSINESS_COVERAGE",
-        "HISTORICAL_RISK_UNAVAILABLE",
         "MIN_ROIIC_5Y",
         "MIN_FCF_CONVERSION",
+        "MIN_CFO_MARGIN",
         "MAX_PRICE_EARNINGS"
       ],
       "reason": "Original quantitative selection did not pass"
     },
     {
-      "ticker": "SOF.BR",
+      "ticker": "SLBEN.LS",
       "action": "BLOCKED",
-      "analysis_id": "f2e19a0af70b462c8c4f5267b57f600f",
+      "analysis_id": "73390a64ae0e47d19ade580ac2ef7379",
       "status": "PARTIAL",
       "filter_failures": [
         "INSUFFICIENT_SOLID_EVIDENCE",
@@ -400,55 +446,16 @@
         "MIN_FCF_CONVERSION",
         "MIN_CFO_MARGIN",
         "MIN_OPERATING_MARGIN",
-        "MAX_PRICE_EARNINGS"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "ALLY",
-      "action": "BLOCKED",
-      "analysis_id": "31f0508f4cc7459c8caee6e5715e72c6",
-      "status": "PARTIAL",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
-        "YEAR1_FORECAST_REVIEW",
-        "VALUATION_INCOMPLETE",
-        "VALUATION_MC_UNAVAILABLE",
-        "BUSINESS_COVERAGE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MIN_CFO_MARGIN",
-        "MIN_OPERATING_MARGIN",
-        "MAX_PRICE_EARNINGS"
-      ],
-      "reason": "Original quantitative selection did not pass"
-    },
-    {
-      "ticker": "PLAT.AT",
-      "action": "BLOCKED",
-      "analysis_id": "a5a228633cac4fc3b28e1a1791e6f2ae",
-      "status": "COMPLETE",
-      "filter_failures": [
-        "INSUFFICIENT_SOLID_EVIDENCE",
-        "INSUFFICIENT_EVIDENCE_CONSISTENCY",
-        "MC_NOT_CONVERGED",
-        "MODEL_FRAGILITY",
-        "BUSINESS_COVERAGE",
-        "HISTORICAL_RISK_UNAVAILABLE",
-        "MIN_ROIIC_5Y",
-        "MIN_FCF_CONVERSION",
-        "MAX_PRICE_EARNINGS"
+        "MAX_PRICE_EARNINGS",
+        "KNOWN_CRITICAL_BUSINESS_FAIL"
       ],
       "reason": "Original quantitative selection did not pass"
     }
   ],
-  "source_errors": [
-    "TimeoutExpired"
-  ],
-  "recent_listing_observations": 41734,
-  "universe": 42104,
-  "prefilter": 19150,
+  "source_errors": [],
+  "recent_listing_observations": 41771,
+  "universe": 42132,
+  "prefilter": 19157,
   "queued": 25,
-  "elapsed_seconds": 175.82
+  "elapsed_seconds": 132.16
 }
