@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=8,<10", "httpx>=0.27,<1", "pypdf>=5,<7"]
+test = ["pandas>=2.2,<3", "pytest>=8,<10", "httpx>=0.27,<1", "pypdf>=5,<7"]
 audit = ["scipy>=1.15,<2", "pandas>=2.2,<3", "statsmodels>=0.14.6,<0.15", "matplotlib>=3.9,<4", "PyMuPDF>=1.26,<2"]
 quant = [
     "polars>=1.30,<2", "TA-Lib>=0.6.5,<0.7", "statsmodels>=0.14.6,<0.15", "arch>=7,<9",
