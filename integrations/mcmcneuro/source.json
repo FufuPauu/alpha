@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/brandimarte/MCMCneuro",
+  "commit": "c4432c2592018751de0259c177a88caded6ff91f",
+  "license": "GPL-3.0",
+  "source_sha256": {
+    "src\\bestGraph.c": "3d38e0465d9127e5065678c85d4e9bfb4225232b03e533da6df3f8a8758b5bde",
+    "src\\graphPenalty.c": "f96d6f5b488e656494286facdca0e44e0092d4105e6e23aa24941d221f14681f",
+    "src\\Item.c": "ed13fc950ca634acce0a636f13575cf2536f3b971e0b6dbcb2227339b3812cf8",
+    "src\\Item.h": "2837553b113617207d1ab52845bebc0cc99f90bd636924a949f1f677f9b7d760",
+    "src\\Makefile": "f24b57020630eebfac1760929fcb229e6742bfe27384e6ca56dac18c6cf41784",
+    "src\\Neuro.c": "b12abad7766a6eca7116168caf11bf2f40d22e16ff54f3a9363bc7e27c34e35e",
+    "src\\Neuro.h": "5be26e311c4fd272dbca96722e5b878d3fe8b8f3939f920f88ea154999515f08",
+    "src\\ST.c": "faeb93dd7be99c611420065dc8dfe41eb88a1849d8139c4ceb1327f8c226e652",
+    "src\\ST.h": "e5a723e1e49c86fd9a7bd950548674bdc976a3834f2323e312983e959609404f",
+    "src\\Utils.c": "7d7e746b76b4d1b259d393a1eff698b194f0518accf9950ed1de3d74a6f0fb88",
+    "src\\Utils.h": "775272e0401b2e82ccc74ac912e0d5169e5b72488a4a3b70cfb6b2ecef361e08",
+    "README.md": "afd3474c4966de77b202b520da46d9376a0f9887c2a8ecc4a1ed319442a0ec38",
+    "LICENSE_GPL": "0b383d5a63da644f628d99c33976ea6487ed89aaa59f0b3257992deac1171e6b"
+  },
+  "integration": "Independent process; Python port of graph energy and Metropolis method; original C executables not invoked",
+  "reviewed_correction": "Neuro.c gibbsEn uses Vij[++g] before initialisation and beyond last allocation; port indexes each edge before increment"
+}

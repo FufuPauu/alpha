@@ -5,6 +5,8 @@ __pycache__/
 !.env.example
 .venv/
 .cache/
+.runtime/
+/output/pdf/
 .pytest_cache/
 results/
 .local_models/
@@ -30,3 +32,13 @@ build/
 .DS_Store
 Thumbs.db
 release/
+
+/Informes/
+/output/
+/tmp/
+/docs/evidence/
+*.dpapi
+*.pem
+*.key
+*.pfx
+

@@ -1,0 +1,11 @@
+# Install only in .runtime/quant-integrations, never into the manager environment.
+gs-quant==1.6.35
+numpy==1.26.4
+pandas==2.3.3
+scipy==1.15.3
+statsmodels==0.14.6
+matplotlib>=3.9,<4
+gymnasium==1.4.0
+stable-baselines3==2.9.2
+# FinRL 0.3.7 installed separately with --no-deps: only its stock environment is
+# loaded. Full FinRL pulls Ray, brokers, TA-Lib and incompatible yfinance pins.

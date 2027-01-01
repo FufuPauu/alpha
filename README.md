@@ -1,188 +1,198 @@
 # Finding Alphas
 
-Terminal local de investigación financiera con un núcleo compartido para
-acciones, valoración, riesgo, carteras y warrants vanilla.
+## Operación local con Financial Hub MCP
 
-La [revisión de integridad de información](docs/INTEGRIDAD_DE_INFORMACION.md)
-documenta el patrimonio consolidado, los históricos SEC contrastados y la
-diversidad de investigación entre cotizaciones.
+Abre [Gestor y cartera](http://127.0.0.1:8517/#gestor) con el acceso directo habitual. El planificador local necesita el equipo encendido, el trabajador activo y una sesión MCP válida. [Motores y datos](http://127.0.0.1:8517/#motores) permite renovar el acceso si el proveedor lo revoca. El cliente solo admite herramientas de lectura del servidor de Financial Hub.
 
-El [gestor cloud](docs/GESTOR_CLOUD.md) ejecuta rondas programadas en GitHub
-sin depender del PC; mantiene un libro privado único y sincroniza la terminal.
+- **Buscar acciones** resuelve empresas, tickers, ticker.MIC e ISIN. Muestra hasta 50 cotizaciones primarias por capitalización. Los límites de rentabilidades y márgenes se introducen como porcentajes. El gráfico consulta hasta un año de cierres ajustados por desdoblamientos. La caída máxima mide la peor pérdida desde el máximo anterior. La volatilidad usa la desviación típica muestral de retornos simples por raíz de 252.
+- **Análisis** conserva las capturas locales, con sus huellas, en `financial-hub/raw`. Para valorar se comprueban identidad, moneda, estados anuales, balance y al menos 757 sesiones. Se identifica el capital de minoritarios cuando existe patrimonio consolidado. Las filas recortadas se señalan. Si falta un campo obligatorio, el estudio queda sin valoración. Si fallan las cuentas y pasan los precios, el estudio parcial se recupera desde Motores y datos. El descuento admite modo automático con curva MCP o tasa manual. Las cuentas sin fecha de publicación se excluyen del replay fiscal.
+- **Motores y datos** separa la cobertura por informe aprobado de los trabajos parciales. Qlib, Kronos y TSFM procesan precios. FinBERT, FinGPT y el codificador SEC-BERT de FiNER reciben titulares relevantes en inglés con fecha válida. FiNER carece de clasificador XBRL. Las señales a cinco pasos y de texto no se mezclan con el retorno de precio a 63 sesiones.
+- **Validación neuronal** mantiene el modelo incremental por emisor y contrasta una segunda red de 12 unidades con salida regularizada. Cada predicción se ajusta solo con etiquetas vencidas, a intervalos de cinco sesiones. Las pruebas usan bloques de 63 sesiones sin solapamiento y rendimientos observados sin suavizar. La mejora se calcula como uno menos el cociente entre el error cuadrático medio de la red y el menor error entre retorno cero y media histórica. Estas pruebas históricas se separan de la evaluación prospectiva del gestor. La muestra por empresa es pequeña.
 
-La [guía de cotizaciones y carteras](docs/COTIZACIONES_Y_CARTERAS.md) explica
-la búsqueda alternativa, el recorrido completo por país, la selección de
-empresa/bolsa, los decimales con coma y las carteras con efectivo y FX histórico.
+### Valoración, macro e informes
 
-La [revisión del coste de capital y Monte Carlo](docs/COSTE_CAPITAL_Y_CALIBRACION.md)
-incorpora contrastes públicos sectoriales y de crédito, sensibilidades WACC
-explícitas y errores históricos calculados cronológicamente. Convergencia
-numérica y validación predictiva se muestran por separado.
+La lectura objetiva reproduce el caso base. El modelo FCFF normaliza el crecimiento y la reinversión, con un límite del 60 % aplicado a cada ROIC histórico positivo admisible antes de tomar la mediana. En bancos y aseguradoras se proyecta beneficio residual. Si el patrimonio es agregado y falta el desglose de preferentes, la aproximación queda fuera de cartera.
 
-La terminal online usa ERP documentado por país (el 2% sigue disponible como
-supuesto manual), distingue candidatas provisionales y tesis validadas por
-revisión documental, y busca desde cero con amplitud configurable. La
-[guía de búsqueda](docs/CALIDAD_Y_BUSQUEDA.md) detalla fuentes, límites y revisión.
+La lectura subjetiva empieza con pesos del 25 %, 50 % y 25 % en los escenarios bajista, base y alcista. Cada señal desplaza cinco puntos entre extremos según el margen, la conversión de caja y el apalancamiento o el ROE en financieras. El informe muestra los umbrales y datos usados. Son juicios de modelo. La conjunta pondera 70 % del caso base y 30 % de la lectura subjetiva. El control de la pantalla permite comparar otros pesos sin modificar el gestor.
 
-La [revisión V5](docs/REVISION_V5.md) documenta la corrección de sesgos de
-anticipación, las comprobaciones matemáticas y el alcance de los datos.
-La [auditoría de 100 riesgos](docs/AUDITORIA_100_PUNTOS.md) distingue fallos
-corregidos, controles existentes y limitaciones pendientes.
+El MCP suministra curvas nominales en USD, EUR y GBP, con un máximo de siete días de antigüedad. Para USD y EUR también se solicitan series macro con fecha de disponibilidad y se identifican fechas estimadas. El descuento automático toma la tasa efectiva anual a diez años con beta unitaria supuesta y primas explícitas. Si falta soporte para estimarlo se etiqueta el escenario alternativo. La sensibilidad a 100 puntos básicos adicionales de descuento reduce la señal del gestor.
 
-El [gestor simulado](docs/GESTOR_SIMULADO.md) incorpora un libro de 25.000 EUR,
-reserva fiscal, política sectorial, seguimiento local de listas y dossier de
-fármacos con fuentes primarias. Está en fase de investigación y alertas;
-las compras autónomas y el aprendizaje de estrategia siguen pendientes.
+El PDF incluye cálculos adjuntos y resultados de cada motor. Excel incluye las hojas Tesis y Macro. La validación neuronal compara el modelo inicial con su salida calibrada mediante regresión regularizada sobre predicciones vencidas. La calibración restringe el factor entre cero y uno. La mejora se evalúa fuera de muestra contra ambas referencias.
 
-La [guía de búsqueda y calidad](docs/CALIDAD_Y_BUSQUEDA.md) explica el screener
-regional de Financial Hub, los 62 criterios compartidos con Acciones, los
-diagnósticos cuantitativos, la revisión de evidencias y los informes ampliados
-hasta 30 páginas. La búsqueda distingue universo, presupuesto de investigación y
-finalistas; filtra por sector, cuentas, riesgo y Monte Carlo del núcleo compartido,
-reemplaza candidatas insuficientes y ofrece PDF/Excel desde el ranking.
-La cobertura observada se muestra sin convertir carencias
-en aprobaciones ni forzar compras por cuota.
+La reproducción con observaciones inyectadas requiere activar explícitamente \`Settings.offline_replay\` en código con otra ruta de almacenamiento y una base cuyo nombre termine en \`_test\` o \`_replay\`. El servidor de escritorio utiliza la política Financial Hub.
 
-## Abrir sin CMD
+### Gestor y cartera
 
-Haz doble clic en **Finding Alphas - PLAY** en el escritorio, o en
-**PLAY Finding Alphas.lnk** dentro de esta carpeta. También sirve
-[Abrir Finding Alphas.vbs](Abrir%20Finding%20Alphas.vbs).
+El gestor administra una simulación local en `app_config.hub_forward_book`. Parte una sola vez del capital inicial de la cuenta, configurada en 25.000 €. Puede reinvertir beneficios y reducir o cerrar posiciones. Trabaja con importes fraccionarios largos en céntimos de euro, sin crédito, aportaciones adicionales ni órdenes reales. Los controles del antiguo libro de liquidación permanecen independientes. La estrategia de nueve posiciones y plazo fijo se conserva únicamente para reproducir pruebas anteriores.
 
-La terminal usa [http://127.0.0.1:8517](http://127.0.0.1:8517).
-El lanzador inicia el servidor con `pythonw` en segundo plano y abre el navegador;
-no requiere escribir comandos. Si falla, muestra un mensaje y guarda el diagnóstico
-en `.cache/launcher/terminal.log`.
+**Operación autónoma.** Cada seis horas UTC se exploran tres filtros de cinco empresas en el MCP, ampliables a diez por filtro si hay retraso y menos de cinco análisis en curso o en cola, se revisitan hasta dos ya analizadas y se actualizan las posiciones y las señales pendientes. Estos lotes distribuyen la carga de cálculo. Al asignar, cada ISIN puede recibir hasta el 10 % del patrimonio. Cada informe nuevo activa otra revisión sobre informes predeterminados aprobados de las últimas 24 horas. Los escenarios personalizados no desplazan al informe automático. Se puede pausar la gestión y seguir consultando los informes. Una inferencia en curso puede terminar durante la pausa.
 
-Dentro de la aplicación, **Guía y recorridos** explica cómo analizar una empresa,
-tasar un warrant, interpretar las probabilidades, comparar carteras y descargar
-los resultados. Incluye el catálogo de los 100 riesgos con filtros y evidencias.
+**Precios.** Un proceso independiente vuelve a verificar identidad, moneda y cierres ajustados por desdoblamientos al menos en la ronda diaria, y en cada ronda para posiciones y reservas. Usa las capturas del MCP, excluye la barra del día y exige un cambio EUR por unidad de la misma fecha para valorar o simular operaciones. El gestor reserva el efectivo al decidir y usa el cierre más reciente que observe con fecha posterior al día UTC de la señal. El importe de venta queda disponible una vez descontados los costes. La marca en EUR incorpora el cambio de precio y divisa. Los huecos, pausas, informes antiguos o cambios de identidad pueden retrasar la actualización. Si una exposición queda sin riesgo estimable, se suspenden las compras nuevas. Pasados cinco días sin marca reciente, el panel avisa y se interrumpe el histórico de patrimonio hasta recuperar los datos.
 
-### Primera instalación desde GitHub en Windows
+**Objetivo de inversión.** Desde la primera revisión con esta política se busca invertir el 95 % del patrimonio en 42 días naturales. A los 25.000 € iniciales corresponden 23.750 €. El optimizador penaliza el retraso respecto de una trayectoria lineal con 0,1 por el cuadrado de la diferencia de pesos. Las reservas se muestran aparte. El plazo no anula los límites, la validación ni los filtros. Al migrar se cancelan las reservas de compra sin contraste. Se conservan las posiciones y el efectivo.
 
-Requiere Python 3.10 o posterior. Desde la carpeta clonada:
+**Contraste de entrada.** Por ISIN se contrasta si la probabilidad de retorno positivo en EUR tras el coste de ambos lados supera 0,5. Se usan hasta 504 retornos originales en bloques disjuntos de 21 sesiones desde el último cierre. Se excluyen bloques incompletos y se requieren al menos 12 completos. Se aplica una prueba binomial unilateral con ajuste de Holm entre los ISIN de cada revisión, contando los no evaluables. Solo se compra o amplía con p ajustado ≤ 0,05. La inferencia presupone signos independientes con probabilidad estable. El ajuste no cubre revisiones repetidas ni la selección previa del universo. Este contraste tampoco mide la magnitud de las pérdidas, la rentabilidad futura ni la precisión del valor intrínseco.
+
+**Asignación.** El escenario a tres años supone convergencia al valor conjunto actual. Para comprar exige un retorno anual compuesto neto superior o igual al mayor entre 10 % y la tasa de descuento del informe, y un margen positivo bajo estrés tras costes. El comité de 63 sesiones ofrece contexto independiente. Votan la media, la mediana reciente calibrada y la estimación probabilística. La mediana de cuatro bloques se ajusta con una regresión regularizada sobre los bloques filtrados ya vencidos. El bootstrap aporta el percentil de estrés sin repetir el voto de la media. La covarianza se anualiza con 252 sesiones.
+
+El optimizador maximiza retorno menos riesgo y costes, con aversión al riesgo 4. La covarianza usa hasta 504 retornos diarios originales por acción, alineados por fecha y regularizados hacia la diagonal. El riesgo se calcula en EUR. Cada retorno local se convierte con los cierres de divisa de ambos extremos de esa sesión. Las acciones en otras monedas requieren al menos 252 retornos emparejados, cobertura del 90 % de la ventana y un cambio para el cierre final. El impacto de mercado usa volatilidad local. La cartera se marca en EUR. Se estima impacto con la raíz de la participación en el volumen negociado y se contabiliza un coste supuesto del 0,25 % por lado. Las compras pendientes ya cuentan como riesgo. Las ventas pendientes no financian compras. No se incluyen dividendos, intereses, impuestos ni deslizamiento realizado. Los pesos, penalizaciones y costes son supuestos de simulación.
+
+**Aprendizaje continuo.** El modelo de cada cotización persiste en PostgreSQL con una huella de integridad. Una red de 12 unidades con proyección fija y salida regularizada incorpora etiquetas de 63 sesiones ya vencidas. Las tres salidas estiman el retorno, la volatilidad anualizada y la máxima caída desde un máximo en las siguientes 63 sesiones. Se registran sus errores por separado. Las dos salidas de riesgo son experimentales y no sustituyen a la covarianza. La influencia de los ejemplos se reduce a la mitad cada 504 sesiones. Los predictores usan retornos filtrados causalmente y los objetivos conservan los movimientos originales. Los ejemplos de entrenamiento solapados no equivalen a observaciones independientes. Los estudios parciales con precios verificables permiten entrenar, sin facultad de asignar capital ni liquidar operaciones.
+
+La evaluación guarda la predicción antes del resultado. Al completar cada bloque nuevo de 63 sesiones se compara el error cuadrático contra el comité ajustado y contra retorno cero. A partir de dos bloques disjuntos se resta un margen de incertidumbre de Student a la mejora media contra cada referencia. El menor de los dos resultados relativos, acotado entre cero y uno, determina el peso de la red dentro de la señal de precio. Es una regla prudencial con muestras pequeñas, sin garantía estadística de mejora futura. El panel muestra los errores y los bloques observados. Repetir un cierre o reiniciar el servicio no duplica ejemplos.
+
+El arranque automático local requiere iniciar sesión en Windows, mantener el equipo despierto y disponer de conexión y credenciales vigentes de Financial Hub. Una revocación del proveedor puede requerir renovar el acceso en Motores y datos.
+
+## Documentación de versiones anteriores
+
+
+El gestor incorpora [los seis repositorios financieros y sus recursos seleccionados](integrations/financial_models/README.md): Qlib, Kronos, TSFM Finance, FinBERT, FinGPT y FiNER. La pantalla **Gestor → Investigación → Modelos financieros y Qlib** muestra qué código, pesos y tareas están disponibles. Sus salidas fechadas pueden alimentar los siguientes dossiers y el aprendizaje, con validación independiente antes de cualquier uso en compras. El grafo [MCMCneuro](integrations/mcmcneuro/README.md) alimenta una familia neuronal residual; no reproduce una mente humana. El capital adicional se evalúa aparte en EUR, descontando costes, incertidumbre y riesgo incremental del lote.
+
+Terminal local de investigación de renta variable, laboratorio cuantitativo y gestor de cartera simulada. La búsqueda por símbolo, empresa o ISIN identifica la cotización y genera un dossier de 25 páginas. Cuando hay varias cotizaciones, se elige el mercado antes de generar el informe.
+
+## Abrir
+
+Para reducir consumo, `python scripts/configure_runtime.py --mode low` guarda un perfil de dos trabajadores, un hilo numérico por biblioteca y prioridad inferior a la normal en el lanzador Windows. Requiere reiniciar; conserva las simulaciones y los controles, con menor velocidad de rastreo. El [procedimiento gratuito de nube](ops/FREE_CLOUD.md) explica la preparación, los límites actuales de Oracle Always Free y el traslado íntegro. Preparar un paquete no significa que el gestor ya esté online: primero hacen falta la cuenta gratuita, capacidad y una restauración validada. El acceso directo puede pasar a una URL remota sin arrancar servicios locales.
+
+En este equipo, usa **PLAY Finding Alphas** o [Abrir Finding Alphas.vbs](Abrir%20Finding%20Alphas.vbs). La terminal escucha en [http://127.0.0.1:8517](http://127.0.0.1:8517). El acceso directo inicia el trabajador en segundo plano y reutiliza el servidor cuando ya está activo.
+
+Para preparar otro equipo, instala Python 3.10+, Node 22 y PostgreSQL 17. En Windows, ejecuta desde la raíz:
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-valuation.txt
-.\.venv\Scripts\python.exe scripts/create_shortcuts.py
+.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+Push-Location frontend
+npm ci
+npm run build
+Pop-Location
+.\.venv\Scripts\python.exe launcher.py
 ```
 
-Después, abre **Finding Alphas - PLAY** o **Abrir Finding Alphas.vbs**.
-Los accesos `.lnk` se generan en cada ordenador; no se distribuyen accesos con
-rutas de otro equipo. La instalación completa de `requirements.txt` es opcional
-y añade librerías de experimentación que la terminal básica no necesita.
+Configura `ALPHAS_DATABASE_URL` si usas un clúster externo. El lanzador puede crear un clúster dedicado en `.runtime/postgres`, con una contraseña local y un puerto de loopback separado. La instalación y los ficheros generados quedan fuera de Git.
 
-Alternativa con Docker: `docker compose up --build -d`, y abrir
-[localhost:8517](http://127.0.0.1:8517). El puerto se publica solo en loopback;
-no es un despliegue público con autenticación multiusuario.
+## Universo y análisis
 
-Para ejecutar las regresiones: instalar `requirements-dev.txt` y ejecutar
-`python -m pytest -q`. El workflow de GitHub ejecuta las mismas pruebas sin
-necesitar claves de proveedores ni cotizaciones en directo.
+- El catálogo combina los directorios Nasdaq y Nasdaq Trader de otras bolsas estadounidenses, el directorio de la SEC y el recorrido paginado de Yahoo Finance. El trabajador rota por las 59 regiones admitidas por el screener, con hasta 50 páginas por recorrido regional y una cola de hasta 48 análisis para rastreo automático. Actividad muestra las filas observadas, el total declarado por Yahoo y el cursor de cada mercado.
+- Universo muestra los símbolos activos y cuántos tienen un precio fechado en los últimos siete días. Amplía la búsqueda por nombre legal mediante GLEIF, o usa el LEI directamente en Investigación. El dossier parcial señala las partidas pendientes cuando solo se ha podido verificar la identidad, o cuando faltan cotización o estados. Cada fila separa mercado de cotización y domicilio legal.
+- El índice normaliza acentos, símbolos e identificadores. La búsqueda explícita consulta Yahoo y puede resolver un ISIN mediante OpenFIGI. `finding-alphas market-sync --pages 16` captura una muestra regional y fija la primera medición de referencia. Los precios del screener quedan fechados y sirven de respaldo para investigación. La liquidación de cartera requiere la cotización directa del proveedor.
+- La SEC aporta hechos contables y enlaces a expedientes de emisores verificados. Yahoo aporta cotizaciones, perfiles y estados anuales complementarios. La conciliación compara moneda, cierre y cifras independientes antes de combinar partidas. El BCE aporta FX fechado.
+- El dossier incluye perfil del emisor, cargos de dirección reportados, procedencia, cuentas, FCFF o ingreso residual, escenarios, Monte Carlo, riesgo, matrices e hipótesis cualitativas. Los faltantes se identifican en el informe. Los datos de dirección se pueden contrastar con los documentos del emisor enlazados.
+- Los análisis nuevos incluyen una sección **Financial Hub Pro** en PDF y Excel. Las fichas públicas disponibles por ISIN permiten consultar el gráfico en origen. El JSON conserva los enlaces y el material importado. La [guía de importación](docs/FINANCIAL_HUB.md) describe cómo incorporar tablas, series y gráficos autorizados.
+- FCFF usa un mínimo de 10.000 iteraciones de Monte Carlo. El histórico diario solo admite la última barra cuando había cerrado la sesión al capturarla. Se registran VaR y pérdida media de cola a 95 % y 99 %.
+- El descuento automático estima coste propio o WACC por empresa y moneda de cuentas. Usa referencias fechadas para EUR/USD, beta del proveedor y primas de riesgo explícitas; la deuda contable y los intereses son aproximaciones. Si faltan entradas, el análisis queda incompleto. Se puede elegir una tasa manual de escenario. La reinversión financia el crecimiento tanto en la previsión como en el terminal; sin ROIC histórico suficiente se supone ROIC igual al descuento, sin rentas extraordinarias sobre nuevas inversiones.
+- Banca y seguros usan ingreso residual, escenarios y simulación de ROE, reparto y coste propio, con filtros y cobertura compatibles. Los negocios cíclicos normalizan márgenes. REIT y farma sin beneficio operativo requieren un método específico y no reciben una valoración industrial automática. Los marcos sectoriales no sustituyen la diligencia del negocio, reservas, pipeline o capital regulatorio.
+- La anchura P10–P90 mide incertidumbre económica de los supuestos; la variación de medianas entre submuestras mide estabilidad numérica. La puntuación de selección es utilidad heurística, no rentabilidad esperada ni probabilidad calibrada.
+- Laboratorio permite reproducir momentum con ejecución al cierre siguiente, calcular correlaciones de cartera y tasar warrants vanilla. Con varias divisas se usa la última referencia BCE publicada en fecha anterior. El replay conserva la limitación de composición histórica del universo.
 
-## Qué está integrado
+## Cartera y autoridad
 
-La [revisión V4](docs/RESEARCH_WORKBENCH_V4.md) integra búsqueda del subyacente,
-tasación de warrants con comparación de modelos y probabilidades definidas,
-PDF visual de 14 páginas y ZIP con todas las parejas/tríos de comparación.
+El trabajador descubre, investiga y evalúa tres estrategias de compra simulada.
 
-- Monitor Financial Hub, búsqueda por empresa/mercado e historial persistente de análisis.
-- Estados anuales Yahoo/Financial Hub conciliados por periodo, moneda y unidades; fuentes y linaje por campo. Cotización con su fecha real, no una promesa de tiempo real.
-- CAPM/WACC; FCFF bear/base/bull con conductores anuales; Gordon y múltiplo de salida explícito; bridge EV→Equity; DDM multietapa y Residual Income para financieras cuando hay datos.
-- Riesgo histórico, VaR/ES, drawdown y evaluación fuera de muestra. La incertidumbre del DCF se separa de escenarios bursátiles de corto plazo.
-- Matrices de correlación/covarianza, shrinkage Ledoit-Wolf, autovalores, contribuciones al riesgo y frontera long-only. Sin series FX no se agrega riesgo entre divisas.
-- Warrants bancarios vanilla: BSM europeo y árbol americano con refinamiento, Greeks, IV cuando está identificada, bid/ask manual, escenarios, payoff y controles.
-- Excel con fórmulas de valoración, JSON, PDF, PNG de gráficos y archivos GeoGebra `.ggb` 2D/3D desde el mismo snapshot. Un análisis incompleto permite descargar sus datos Excel/JSON y explica por qué no emite valoración.
-- Revisión subjetiva opcional con modelo local y evidencias; no se sustituye por texto preescrito ni modifica las valoraciones. Las seis evaluaciones del pipeline no equivalen a seis analistas autónomos.
+| Estrategia | Condiciones principales |
+| --- | --- |
+| Value | Margen de seguridad mínimo del 30 % y controles contables y de caja. Usa los filtros value importados si existen. |
+| Small / mid cap | Capitalización de 100 M a menos de 10.000 M EUR, liquidez mínima, caja positiva y potencial de modelo. |
+| Grande con caída | Capitalización de al menos 10.000 M EUR y descenso del 18–55 % desde el máximo de cierres ajustados recientes, con liquidez, caja y potencial positivos. |
 
-La ERP inicial de **2% es un supuesto editable**, comparado con 5,5%; no significa
-error predictivo del 2%. Las fuentes gratuitas pueden fallar o discrepar. La referencia
-visual es una terminal profesional; no existe equivalencia de cobertura, infraestructura,
-seguridad certificada ni datos licenciados con Bloomberg.
+El gestor programa revisiones cada tres minutos si hay posiciones abiertas y cada diez minutos si la cartera está vacía. Un análisis nuevo puede adelantar la revisión. Actualiza las marcas cada minuto y pide un nuevo análisis de las posiciones cada cuatro horas o ante cambios materiales de precio. Combina valoración, momentum, volatilidad y dispersión del modelo. Optimiza los pesos en euros penalizando el peor ES al 95 % entre escenarios históricos y condicionados por volatilidad reciente, además de la rotación. Las decisiones de comprar, recomprar, mantener, ampliar, reducir y cerrar quedan documentadas. La liquidación exige una sesión regular abierta, cotización vigente y FX fechado. El motor registra costes de simulación y las ventas por FIFO.
 
-Los controles verifican identidades, estabilidad y coherencia interna. No certifican
-los estados contables ni garantizan precios futuros. El universo de portada es parcial.
-Warrants turbo, barrera, quanto y dilutivos necesitan modelos distintos y se rechazan.
+Cada revisión puede filtrar hasta 320 empresas además de las posiciones abiertas. Cada compra o ampliación tiene un mínimo de 550 EUR de valor en acciones, convertido con el tipo de cambio de la orden y redondeado al entero superior. El optimizador asigna pesos variables y la ejecución controla efectivo, concentración y rotación.
 
-La [revisión técnica actual](docs/REVISION_TECNICA_2026-11-13.md) documenta fuentes,
-correcciones, pruebas y límites. El [inventario](docs/CODE_INVENTORY.json) conserva
-los archivos retirados y sus hashes. La interfaz Streamlit previa y el pipeline de
-backtesting se mantienen como consumidores compatibles del núcleo común.
+El mandato activo fija un objetivo del 80 % de la liquidez disponible al iniciar, con fecha límite persistente de 13 días naturales. Busca superar el mínimo solicitado del 75 % mediante una senda gradual; las ganancias de mercado no cuentan como efectivo desplegado. Si faltan candidatas elegibles o datos suficientes, registra el déficit y los motivos sin fabricar compras. El techo bursátil es el 95 % del NAV neto; ninguna posición puede superar el 15,5 % y la entrada inicial tiene un techo del 10 %. Los límites regionales son 65 % Europa, 65 % EE. UU. y 25 % emergentes del NAV; por estrategia, value 80 %, grande 60 % y small/mid 60 %. Son límites de concentración, no cuotas que obliguen a comprar una categoría. El ticket mínimo puede impedir una compra aunque quede presupuesto. Planificación y ejecución usan valor de mercado en euros; el coste se conserva para FIFO y resultados. Una posición inmóvil sigue entrando en escenarios de riesgo; si faltan series, no se publica un riesgo completo. Se conserva el riesgo tras las órdenes realmente ejecutadas, separado del objetivo.
 
-## Instalación y comandos opcionales
+El planificador repone la cola de investigación cada minuto, priorizando posiciones y valoraciones prometedoras que necesitan actualizarse. Una vía de trabajo separada evita que las consultas largas de fuentes bloqueen las revisiones y las marcas. El gestor muestra trabajos de análisis persistidos con su estado, orden, motivo y fecha programada, además de sus resultados recientes. Próximas compras contiene únicamente planes con análisis, unidades e importe calculados; las candidatas pendientes de validación aparecen aparte. Un mercado cerrado permite planificar con un cierre fechado válido, pero la ejecución exige una nueva verificación de sesión, precio, tesis y límites. La revisión frecuente protege las tesis recientes válidas de pequeños ajustes del optimizador y no obliga a operar diariamente.
 
-En otro equipo: Python 3.10+, crear `.venv` e instalar
-`requirements-valuation.txt`. Para regenerar los accesos de Windows, ejecutar
-`scripts/create_shortcuts.py`. El arranque habitual es el acceso PLAY.
+En **Gestor → Decisiones**, **Guardar decisión** conserva la tesis, los importes y la revisión correspondiente en PostgreSQL. Las compras aplazadas recientes se pueden volver a consultar con su fecha original. **Ver revisiones anteriores** permite buscar y paginar el resto del historial. Una valoración con un potencial superior al 200 % queda pendiente de conciliación antes de que el gestor pueda usarla para dimensionar una orden.
 
-`python launcher.py` abre la terminal. Para compatibilidad:
-`python launcher.py --legacy-streamlit`; API aislada:
-`python launcher.py --api-only`. La documentación API está en `/docs`.
+El libro sincroniza splits y dividendos antes de marcar o negociar. Los splits enteros conservan el coste total; los casos con fracciones, bases importadas o revisiones de la fuente requieren conciliación y bloquean la valoración afectada. Los dividendos se reconocen como derechos por cobrar en la fecha exdividendo, sin convertirlos en efectivo gastable. El panel permite registrar un cobro verificado con fecha, importe bruto en euros y fuente; la simulación actualiza efectivo y reserva fiscal de forma idempotente. La reserva sigue siendo un escenario fiscal conservador, no una liquidación tributaria personal.
 
+Cada revisión conserva el análisis de entrada y el actual, el estado de la tesis cuantitativa, su cambio y los criterios de invalidación. Las comprobaciones cualitativas pendientes aparecen en el detalle. Con una tesis cuantitativa vigente, **Recuperar capital** vende las unidades enteras mínimas que cubren el capital pendiente tras costes y reserva fiscal estimada. Conserva al menos una acción, evita ampliaciones de la posición ya financiada y permite su reducción o salida cuando cambie el riesgo o la tesis. La orden se verifica otra vez dentro de la transacción del libro.
 
-## Main Commands
+El libro usa transacciones idempotentes para contabilizar efectivo, reserva y exposición. Los trabajos interrumpidos pueden recuperarse y los fallos transitorios tienen reintentos. En **Cartera**, la matriz agrupa los lotes por símbolo. Cada ficha descarga los lotes, movimientos, precios, FX y análisis asociados en JSON. También se puede descargar el histórico del capital en CSV y cada revisión en JSON. Las marcas muestran hora y cobertura porque los proveedores públicos pueden entregar datos con retraso.
 
-Run a complete illustrative layer analysis:
+La migración conserva efectivo, lotes y diario. Al transferir desde GitHub Actions, se detiene el escritor anterior y se coteja su último checkpoint antes de habilitar el nuevo. La revisión de cartera y el rastreo siguen siendo locales mientras no exista un host privado activo para ejecutarlos de forma continua. Consulta el [runbook](ops/README.md).
+
+## Verificación
 
 ```powershell
-python main.py --demo --exit-multiple 10
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Real snapshot with explicit analyst assumptions (rates in decimals):
+`ALPHAS_TEST_DATABASE_URL` habilita integración en una base dedicada cuyo nombre termina en `_test`. Las pruebas cubren recuperación de trabajos, controles contables, ausencia de anticipación en las señales, las tres compras simuladas con fallo transitorio inicial y concurrencia en las escrituras del libro.
+
+`python scripts/verify_manager_revision.py` ejecuta la batería completa en una base temporal nueva, la elimina al terminar y guarda salida y hash en `output/verification`. `python scripts/evaluate_manager_evidence.py` examina los análisis congelados en solo lectura: exige resultados futuros maduros, evita observaciones solapadas del mismo emisor y comunica la falta de evidencia. Esta evaluación describe las señales; no acredita el rendimiento del gestor completo ni alpha frente a un índice.
+
+## Riesgo adaptativo, recompras y aprendizaje
+
+La política `PAPER_ADAPTIVE_QUANT_2` utiliza programación lineal dispersa con HiGHS para minimizar el peor ES de dos distribuciones: la muestra original y una versión escalada por el segundo momento reciente, con semivida de veinte intervalos. El escalado nunca reduce la volatilidad original. Cada distribución tiene su propio umbral VaR y sus excesos: no se mezclan para diluir una cola. La matriz dispersa evita construir una identidad densa de tamaño histórico al cuadrado. Se conserva también el peor ES del libro realmente ejecutado. La covarianza regularizada OAS es un diagnóstico separado; no se presenta como sustituto de las colas empíricas. Referencias: [HiGHS en SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html) y [convención OAS](https://scikit-learn.org/stable/modules/generated/oas-function.html).
+
+Las entradas, recompras tras venta y ampliaciones tienen una evaluación explícita. Una recompra tras venta exige un análisis posterior a esa venta. Una ampliación tras caer al menos un 8 % desde el último lote exige fundamentales renovados, caja libre positiva, potencial mínimo del 20 %, P10 superior a −35 %, volatilidad anual máxima del 65 %, dispersión máxima de 0,80 y retorno a veinte sesiones superior a −20 %. La caída debe estar entre el 8 % y el 40 %. El coste por acción actual del último lote incorpora splits y gastos; sirve como referencia, sin reconstruir una cotización histórica. El tramo máximo es el 2,5 % del NAV y vuelve a comprobarse al liquidar. Una puntuación alta no permite omitir los requisitos de caída. El intervalo de noventa minutos entre operaciones, los tickets, la liquidez, el efectivo, la renovación por cambios de precio y los límites de cartera siguen aplicándose.
+
+Un trabajo de fondo cada seis horas ajusta una regresión ridge con interpretación bayesiana aproximada a los resultados netos relativos a ACWI en EUR a 63 sesiones. Solo usa señales congeladas y resultados maduros; mantiene separadas las versiones y los filtros. Necesita al menos sesenta observaciones sin solapamientos del mismo emisor, doce emisores y nueve meses de entrada. La validación usa los últimos tres meses como mínimo y elimina del entrenamiento los resultados que todavía no habían terminado al comenzar la validación. Exige treinta observaciones de entrenamiento, quince de validación, una reducción mínima del 5 % del error cuadrático frente a retorno activo cero y mejora positiva tras un margen agrupado por mes. Los parámetros se regularizan hacia cero; la incertidumbre añade un margen sandwich por mes para no tratar emisores expuestos a un episodio común como evidencia independiente.
+
+Una calibración aprobada puede subir o bajar la utilidad como máximo 0,025, con reducción por incertidumbre, y caduca a los siete días. Los coeficientes y su manifiesto se archivan sin sobrescritura; cada decisión registra el modelo y el ajuste empleados. El panel de riesgo muestra el estado del aprendizaje y los motivos de rechazo. No se reconstruyen señales antiguas ni se mezclan resultados de políticas incompatibles. Aprende de señales evaluables, incluidas las no compradas; no estima por sí sola el efecto de ejecución, impuestos o decisiones discrecionales del gestor completo. Si no hay evidencia madura, el ajuste es cero.
+
+La verificación local del 25 de noviembre de 2026 encontró 23.707 análisis, 228 señales elegibles congeladas y **cero resultados maduros evaluables**: todavía no hay calibraciones activables. El benchmark sintético del optimizador con 24 activos obtuvo medianas de aproximadamente 23, 44 y 93 ms para 252, 504 y 1.000 intervalos, respectivamente. Excluye proveedores, lectura de históricos y asignación entera; no mide rentabilidad ni acredita alpha. Las capturas están en `output/verification/adaptive-quant-2026-11-25`.
+
+## Informes sectoriales e integridad
+
+La investigación autónoma `autonomous-research-1` amplía el gestor con ocho capacidades conectadas:
+
+| Capacidad | Implementación y uso |
+|---|---|
+| Reproducción del gestor | Libro aislado con acciones enteras, FIFO, gastos, reserva fiscal, derechos de dividendo, pagos, splits y exclusiones de bolsa. Decide con la información fechada disponible y ejecuta en el siguiente cierre observado. Comparte el optimizador, el ajuste entero, la recuperación de capital y el margen de sustitución del motor operativo; deshace una sustitución si falla su compra. |
+| Investigación de alphas | Catorce características fechadas y cinco hipótesis económicas registradas: valoración, calidad, momentum, calidad en caída y caja defensiva. Calcula puntuaciones robustas y neutralización sectorial con suficientes comparables. |
+| Predicciones por horizonte | Modelos lineales regularizados y con interacciones a 21, 63 y 252 sesiones. Predicen retornos brutos relativos, suman una referencia estimada y publican incertidumbre y cuantiles empíricos del error posterior. Los costes se descuentan en la planificación, sin volver a deducir costes incluidos en una etiqueta neta. |
+| Cambios de régimen | Filtro causal bayesiano con distribución predictiva Student-t y estadísticos conjugados, limitado a 128 longitudes de régimen. Su prior y el truncamiento se documentan. El estado es de la cesta observada, no una predicción de caída bursátil. |
+| Planificación económica | Control predictivo convexo a tres etapas de 21 intervalos, con efectivo como alternativa, límites conjuntos, costes y covarianza en el mismo horizonte que los retornos. Cuando hay una predicción aprobada a 63 sesiones incorpora su estructura temporal; compara esperar y entrar parcialmente. Solo ejecuta la primera etapa. |
+| Aprendizaje de decisiones | Contrafactuales descriptivos de mantener, efectivo y tamaño estándar; separa mercado, selección, tamaño y comisiones conocidas. Con treinta decisiones maduras, diez emisores y seis meses, los errores observados pueden reducir optimismo y ampliar incertidumbre de las siguientes predicciones. No trata una racha ganadora como permiso para elevar el riesgo. |
+| Factores y dependencia | Descompone la covarianza OAS en componentes principales y riesgo residual, muestra concentraciones por sector, domicilio y moneda y calcula un escenario de correlación uno. Sin series observadas de tipos o crédito, no inventa exposiciones a esos factores económicos. |
+| Modelos competidores | Registra cada especificación y dataset antes de evaluarlos. Separa entrenamiento, selección de familia y test posterior; purga etiquetas, aplica embargo y calcula diagnósticos DSR y FDR. Los modelos experimentales se reproducen con ajustes que solo usan resultados terminados antes de cada decisión, en libros paralelos al de la política base. |
+
+En **Gestor → Investigación → Ejecutar análisis completo** se encolan los métodos cuantitativos, el pipeline de señales, las integraciones con FinRL, los seis modelos financieros y la calibración. La última ejecución muestra el estado de cada trabajo y los resultados por motor disponibles. TradingView y Coinbase requieren un símbolo explícito.
+
+La sección **Gestor → Investigación → Modelos y calibración** permite ejecutar la evaluación autónoma y descargar sus evidencias. También se programa cada seis horas en el trabajador de fondo. La pantalla de riesgo muestra régimen, factores y plan temporal, y cada decisión conserva el modelo y los horizontes utilizados. Los modelos sin aprobar quedan en investigación. El modelo activo se vacía cuando una nueva evaluación deja de justificar su autorización, y las predicciones caducan a los siete días.
+
+Las fuentes de investigación y de ejecución se conservan separadas. Las capturas nuevas guardan cierres ajustados para resultados, cierres del proveedor convertidos a EUR y su FX, pero estos últimos siguen sin certificarse como precios históricos `as-traded`. El replay es una aproximación a cierres diarios, no una reproducción de sesiones intradía. El catálogo existente no documenta un universo histórico completo de deslistados: **la evaluación actual mantiene todos los modelos nuevos en investigación y no permite su promoción**. Ni una rentabilidad simulada ni un DSR alto sustituyen esa evidencia. El feedback de decisiones es una comparación descriptiva, no una estimación causal ni la atribución completa de resultados realizados.
 
 ```powershell
-python main.py --ticker AAPL --rf 0.04 --kd 0.055
+.\.venv\Scripts\python.exe scripts/run_quant_research.py
+.\.venv\Scripts\python.exe scripts/run_quant_research.py --offline-dataset ruta\dataset.json
 ```
 
-Informe completo con contraste SEC, horizonte de 8 años y opinión generativa local:
+El primer comando guarda experimentos, modelos y diagnóstico; no inicia trabajadores ni modifica efectivo, lotes, movimientos o análisis anteriores. El segundo usa un JSON con `snapshots`, `market`, `benchmark` opcional y fechas opcionales `start`/`end`; no publica modelos. Cada paquete de `market` separa `execution_prices`, `research_prices`, `execution_fx` para cotizaciones no EUR y `actions`. Los eventos admitidos son `SPLIT`, `DIVIDEND` y `DELISTING`; una exclusión sin liquidación conocida deja la posición sin conciliar, y una liquidación explícita a cero conserva la pérdida. La marca `universe_verified` de un dataset local solo etiqueta ese informe offline y nunca autoriza una predicción en el gestor operativo.
 
-```powershell
-python main.py --ticker AAPL --rf 0.04 --kd 0.055 --years 8 --exit-multiple 10 --cik 320193 --bot
-```
+Referencias metodológicas: [detección bayesiana causal de cambios](https://arxiv.org/abs/0710.3742), [planificación multiperiodo](https://web.stanford.edu/~boyd/papers/cvx_portfolio.html), [Deflated Sharpe Ratio](https://davidhbailey.com/dhbpapers/deflated-sharpe.pdf) e [interacciones predictivas en valoración de activos](https://www.nber.org/papers/w25398). Son fundamentos de los métodos, no validaciones económicas de esta implementación.
 
-El modelo local ya está instalado en este workspace. En otra máquina:
-`python scripts/setup_local_analyst.py` (aprox. 4,7 GB, sin API de pago).
-El proceso se inicia en loopback y se cierra al terminar. La narrativa es
-interpretación no certificada; no modifica los precios y se rechaza si falla
-la validación de citas o contradice ciertas relaciones matemáticas verificables.
+El resumen del gestor muestra la conciliación del efectivo desde el capital inicial y el desglose del resultado neto con ventas, posiciones abiertas, dividendos y reserva fiscal simulada. La revisión `research-2.9` estima la liquidez con la media de cierre por volumen de las últimas 20 sesiones, convertida a EUR al tipo de cambio de la valoración.
 
-Preserved alpha research pipeline, with explicit illustrative data:
+La terminal separa resumen, decisiones, investigación, riesgo, actividad y reglas. La última revisión se muestra por defecto. El historial y el detalle de cálculo se abren a demanda. El riesgo anterior, el objetivo continuo y el libro ejecutado tienen etiquetas separadas. La descomposición del ES 95 % usa los mismos intervalos en EUR y reparte de forma simétrica los empates en la cola. Sus contribuciones suman el ES del libro. Un bootstrap circular de 500 muestras con bloques de cinco intervalos ilustra la estabilidad de la estimación.
 
-```powershell
-python main.py --research --provider synthetic
-```
+La búsqueda reserva aproximadamente un tercio de la cola a emisores sin analizar, devuelve las plazas sin uso a las actualizaciones y protege las posiciones mantenidas. La cuota se calcula sobre la cola activa, evitando que reposiciones de una sola plaza eliminen las actualizaciones. Las tareas ordinarias comparten prioridad y se atienden por antigüedad para que el descubrimiento no quede bloqueado indefinidamente. La prioridad de investigación combina potencial acotado, cobertura, liquidez y dispersión; sirve para ordenar trabajo y no sustituye los filtros de compra. Las cotizaciones de un emisor ya investigándose se excluyen del siguiente lote.
 
-Reproduce an exported analysis with `python main.py --input path/to/summary.json`.
-Run validation with `python -m pytest -q`. Missing external evidence appears as
-`SKIPPED`; failing downloads never silently become observed market data.
+Los análisis nuevos con FCFF añaden valoración inversa y sensibilidad al descuento usando la misma función de flujos, reinversión y puente a patrimonio del modelo operativo. La búsqueda discretizada de crecimiento entre −12 % y +25 % informa las raíces encontradas y sus residuos, sin garantizar unicidad ni extrapolar fuera del dominio. Bancos y modelos incompatibles no reciben FCFF industrial. Los diagnósticos no cambian las órdenes ni los documentos anteriores.
 
-Run only the API:
+La revisión `research-2.7` añade búsqueda por emisor y alternancia entre sectores y países, con preferencia por la cotización líquida y sin desplazar posiciones ya mantenidas. La identidad usa CIK y, si falta, ISIN o coincidencia de nombre, web y domicilio; esta última es una aproximación y no certifica identidad jurídica. Los análisis nuevos guardan percentiles sectoriales con al menos ocho emisores comparables por indicador, fechas y referencias de origen. El ajuste de calidad se regulariza hacia el punto medio y se limita a dos puntos de puntuación: es una regla heurística pendiente de validación fuera de muestra.
 
-```powershell
-python launcher.py --api-only
-```
+Los objetivos continuos de riesgo se convierten conjuntamente en acciones enteras mediante MILP, incluyendo tickets, gastos, efectivo, participación diaria y límites de exposición. El déficit de despliegue puede agruparse con hasta 24 horas del ritmo futuro, sin cambiar el objetivo ni la fecha original y sin repetir ese adelanto cuando ya se ha invertido. Las órdenes calculadas y el riesgo del libro realmente ejecutado se muestran por separado.
 
-Run only the dashboard:
+Una rotación voluntaria compara conservar la posición con sustituirla usando un escenario prudente del comprador, FIFO, deslizamiento, comisiones y reserva fiscal simulada. Exige un margen adicional de modelo del 2 %, que no es una rentabilidad esperada ni una probabilidad. La venta y las compras que la justifican forman una transacción: si falta la compra necesaria, se deshace la sustitución. Las salidas obligatorias por tesis o riesgo conservan su prioridad. La reserva fiscal utiliza el escenario del simulador, no un cálculo fiscal personal. Estos cambios no reescriben análisis, operaciones ni mandatos históricos y no acreditan alpha ni garantizan éxito.
 
-```powershell
-python launcher.py --dashboard-only
-```
+La tesis muestra el precio máximo de compra y el nivel de revisión de la posición. Las entradas autónomas verifican el precio con gastos en la divisa del valor. El recorte ordinario por volatilidad exige superar el objetivo en dos cierres consecutivos, reducir la volatilidad al menos 0,25 puntos porcentuales y conservar o mejorar el riesgo de cola. Entre recortes por volatilidad del mismo símbolo se esperan cinco sesiones observadas. Las salidas por límites duros se controlan por separado. El replay admite una comparación con la disciplina anterior mediante `--compare-trade-discipline`.
 
-## API Highlights
+La revisión `research-2.6` identifica el derecho cotizado antes de permitir la valoración empresarial. Los indicios de preferentes, warrants, derechos, unidades y recibos de depósito sin ratio conciliado bloquean las compras automáticas; el nombre del instrumento procedente del catálogo se conserva aunque cambie el perfil de empresa. Estos controles no certifican todos los términos contractuales ni sustituyen su conciliación.
 
-- `POST /api/v1/analysis`: shared layer engine (snapshot or `{"demo": true}`).
-- `POST /api/v1/research/company` y `/company/excel`: empresa online e informe completo.
-- `POST /api/v1/research/warrant`: contrato vanilla bancario y escenarios.
-- `GET /api/v1/analysis/example`: reproducible illustrative input schema.
-- `POST /api/v1/analysis/pdf` and `/excel`: exports of the same analysis.
+Todas las estrategias, incluida value, requieren al menos 500.000 EUR de negociación diaria observada. Las compras acumuladas por símbolo y día UTC no pueden superar el 1 % de ese volumen; planificación y liquidación comprueban el límite. Los gastos de simulación siguen siendo una referencia, no una garantía de ejecución. El gestor evalúa elegibilidad antes de aplicar el máximo de 320 revisiones y prioriza señales vigentes sobre descubrimientos incompletos. Los estados anuales complementarios se almacenan en caché durante seis horas; cotización de ejecución y número actual de acciones se consultan por separado.
 
-- `POST /api/pipeline/run`: run the pipeline synchronously.
-- `POST /api/pipeline/jobs`: submit a background run.
-- `GET /api/pipeline/jobs/{job_id}`: inspect job status/result.
-- `GET /api/runs/latest`: read the latest persisted summary.
-- `GET /api/runs`: list persisted run summaries.
-- `POST /api/valuation/ingest`: ingest valuation inputs.
-- `GET /api/valuation/excel`: download the latest DCF workbook.
+Las nuevas capturas conservan la señal, los filtros y las versiones que existían al terminar el análisis. Un trabajo diario independiente captura resultados posteriores y una referencia ACWI en EUR, aunque se actualice el modelo o se deje de priorizar una empresa. `/api/portfolio/evaluation` y `python scripts/evaluate_manager_evidence.py` evalúan todas las cohortes guardadas, sin límite de las últimas 5.000 filas, y comparan fechas comunes de la cartera con la referencia. Los informes antiguos permanecen intactos: si no guardaron su señal, no se reconstruye una con reglas actuales. No se presenta rentabilidad en divisas sin verificar como rentabilidad en euros ni se anuncia alpha demostrado.
 
-Pipeline artifacts are written under `reports/pipeline_run`.
+La comparación matemática `shadow-research-1` hace converger ROIC a WACC y añade un escenario conjunto adverso. Con al menos seis cambios anuales comparables calcula perturbaciones de crecimiento y margen con covarianza histórica regularizada y colas de estrés; las perturbaciones de descuento y crecimiento terminal siguen siendo supuestos explícitos. Estos resultados son diagnósticos, no entradas de las órdenes. El riesgo de cartera alinea intervalos observados idénticos para evitar acumular varias sesiones bajo la etiqueta de un día; los escenarios conjuntos y la concentración por sector, divisa y domicilio se muestran aparte. Las probabilidades de éxito y la mejora económica siguen sin estar acreditadas fuera de muestra.
+
+La edición sectorial añade marcos para 21 grupos de negocio y fichas específicas por tipo de activo. Farma incorpora ensayos de ClinicalTrials.gov y extractos de farmacología de openFDA con conciliación conservadora de identidad. La cobertura cuantitativa mide disponibilidad de indicadores; no confianza. Los modelos contractuales pendientes quedan identificados y no se valoran como empresas operativas. Consulta [la revisión y sus límites](docs/REVISION_SECTORIAL_2026-11-21.md).
+
+
+El flujo quant causal de cuatro capas, la dinamización de compras sin exposición mínima forzada y las conexiones aisladas GS-Quant/TradingView/FinRL están documentados en [QUANT_PIPELINE.md](docs/QUANT_PIPELINE.md), incluida la cobertura real y pendiente de profundidad de mercado.
+
+La política de selección por horquillas, los vetos de empresas trampa, el análisis macro y de valor adverso a largo plazo y la auditoría contra MSCI World se detallan en [ADAPTIVE_AND_LONG_VALIDATION.md](docs/ADAPTIVE_AND_LONG_VALIDATION.md). La validación de quince años permanece bloqueada por falta de evidencia histórica, sin afirmar superioridad sobre el índice.
+
+El registro transaccional de compras/ventas, sus motivos y aprendizaje, y los avisos persistentes por aplicación/correo se documentan en [TRADE_JOURNAL_NOTIFICATIONS.md](docs/TRADE_JOURNAL_NOTIFICATIONS.md). El envío de correo requiere configurar privadamente la cuenta; no se declara conectado por conocer solo el destino.

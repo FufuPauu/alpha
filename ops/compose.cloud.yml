@@ -1,0 +1,43 @@
+# Merge from the repository root with: docker compose -f docker-compose.yml -f ops/compose.cloud.yml ...
+# Private host only: access through authenticated SSH/VPN. No public web or database ports.
+services:
+  db:
+    cpus: ${ALPHAS_DB_CPUS:-0.5}
+    mem_limit: ${ALPHAS_DB_MEMORY:-1g}
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "work_mem=8MB", "-c", "max_connections=40"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  api:
+    cpus: ${ALPHAS_API_CPUS:-0.5}
+    mem_limit: ${ALPHAS_API_MEMORY:-768m}
+    environment:
+      ALPHAS_RESOURCE_MODE: low
+      ALPHAS_WORKERS: "2"
+      ALPHAS_NUMERIC_THREADS: "1"
+    init: true
+    stop_grace_period: 180s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:8517/api/health',timeout=4))['status']=='OK'"]
+      interval: 30s
+      timeout: 6s
+      retries: 4
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+  worker:
+    cpus: ${ALPHAS_WORKER_CPUS:-1.0}
+    mem_limit: ${ALPHAS_WORKER_MEMORY:-1536m}
+    environment:
+      ALPHAS_RESOURCE_MODE: low
+      ALPHAS_WORKERS: "2"
+      ALPHAS_NUMERIC_THREADS: "1"
+    init: true
+    stop_grace_period: 180s
+    depends_on:
+      api:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

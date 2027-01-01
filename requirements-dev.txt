@@ -1,3 +1,0 @@
--r requirements-valuation.txt
-pypdf>=5,<7
-statsmodels>=0.14,<1

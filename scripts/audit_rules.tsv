@@ -1,0 +1,101 @@
+regla	control	estado	evidencia_o_prerrequisito
+1	Extracción limpia	Verificado	Texto completo y bloques con posición por página en evidencia.json. Contraste visual de las tablas publicadas.
+2	Formatos	Corregido	Fechas ISO 8601, monedas ISO 4217, cifras CSV sin millares y cierre fiscal sin agrupación de dígitos.
+3	Faltantes y ceros	Verificado	Campos vacíos y ceros explícitos en datos_contables_y_procedencia.csv. Se retuvo cero cuando la fuente lo registró.
+4	Duplicados	Verificado	Unicidad por símbolo, cierre y variable. Las cifras repetidas en resumen y cuerpo se contrastaron como referencias.
+5	Totales	Verificado	Identidades del balance, puente FCFF, ingresos por producto, estado de resultados y cambio de efectivo.
+6	Unidades y escala	Verificado	Importes nativos en CSV, millones en PDF, puntos porcentuales para diferencias y acciones en unidades.
+7	Trazabilidad	Verificado	Página, celda, columna, cierre, fecha publicada, accession, etiqueta y URL. SHA-256 del PDF y archivos originales.
+8	Enriquecimiento	Corregido	10-K de Apple, CPI-U de BLS y metadatos de sesiones. El informe identifica los insumos pendientes.
+9	Clasificación de variables	Verificado	Rótulos observado, derivado y ausente. El glosario distingue supuestos de salidas.
+10	Valores atípicos	Verificado	Detección por 3σ e IQR en retornos e ingresos. Listas en resultados.json y puntos marcados en la figura.
+11	Escalado	Verificado	Z-score de retornos, Min-Max y base 100 de precios. PCA con variables estandarizadas.
+12	Imputación	Condicionado	Se conserva el faltante. Interpolación local para huecos de CPI interiores solo tras revisión y si se identifica como estimación. Cierres, partidas y eventos quedan sin imputar.
+13	Frecuencia y calendario	Corregido	Cadencias fiscales, agrupación mensual/trimestral/anual por cierre de mercado y exclusión de barras intradía.
+14	Inflación y FX	Verificado	Ingresos nominales y USD de septiembre de 2026. Capitalización en EUR con el FX del snapshot.
+15	Diccionario	Verificado	Glosario del informe y procedencia por observación en CSV.
+16	Triple validación	Parcial	DCF y sensibilidad recalculados con NumPy, Decimal y fórmula cerrada. También hubo controles de sumas críticas y contraste impreso. Parte de los indicadores se reprodujo con un método principal.
+17	Consistencia interna	Verificado	Comparación de celdas contables, cifras de portada, Monte Carlo, riesgo y resumen del snapshot.
+18	Porcentajes y pp	Corregido	Participaciones que suman 100 %, redondeo de cuotas y diferencia ROIC menos descuento expresada en pp.
+19	Signos	Verificado	Capex positivo como magnitud a restar, flujos 10-K con su signo, VaR/ES como pérdidas y drawdown negativo.
+20	Supervivencia	Condicionado	Replay de universo fijo. Se requiere universo histórico con altas, bajas y retornos de exclusión para inferir rendimiento de estrategia.
+21	Falacias estadísticas	Verificado	Concentración de caja e ingresos, denominador del ROIIC, correlación no causal. Faltan grupos comparables para una prueba de reversión de Simpson.
+22	Redondeo	Verificado	Control de celdas impresas y proyecciones a precisión completa. Una cifra impresa se compara con el redondeo declarado.
+23	Límites	Verificado	Pruebas con empates de cola, barra parcial, diferenciales de descuento en el límite, huecos, cero y dominios inválidos.
+24	Afirmaciones sin respaldo	Corregido	La cobertura mide disponibilidad de indicadores. Sucesión de CEO contrastada con Apple. Se identifican hipótesis de rentabilidad y concentración sin evidencia suficiente.
+25	Referencias cruzadas	Verificado	Numeración de las 25 páginas, índice e identificadores SHA-256/UUID/Parquet vinculados.
+26	Temporalidad	Corregido	Hora de captura, hora de cotización, hora de descarga, fecha del cierre y publicación conservadas.
+27	Anualización	Verificado	Retorno compuesto de 252 sesiones, volatilidad escalada por raíz y CAGR de ingresos con controles cruzados.
+28	Circularidad	Verificado	Puente del DCF y celdas del libro comprobados con flujo unidireccional de supuestos hacia resultados.
+29	Log de errores	Verificado	Tabla de incidencias con página, dato previo y corrección o escenario de sensibilidad.
+30	Fiabilidad del original	Verificado	Valoración 0–100 con ponderaciones y motivos explícitos para AAPL.
+31	Media, mediana y moda	Verificado	Retornos diarios e ingresos. Moda ausente cuando todas las frecuencias son unitarias.
+32	Ponderaciones	Verificado	Conversión de caja como razón de sumas, pesos por ingresos y cartera ponderada.
+33	Geométrica y CAGR	Verificado	CAGR nominal, real y crecimiento compuesto de patrimonio bursátil.
+34	Dispersión	Verificado	Varianza y σ muestrales, IQR y CV con cautela si la media es próxima a cero.
+35	Percentiles	Verificado	P5, P10, P25, P50, P75, P90, P95 y P99 de retornos e ingresos.
+36	Pareto	Verificado	Contribución y peso acumulado de cinco categorías del 10-K.
+37	Márgenes y eficiencia	Verificado	Margen bruto, operativo, neto, conversión quinquenal, liquidez y composición del crecimiento.
+38	YoY, QoQ y MoM	Parcial	YoY fiscal y variaciones bursátiles de periodos cerrados. Faltan series contables trimestrales y mensuales homogéneas en el dossier.
+39	Elasticidades	Parcial	Elasticidad descriptiva de coste de ventas frente a ingresos. Volumen y precio unitario faltantes para la elasticidad de demanda.
+40	Punto de equilibrio	Condicionado	DCF inverso frente al precio. El break-even operativo exige coste fijo, precio y coste variable unitario.
+41	Efecto precio, volumen y mix	Condicionado	Cambio reconciliado por categoría. Descomposición precio–volumen requiere unidades y precios netos comparables.
+42	Interpolación y extrapolación	Condicionado	Escenarios y pronóstico con cortes cronológicos. No se imputaron observaciones con consecuencias para el DCF o retornos.
+43	SMA y EMA	Verificado	Ventana de 20 sesiones en aapl_indicadores_mercado.csv.
+44	Cohortes	Condicionado	Faltan unidades seguidas por alta, permanencia y baja. Las ventanas temporales de retornos son cortes, no cohortes.
+45	Base 100	Verificado	Cierres ajustados e ingresos reindexados desde la primera observación válida.
+46	Run-rate	Condicionado	Faltan periodos subanuales comparables y ajuste estacional de variables operativas.
+47	HHI	Verificado	Suma de cuotas de las categorías al cuadrado.
+48	Valor esperado	Verificado	Media Monte Carlo condicional. Tres casos equiprobables como ejercicio de sensibilidad, con pesos ilustrativos.
+49	VAN y TIR	Verificado	Entrada a EV de mercado, flujos de empresa y valor residual al último año. TIR por búsqueda de raíz.
+50	Payback	Verificado	Simple y descontado hasta el horizonte publicado. Se muestra efecto de liquidación terminal.
+51	Ajustes probabilísticos	Parcial	Normal, Student-t, lognormal de 1+r y Pareto de cola con KS reestimado por bootstrap. Poisson requiere recuentos.
+52	Asimetría y curtosis	Verificado	Sesgo y exceso de curtosis con corrección muestral.
+53	Pearson, Spearman y Kendall	Verificado	Cierres comunes AAPL, SPY y MSFT en USD.
+54	Covarianza	Verificado	Matriz muestral anualizada y comprobaciones de simetría.
+55	Regresión multivariante	Verificado	OLS exploratoria con SPY y MSFT. R², R² ajustado, p-valores, F e intervalos HAC.
+56	Diagnóstico OLS	Verificado	Breusch–Pagan, Durbin–Watson y VIF.
+57	Hipótesis	Verificado	Welch, ANOVA, Mann–Whitney y chi-cuadrado con tamaños de efecto y ajuste Holm.
+58	Intervalos 90/95/99	Parcial	Bootstrap en bloques para exceso medio, bandas Monte Carlo y ARIMA/SARIMA, intervalos HAC y credibilidad Beta. Resta calibrar los intervalos de otras estimaciones exploratorias.
+59	Monte Carlo ≥10.000	Corregido	Piso de intentos en API, trabajador y analizador. Conservar el recuento de aceptadas y rechazadas.
+60	VaR y CVaR	Corregido	Cola empírica diaria al 95 % y 99 % con peso fraccional en el corte.
+61	Sharpe, Sortino y Calmar	Corregido	Se publican ratios históricos anualizados. Tasa objetivo diaria de cero para Sharpe y Sortino.
+62	Drawdown y recuperación	Corregido	Máximo drawdown, episodios recuperados y duración media en sesiones. Episodio abierto contado aparte.
+63	STL y ARIMA/SARIMA	Verificado	Ensayo de periodo 5, corte cronológico y comparación con pronóstico cero.
+64	Markov	Verificado	Matriz y distribución estacionaria de estados caída/no caída con datos de AAPL.
+65	Optimización	Verificado	CVaR por programación lineal con topes de activos, región, estilo y rotación de la política.
+66	Sensibilidad y escenarios	Verificado	Bajista, base y alcista. Cuadrícula de descuento y crecimiento terminal más gradientes locales.
+67	PCA	Verificado	Descomposición SVD de retornos estandarizados de tres series sincronizadas.
+68	Bayes	Verificado	Prior Beta(1,1), actualización con conteos de retrocesos, intervalos de credibilidad explícitos.
+69	Gradientes	Verificado	Derivadas por diferencia central con comprobación analítica del margen, expresadas en USD por pp.
+70	Ruptura estructural	Verificado	CUSUM de residuos de OLS. Interpretación exploratoria y sujeta a la muestra.
+71	Modularidad	Corregido	Separación captura, reconciliación/modelado y salida. El estimador de cola se reutiliza en investigación y cartera.
+72	Tipos y docstrings	Parcial	Aplicados al código nuevo y funciones corregidas. Partes preexistentes siguen con tipado parcial.
+73	Vectorización	Verificado	Difusión NumPy para simulación y bootstrap. Iteraciones necesarias conservadas en estados de backtest y trazabilidad.
+74	Esquema, aserciones y pruebas	Corregido	Pydantic, validación de dominios, unicidad e integridad por SHA-256. Incluye regresiones y suite con PostgreSQL aislado.
+75	Excepciones y logging	Verificado	Errores específicos de captura/reconciliación y registro de resultados. Validaciones fallidas devuelven código distinto de cero.
+76	Determinismo	Verificado	Semilla fija para Monte Carlo y bootstrap, pruebas de igualdad y datos congelados.
+77	Configuración	Corregido	Número de sorteos, parámetros de shocks, confianza y semilla definidos en constantes o modelo.
+78	Memoria	Verificado	Cálculo matricial acotado por horizonte y número de simulaciones. Float64 para el descuento y Decimals para validación, con mediciones del tamaño de las tablas.
+79	Look-ahead	Corregido	Cierre regular requerido en Yahoo y comprobación de invariancia de prefijo del replay. Faltan vintages históricos para certificar point-in-time.
+80	Implementaciones estadísticas	Verificado	NumPy, SciPy y Statsmodels producen las salidas que cumplen sus prerrequisitos.
+81	Exportación	Corregido	CSV, dossier y libro Excel con fórmulas reactivas y controles de balance.
+82	Gráficos analíticos	Corregido	Ingresos reales y nominales, outliers, residuos, bandas de pronóstico e histograma DCF con barras.
+83	Rendimiento	Verificado	Cronometraje real del DCF y de tres fases del pipeline. Arrays vectorizados en simulaciones.
+84	Dependencias	Verificado	Versiones efectivas incluidas en resultados.json y comando de reproducción.
+85	Documentación ETL	Verificado	Captura de PDF/Parquet/JSON, conciliación, cálculo y exportación con las órdenes del informe.
+86	BLUF	Verificado	Hallazgo de valoración y controles críticos al inicio.
+87	Explicación multinivel	Verificado	Lectura ejecutiva y fórmula para los principales resultados cuantitativos.
+88	Magnitud práctica	Verificado	Efectos en USD por acción, magnitud en pp o pb y tamaños de efecto para cada prueba.
+89	Puntos ciegos	Verificado	Comparables, WACC, capital operativo, universo histórico y planes de datos abiertos.
+90	Benchmarks	Verificado	SPY, IBEX, referencia de retorno cero y benchmarks internos fiscales/teóricos. Identificación de incompatibilidades.
+91	Nuevos KPI	Verificado	Indicadores adelantados propuestos con fórmula, interpretación y datos faltantes.
+92	Rediseño	Corregido	Cobertura observada/derivada, histograma desde cero y ejes temporales verificables.
+93	Supuestos de mayor sensibilidad	Verificado	Rango de derivadas y cuantificación del peso terminal.
+94	Checklist decisorio	Verificado	Acciones condicionales para puerta de datos, valoración, fragilidad y riesgo.
+95	Limitaciones	Verificado	Sección específica sobre fuente, horizonte, calibración, ventanas y reproducibilidad.
+96	Red team	Verificado	Cinco preguntas respondidas con datos y dependencias explícitas.
+97	Estándar visual	Verificado	Tablas Markdown, ecuaciones, PDF y gráfico a alta resolución.
+98	Faltantes explícitos	Verificado	Se utiliza [DATO NO DISPONIBLE EN EL DOCUMENTO] cuando el dato no se obtuvo del dossier.
+99	Resumen ejecutivo	Verificado	Resumen final de un máximo de 300 palabras con magnitudes validadas.
+100	Plan de iteración	Verificado	Pasos para ampliar la cobertura, calibrar el modelo y validar fuera de muestra.

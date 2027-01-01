@@ -1,10 +1,50 @@
+x-alphas-env: &alphas-env
+  ALPHAS_DATABASE_URL: postgresql://alphas@db:5432/alphas
+  PGPASSWORD: ${ALPHAS_DB_PASSWORD:?Define ALPHAS_DB_PASSWORD}
+  ALPHAS_ENABLE_PAPER_WRITES: ${ALPHAS_ENABLE_PAPER_WRITES:-0}
+  ALPHAS_ADMIN_TOKEN: ${ALPHAS_ADMIN_TOKEN:-}
+  ALPHAS_SEC_USER_AGENT: ${ALPHAS_SEC_USER_AGENT:-FindingAlphas/2.0}
+
 services:
-  app:
-    build: .
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: alphas
+      POSTGRES_USER: alphas
+      POSTGRES_PASSWORD: ${ALPHAS_DB_PASSWORD:?Define ALPHAS_DB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d alphas -U alphas"]
+      interval: 4s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    restart: unless-stopped
+  api:
+    build:
+      context: .
+      args:
+        ALPHAS_WITH_NEURAL: ${ALPHAS_WITH_NEURAL:-0}
+    image: finding-alphas:local
+    environment: *alphas-env
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
       - "127.0.0.1:8517:8517"
     volumes:
-      - alphas_cache:/app/.cache
+      - research:/var/lib/alphas
+    restart: unless-stopped
+  worker:
+    image: finding-alphas:local
+    command: ["finding-alphas","worker"]
+    environment: *alphas-env
+    depends_on:
+      api:
+        condition: service_started
+    volumes:
+      - research:/var/lib/alphas
     restart: unless-stopped
 volumes:
-  alphas_cache:
+  postgres:
+  research:

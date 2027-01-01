@@ -1,0 +1,158 @@
+{
+  "version": "financial-model-hub-1",
+  "repositories": {
+    "kronos": {
+      "repository": "https://github.com/shiyu-coder/Kronos",
+      "folder": "Kronos",
+      "commit": "67b630e67f6a18c9e9be918d9b4337c960db1e9a",
+      "role": "OHLCV_FORECAST",
+      "code_license": "MIT",
+      "source_scope": "COMPLETE_WORKING_TREE_NO_HISTORY_REQUIRED"
+    },
+    "finbert": {
+      "repository": "https://github.com/ProsusAI/finBERT",
+      "folder": "finBERT",
+      "commit": "3b4bfed383a8bb6b013db2f1ce9c766ff5100d24",
+      "role": "FINANCIAL_SENTIMENT",
+      "code_license": "Apache-2.0",
+      "source_scope": "COMPLETE_WORKING_TREE_NO_HISTORY_REQUIRED"
+    },
+    "tsfm": {
+      "repository": "https://github.com/DeepIntoStreams/TSFM_Finance",
+      "folder": "TSFM_Finance",
+      "commit": "7a377ee8e9a0f6bb49af6c79252839d0efeebe4c",
+      "role": "FINANCIAL_TIME_SERIES",
+      "code_license": "Apache-2.0",
+      "source_scope": "COMPLETE_WORKING_TREE_NO_HISTORY_REQUIRED"
+    },
+    "qlib": {
+      "repository": "https://github.com/microsoft/qlib",
+      "folder": "qlib",
+      "commit": "54355232463878d2eebb91fe0ee5fa7fa1f5976c",
+      "role": "QUANT_RESEARCH_PLATFORM",
+      "code_license": "MIT",
+      "source_scope": "COMPLETE_WORKING_TREE_NO_HISTORY_REQUIRED"
+    },
+    "fingpt": {
+      "repository": "https://github.com/AI4Finance-Foundation/FinGPT",
+      "folder": "FinGPT",
+      "commit": "464916bdf91afaaecb5a504aee1b2a66bc444653",
+      "role": "FINANCIAL_LANGUAGE",
+      "code_license": "MIT",
+      "source_scope": "COMPLETE_WORKING_TREE_NO_HISTORY_REQUIRED"
+    },
+    "finer": {
+      "repository": "https://github.com/nlpaueb/finer",
+      "folder": "finer",
+      "commit": "863bb37e877e462e0b1cf9c211994978a348234a",
+      "role": "FINANCIAL_NUMERIC_RECOGNITION",
+      "code_license": "MIT",
+      "source_scope": "COMPLETE_WORKING_TREE_NO_HISTORY_REQUIRED"
+    }
+  },
+  "models": {
+    "kronos": {
+      "repository": "NeoQuasar/Kronos-small",
+      "revision": "901c26c1332695a2a8f243eb2f37243a37bea320",
+      "license": "mit",
+      "files": [
+        "README.md",
+        "config.json",
+        "model.safetensors"
+      ],
+      "gated": false
+    },
+    "kronos_tokenizer": {
+      "repository": "NeoQuasar/Kronos-Tokenizer-base",
+      "revision": "0e0117387f39004a9016484a186a908917e22426",
+      "license": "mit",
+      "files": [
+        "README.md",
+        "config.json",
+        "model.safetensors"
+      ],
+      "gated": false
+    },
+    "finbert": {
+      "repository": "ProsusAI/finbert",
+      "revision": "0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031",
+      "license": "cc-by-nc-sa-4.0",
+      "files": [
+        "README.md",
+        "config.json",
+        "model.safetensors",
+        "special_tokens_map.json",
+        "tokenizer_config.json",
+        "vocab.txt"
+      ],
+      "gated": false
+    },
+    "chronos": {
+      "repository": "FinText/Chronos_Small_2022_Global",
+      "revision": "e43ad9208053c2d319d69eae50bf5ded51e7a8cf",
+      "license": "apache-2.0",
+      "files": [
+        "README.md",
+        "config.json",
+        "generation_config.json",
+        "model.safetensors"
+      ],
+      "gated": false
+    },
+    "timesfm": {
+      "repository": "FinText/TimesFM_8M_2023_Augmented",
+      "revision": "e6722549af519a063d84b06398babe81d76afba3",
+      "license": "apache-2.0",
+      "files": [
+        "README.md",
+        "config.json",
+        "model.safetensors"
+      ],
+      "gated": false
+    },
+    "finer": {
+      "repository": "nlpaueb/sec-bert-shape",
+      "revision": "9829e591d1c801f9dcd887365d97da179a71b53e",
+      "license": "cc-by-sa-4.0",
+      "files": [
+        "README.md",
+        "config.json",
+        "special_tokens_map.json",
+        "tokenizer_config.json",
+        "vocab.txt",
+        "pytorch_model.bin"
+      ],
+      "gated": false
+    },
+    "fingpt": {
+      "repository": "FinGPT/fingpt-mt_bloom-7b1_lora",
+      "revision": "5a8f10bc250baffed99c39b080e5be297b7e939c",
+      "license": "UNSPECIFIED_IN_MODEL_METADATA",
+      "files": [
+        "README.md",
+        "adapter_config.json",
+        "adapter_model.bin"
+      ],
+      "gated": false
+    },
+    "fingpt_base": {
+      "repository": "bigscience/bloom-7b1",
+      "revision": "6232703e399354503377bf59dfbb8397fd569e4a",
+      "license": "bigscience-bloom-rail-1.0",
+      "files": [
+        "LICENSE",
+        "README.md",
+        "config.json",
+        "flax_model.msgpack.index.json",
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors",
+        "model.safetensors.index.json",
+        "pytorch_model.bin.index.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json"
+      ],
+      "gated": false
+    }
+  }
+}
