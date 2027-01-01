@@ -156,6 +156,12 @@ def test_financial_hub_statement_mapping_checks_identities_and_keeps_raw_values(
         period["publishedOn"]="2026-01-10"
     periods[1]["publishedOn"]="2026-01-14"
     assert map_annual_statements(dated)["annual"][0]["published_on"]=="2026-01-14"
+    periods[1]["publishedOn"]="2026-01-14T01:00:00"
+    with pytest.raises(ValueError,match="zona horaria"):
+        map_annual_statements(dated)
+    periods[1]["publishedOn"]="2026-01-14T01:00:00+02:00"
+    stamp=datetime(2026,1,13,23,1,tzinfo=timezone.utc)
+    assert map_annual_statements(dated,as_of=stamp)["annual"][0]["published_on"]=="2026-01-13"
     del periods[2]["publishedOn"]
     assert not map_annual_statements(dated)["point_in_time_dates_complete"]
     with pytest.raises(ValueError,match="fuera de fecha"):

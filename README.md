@@ -4,6 +4,8 @@
 
 La [vista de aprendizaje](http://127.0.0.1:8517/#cerebro) separa las predicciones históricas de los resultados registrados antes de conocer cada cierre. Permite consultar la evolución de errores por cotización, el grupo sectorial, la correlación entre motores y el seguimiento semanal. La comparación de modelos y documentos funciona en observación. El gestor sigue siendo exclusivamente simulado.
 
+En **Red compartida** se comparan los errores de rentabilidad, volatilidad y caída máxima a 63 sesiones. El preentrenamiento diario usa las series de precios verificadas, incluso cuando las cuentas están incompletas. La red compartida tiene peso cero en cartera. En **Diagnóstico** se puede buscar cada intento fallido o parcial por símbolo y comprobar si existe un informe posterior.
+
 La pestaña **Documentos** lee archivos privados en el equipo. Para contrastar cifras usa la [plantilla de ejemplo](docs/ejemplo_cifras.csv) y los [criterios de lectura y validación](docs/CEREBRO.md).
 
 ## Operación local con Financial Hub MCP

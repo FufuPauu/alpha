@@ -57,6 +57,39 @@ def recover_hub_research(conn, queue, slot, tracked):
         remaining[partial] -= 1
 
 
+def recover_calendar(conn,queue,tracked):
+    """Only re-read verified, still-current cases. No conversion of archived jobs to approvals."""
+    from ..research.hub_transfer import KEY,verified_report
+    from ..market_data.models import symbol_key
+    if conn.execute("""SELECT count(*) n FROM job WHERE kind='research'
+            AND state IN ('QUEUED','RUNNING','RETRY')""").fetchone()["n"]>=3:
+        return
+    candidates=conn.execute("""SELECT j.payload->>'symbol' symbol,j.id FROM app_config a
+        CROSS JOIN LATERAL jsonb_array_elements(a.value #> '{report,outputs}') outp
+        JOIN job j ON j.id::text=outp->>'source'
+        WHERE a.key=%s AND outp->>'recovered'='true' AND j.kind='research'
+          AND j.state='DONE' AND j.result->>'status'='PRICE_ONLY'
+          AND j.payload->>'symbol'=outp->>'symbol' AND j.payload->>'automatic'='true'
+          AND j.result->>'reason' LIKE '%%truncado dentro de la ventana%%'
+          AND NOT EXISTS(SELECT 1 FROM job newer WHERE newer.kind='research'
+            AND newer.payload->>'symbol'=j.payload->>'symbol' AND newer.created_at>j.created_at)
+        ORDER BY j.created_at LIMIT 6""",(KEY,)).fetchall()
+    if not candidates:
+        return
+    packet=conn.execute("SELECT value FROM app_config WHERE key=%s",(KEY,)).fetchone()
+    if not packet or verified_report(packet["value"]).get("error"):
+        return
+    for row in candidates:
+        try:
+            symbol=symbol_key(row["symbol"])
+        except ValueError:
+            continue
+        if symbol not in tracked:
+            queue.enqueue("research",dict(symbol=symbol,automatic=True,gap="CALENDARIO"),
+                          f"hub-calendar:v1:{row['id']}",connection=conn,priority=2)
+            break
+
+
 def refresh_gaps(conn,queue,slot,tracked):
     """Retry recoverable MCP gaps at most once per day per symbol, with backpressure."""
     from ..research.service import RESEARCH_VERSION
@@ -98,7 +131,7 @@ class Scheduler:
         stamp = now()
         six_hour = int(stamp.timestamp())//21600
         with self.db.transaction() as conn:
-            account = conn.execute("SELECT enabled,managed FROM paper_account WHERE id=1").fetchone()
+            account = conn.execute("SELECT enabled,managed,write_authority FROM paper_account WHERE id=1").fetchone()
             managed = bool(account and account["managed"])
             conn.execute("""
                 INSERT INTO app_config(key,value) VALUES('worker_heartbeat',%s) ON CONFLICT(key)
@@ -111,6 +144,10 @@ class Scheduler:
                 control = conn.execute("SELECT value FROM app_config WHERE key=%s",(CONTROL,)).fetchone()
                 active = managed and (not control or control["value"]["active"])
                 if active:
+                    if (self.db.settings.launch_authority and account["write_authority"]
+                            and not conn.execute("SELECT 1 FROM job WHERE key=%s",(f"hub-transfer:v1:{stamp.date()}",)).fetchone()):
+                        self.queue.enqueue("hub_transfer",dict(automatic=True),f"hub-transfer:v1:{stamp.date()}",
+                                           connection=conn,priority=1)
                     book = conn.execute("SELECT value FROM app_config WHERE key=%s",(KEY,)).fetchone()
                     tracked, listings = set(),set()
                     if book:
@@ -169,6 +206,8 @@ class Scheduler:
                                 self.queue.enqueue("hub_monitor",dict(analysis_id=str(item["id"]),automatic=True,
                                     partial=True,symbol=item["symbol"]),f"hub-train:{stamp.date()}:{item['symbol']}",
                                     connection=conn,priority=2)
+                    if self.db.settings.launch_authority and account["write_authority"]:
+                        recover_calendar(conn,self.queue,tracked)
                     recover_hub_research(conn,self.queue,six_hour,tracked)
                     if slot and self.db.settings.launch_authority:
                         refresh_gaps(conn,self.queue,six_hour,tracked)

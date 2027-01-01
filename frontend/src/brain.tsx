@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { BookOpen, Upload, Trash2 } from "lucide-react";
 import { date, eur, num, pc } from "./api";
 import { PageHead, Panel, Empty, ErrorBox, Loading, useQuery } from "./components";
+import { SharedNetwork, Failures } from "./transfer";
 import "./brain.css";
 
 type Company={symbol:string;sector:string;listing:string;isin:string};
@@ -124,10 +125,10 @@ export default function Brain(){
   const points=list.flatMap(s=>s.blocks);
   return <div className="brain"><PageHead title="Cerebro y aprendizaje" subtitle="Seguimiento de predicciones, datos y decisiones de la simulación."/>
     <dl className="metrics">{metric("Redes registradas",data.learners.length)}{metric("Ejemplos acumulados",data.learners.reduce((a,m)=>a+m.examples,0).toLocaleString("es-ES"))}{metric("Bloques prospectivos",data.learners.reduce((a,m)=>a+m.blocks,0))}{metric("Redes con peso",data.learners.filter(m=>m.weight>0).length)}</dl>
-    <div className="brain-controls">{["Evolución","Motores","Seguimiento","Documentos"].map(t=><button type="button" className={"button "+(tab===t?"primary":"secondary")} aria-pressed={tab===t} key={t} onClick={()=>setTab(t)}>{t}</button>)}</div>
+    <div className="brain-controls">{["Evolución","Red compartida","Diagnóstico","Motores","Seguimiento","Documentos"].map(t=><button type="button" className={"button "+(tab===t?"primary":"secondary")} aria-pressed={tab===t} key={t} onClick={()=>setTab(t)}>{t}</button>)}</div>
     {data.rejected>0&&<ErrorBox error={data.rejected+" estados con huella incorrecta excluidos"}/>}
     {(h.error||q.error)&&<ErrorBox error={h.error||q.error}/>}
-    {tab==="Documentos"?<Memory companies={data.companies}/>:tab==="Seguimiento"?<Progress data={data}/>:!h.data?<Loading/>:tab==="Motores"?<Engines history={h.data}/>:
+    {tab==="Red compartida"?<SharedNetwork/>:tab==="Diagnóstico"?<Failures/>:tab==="Documentos"?<Memory companies={data.companies}/>:tab==="Seguimiento"?<Progress data={data}/>:!h.data?<Loading/>:tab==="Motores"?<Engines history={h.data}/>:
     <Panel title="Predicciones a 63 sesiones" meta={<a className="text-link" href="/api/validation/prices" download>Descargar histórico</a>}><div className="panel-body">
       <div className="brain-controls"><label>Sector <select value={sector} onChange={e=>setSector(e.target.value)}><option value="">Todos</option>{Array.from(new Set(h.data.series.map(s=>sectors.get(String(s.listing))||"Sin sector"))).sort().map(k=><option key={k}>{k}</option>)}</select></label>
       <label>Cotización <select value={selected?.symbol||""} onChange={e=>setSymbol(e.target.value)}>{list.map(s=><option key={s.listing}>{s.symbol}</option>)}</select></label></div>

@@ -184,7 +184,7 @@ def replay(snapshot, checks):
     if modern or snapshot.get("version")=="research-3.2-hub":
         from .hub_engines import prepare, verify_external
         packet = prepare(symbol,profile,series,view,stamp)
-        ok = (len(src["captures"]) in (9,10) and verify_external(snapshot["external_engines"],packet)
+        ok = (len(src["captures"]) in (9,10,11) and verify_external(snapshot["external_engines"],packet)
               and snapshot["company"]==profile | dict(source=quote.source))
         checks.append(dict(code="MCP_EXTERNAL_ENGINE_INPUT_AND_OUTPUT",status="PASS" if ok else "FAIL"))
     scope = research_scope(profile, profile["sector"], symbol=symbol, listing=listing)

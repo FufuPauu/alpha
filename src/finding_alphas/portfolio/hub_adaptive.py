@@ -9,7 +9,7 @@ from scipy.optimize import minimize
 from ..research.hub_committee import COST,H
 from ..research.valuation import ModelInputs
 from ..research.hub_online import committee_forecast
-from .hub_mandate import ALPHA, MAX_WEIGHT, adjust, deployment, evidence
+from .hub_mandate import ALPHA, MAX_WEIGHT, adjust, compare_peers, deployment, evidence
 from .hub_styles import profile, VALUE_DISCOUNT
 
 POLICY = "fundamental-eur-3y"
@@ -227,7 +227,9 @@ def settle(book,latest,day):
         proof = order.get("significance") or {}
         p = proof.get("adjusted")
         if (not order.get("sell_fraction") and book.get("policy")==POLICY and
-                (proof.get("passed") is not True or type(p) not in (int,float) or not 0<=p<=ALPHA)):
+                (proof.get("passed") is not True or type(p) not in (int,float) or not 0<=p<=ALPHA
+                 or type(proof.get("compounded")) not in (int,float)
+                 or not isfinite(proof["compounded"]) or proof["compounded"]<=0)):
             del pending[isin]
             events.append(dict(action="CANCEL",isin=isin,symbol=order["symbol"],day=day,
                                review_day=day,id=order["id"],cents=0,
@@ -368,10 +370,13 @@ def rebalance(book,snapshots,learners,stamp,fx_histories=None):
     if incomplete:
         free = 0
     adjust(tests)
+    compare_peers(assets,tests,SIDE)
     for d in signals:
         if not d["significance"]["passed"] and not d.get("entry_blocker"):
             d["entry_blocker"] = ("Evidencia insuficiente en EUR" if d["significance"]["p"] is None
                                   else "p ajustado superior a 0,05")
+        if not d.get("entry_blocker") and (d["significance"]["compounded"] or 0)<=0:
+            d["entry_blocker"] = "Rentabilidad neta compuesta no positiva"
     schedule = deployment(book,day)
     targets,diagnostic = optimize(assets,signals,values,book["nav"],free,set(pending),
                                   schedule["pace"]/max(1,book["nav"]))

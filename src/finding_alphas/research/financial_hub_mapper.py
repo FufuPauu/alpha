@@ -170,9 +170,12 @@ def map_annual_statements(sections: dict, *, expected_currency: str | None = Non
             if not isinstance(value,str):
                 raise FinancialHubMappingError(f"Fecha de publicación inválida en {section}.")
             instant = datetime.fromisoformat(value.replace("Z","+00:00"))
-            if instant.date()<end or (as_of and (instant.date()>as_of.date() or
-                    (instant.tzinfo and instant>as_of))):
+            if instant.tzinfo is None and len(value)>10:
+                raise FinancialHubMappingError(f"Falta zona horaria en la publicación de {section}.")
+            if instant.date()<end or (as_of and (instant>as_of if instant.tzinfo else instant.date()>as_of.date())):
                 raise FinancialHubMappingError(f"Publicación fuera de fecha en {section}.")
+            if instant.tzinfo and as_of and as_of.tzinfo:
+                instant = instant.astimezone(as_of.tzinfo)
             published.append(instant.date().isoformat())
         row = {"period_end": period_end, "fiscal_label": label, "currency": currency,
                "published_on": max(published) if len(published)==len(STATEMENTS) else None,

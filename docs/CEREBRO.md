@@ -28,3 +28,24 @@ La comparación de una alternativa requiere 12 bloques prospectivos como mínimo
 ## Verificación
 
 Para repetir la comprobación ejecuta `python scripts/verify_manager_revision.py` con PostgreSQL local y permisos de crear una base de pruebas desechable. Para un ensayo sin escritura usa `python scripts/audit_hub_mandate.py`. En `frontend`, ejecuta `npm ci` y `npm run build`. Los datos de usuario, capturas, modelos descargados e informes generados se excluyen del repositorio.
+
+
+## Fechas y lectura contable
+
+Un cambio de año no invalida automáticamente el último ejercicio. Para un recorte de periodos se comprueban la ventana solicitada, la continuidad de las etiquetas y la antigüedad del cierre real, con un máximo de 550 días. Se exige que los cuatro estados compartan los mismos periodos. Si faltan filas esenciales por recorte se solicita una segunda ventana conjunta. Se conservan las capturas originales. Un trabajo parcial nunca se convierte en aprobación al repetir la lectura. El planificador solicita de nuevo los casos recuperables del cambio de año, uno por ronda mientras haya menos de tres investigaciones en curso o pendientes.
+
+La fecha de publicación conjunta es la última confirmada entre componentes. Si falta, se buscan en Financial Hub los documentos anuales que sustentan las cuatro tablas. Se comprueban referencia del instrumento, identificadores, moneda, ejercicio, fecha de cierre y hora de aceptación o publicación. Si hay una revisión posterior se retrasa la disponibilidad hasta esa fecha. Una fecha desconocida permanece sin confirmar. No se usa el anuncio trimestral ni se reconstruye un histórico fundamental con las cuentas de hoy.
+
+Las cifras por sector se calculan sobre ejercicios conciliados. En banca y seguros se separa el patrimonio del endeudamiento industrial. El ROE usa el beneficio sobre el promedio de los dos saldos de patrimonio. En energía y materiales se indica cuántos márgenes entran en la mediana. En innovación se muestra el peso de I+D si se conoce, y en infraestructura la inversión sobre el flujo operativo. Se suspende la valoración industrial para inmobiliarias e intermediarios que requieren otro método. La ausencia de una cifra no implica cero.
+
+## Evaluación compartida
+
+La red usa cinco variables derivadas de los retornos filtrados de forma causal y una capa de doce unidades con activación tanh. Las tres salidas se entrenan con retornos sin suavizar, en moneda local, en bloques de 63 sesiones por cotización. Cada sector con dos cotizaciones como mínimo ajusta el residuo del modelo común y cada cotización ajusta el residuo restante. Los ajustes necesitan cuatro observaciones como mínimo y usan regresión regularizada. Si falta un ajuste se conserva la predicción del nivel anterior. El modelo incremental individual sigue su propio seguimiento.
+
+La prueba reserva el último año disponible y excluye bloques que cruzan el corte. Las métricas agrupan observaciones de empresas que pueden moverse juntas. El universo y los sectores son los disponibles hoy. El resultado histórico no mide el rendimiento de una estrategia que hubiera podido elegir ese universo en el pasado. Al reajustar para los pronósticos recientes se respetan los cierres de los mercados más rezagados. El seguimiento congela la previsión y cuenta 63 retornos a partir del primer cierre posterior al registro.
+
+## Evidencia para compras simuladas
+
+La prueba binomial unilateral contrasta la frecuencia de bloques netos positivos frente a 0,5. Usa al menos 12 bloques completos de 21 sesiones dentro de las últimas 504, en EUR, descontando costes en ambos extremos. Holm se aplica dentro de cada revisión, contando también las hipótesis sin contraste disponible. Se exige p ajustado como máximo 0,05 y rentabilidad neta compuesta positiva. Las reservas de compra sin ambas comprobaciones se cancelan. El segundo contraste compara el retorno neto con el promedio bruto de al menos tres instrumentos distintos con idénticos cierres. Se presenta por separado y no habilita compras.
+
+La prueba de signos presupone independencia entre bloques. Separarlos evita contar las mismas sesiones dos veces, pero puede persistir dependencia temporal. El ajuste por revisión no controla una secuencia ilimitada de revisiones. Ninguno de estos contrastes acredita alfa ajustado por riesgo.

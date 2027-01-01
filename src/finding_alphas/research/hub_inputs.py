@@ -70,6 +70,47 @@ def primary_listing(profile, resolved):
     return direct or listed[0]
 
 
+def collect_statements(client, directory, instrument, dossier):
+    """Retry a clipped response once, keeping an entire consistent FY vintage."""
+    from .financial_hub_mapper import FINANCIAL_CODES, REQUIRED_CODES
+    industry = dossier["profile"]["classification"]["fhClassification"]["industry"]["code"]
+    financial = industry=="financials.banks" or industry.startswith("financials.insurance")
+    required = FINANCIAL_CODES if financial else REQUIRED_CODES
+
+    def request(start):
+        refs, ends, clipped = [], [], False
+        for key in STATEMENTS:
+            args = dict(view="statements", instrumentId=instrument,
+                        params=dict(period="FY", statement=key, fromYear=start))
+            packet = capture_tool_call(client, "get_financials", args)
+            refs.append(persist_capture(directory,packet))
+            envelope = packet["raw_result"]["structuredContent"]["data"]
+            data = envelope["data"]
+            periods = data["periods"]
+            ends.append(periods[-1]["periodEnd"] if periods else None)
+            lists = (envelope.get("_truncated") or {}).get("lists",{})
+            if "data.rows" in lists and (financial or key!="ratios"):
+                clipped |= bool(required[key] - {row["code"] for row in data["rows"]})
+        return refs,ends,clipped
+
+    try:
+        original, ends, clipped = request(2015)
+    except FinancialHubMCPError as exc:
+        if "RESPUESTA_DEMASIADO_GRANDE" not in str(exc):
+            raise
+        return request(datetime.now(timezone.utc).year-7)[0]
+    if not clipped or not all(ends) or len(set(ends))!=1:
+        return original
+    start = date.fromisoformat(ends[0]).year-5
+    if start<=2015:
+        return original
+    try:
+        retry, new_ends, still_clipped = request(start)
+    except FinancialHubMCPError:
+        return original
+    return retry if not still_clipped and new_ends==ends else original
+
+
 def collect(client, directory, symbol):
     refs = []
 
@@ -85,9 +126,7 @@ def collect(client, directory, symbol):
     resolved = resolve_equity(rows,symbol)
     instrument, listing = resolved["instrumentId"], resolved["listingId"]
     dossier = read("get_asset", view="dossier", instrumentId=instrument, blocks=["profile","news","earnings","events","holders","estimates","facts"])
-    for statement in STATEMENTS:
-        read("get_financials", view="statements", instrumentId=instrument,
-             params=dict(period="FY", statement=statement, fromYear=2015))
+    refs.extend(collect_statements(client,directory,instrument,dossier))
     refs.append(persist_capture(directory, capture_daily_history(client, listing)))
     read("get_prices", kind="quotes", listingIds=[listing], includeDay=True)
     read("get_positioning",kind="board",ref=f"instrument:{instrument}")
@@ -96,12 +135,18 @@ def collect(client, directory, symbol):
             read("get_asset", view="news", instrumentId=instrument, params={"pageSize": 10})
         except FinancialHubMCPError:
             pass  # Optional context. The price and accounting packets remain usable.
+    try:
+        read("get_financials",view="facts",ref=f"instrument:{instrument}",
+             params=dict(periods="FY",fromYear=2015,toYear=datetime.now(timezone.utc).year,
+                         metrics=["revenue","net_income"]))
+    except FinancialHubMCPError:
+        pass  # An unconfirmed filing date stays unknown.
     return refs
 
 
 def decode(refs, symbol, stamp, *, modern=False, allow_partial=False, sector_models=False, forward_inputs=False,
-           capital_budget=True):
-    require(len(refs) in (8,9,10) and all(map(verify_capture, refs)), "capturas incompletas")
+           capital_budget=True, review=None):
+    require(len(refs) in (8,9,10,11) and all(map(verify_capture, refs)), "capturas incompletas")
     packets = [json.loads(Path(r["path"]).read_bytes()) for r in refs]
     def get(i, dataset):
         p = packets[i]
@@ -132,11 +177,14 @@ def decode(refs, symbol, stamp, *, modern=False, allow_partial=False, sector_mod
     if sector_models and (code=="financials.banks" or code.startswith("financials.insurance")):
         profile["book_equity_proxy"] = True
     require(code and profile["sector"], "clasificación incompleta")
-    if len(refs)>=9:
+    with_facts=len(refs)>=10 and packets[-1]["tool"]=="get_financials"
+    base_count=len(refs)-int(with_facts)
+    require(base_count in (8,9,10),"capturas adicionales inesperadas")
+    if base_count>=9:
         management = get(8,"get_positioning.board" if packets[8]["tool"]=="get_positioning" else "get_asset.managers")["data"]
         require(management["instrumentId"]==instrument,"equipo directivo de otro emisor")
         from .hub_engines import context
-        if len(refs)==10:
+        if base_count==10:
             require(packets[9]["arguments"].get("instrumentId")==instrument, "noticias de otro emisor")
             dossier = dossier | dict(news=get(9,"get_asset.news"))
         profile.update(context(dossier,management,stamp))
@@ -147,6 +195,11 @@ def decode(refs, symbol, stamp, *, modern=False, allow_partial=False, sector_mod
             profile["news"] = [n for n in profile["news"] if any(
                 re.search(r"(?<!\w)"+term+r"(?!\w)",n["title"],re.I) for term in terms)]
     try:
+        if review is not None:
+            from .hub_sectors import policy
+            income = get(2,"get_financials.statements")["data"]
+            require(income["instrumentId"]==instrument,"cuenta de resultados de otro emisor")
+            review.update(policy(code,income["rows"]))
         revised = capital_budget and forward_inputs and not profile.get("book_equity_proxy")
         years = _statements(get, packets, refs, instrument, currency, stamp, profile, modern, revised)
         if forward_inputs:
@@ -164,6 +217,8 @@ def decode(refs, symbol, stamp, *, modern=False, allow_partial=False, sector_mod
     except ValueError as exc:
         if not allow_partial:
             raise
+        if review is not None and not review:
+            review.update(code=code,method="Sin conciliar",block=None)
         profile["accounting_error"] = str(exc)
         years = []
     chart = get(6,"get_prices.bars")
@@ -352,6 +407,21 @@ def lookup(services, query):
     return dict(status="COMPLETE",count=len(rows),source="financial-hub-mcp")
 
 
+def verify_fiscal_window(periods, lists, params, stamp):
+    """The latest filed fiscal year can lag January 1 by more than one year."""
+    require(bool(periods) and set(lists)<={"data.periods","data.rows"}, "recorte fiscal no identificable")
+    if "data.periods" in lists:
+        meta = lists["data.periods"]
+        require(meta.get("kept")==len(periods) and meta.get("total",len(periods))>=len(periods),
+                "conteo de periodos no conciliado")
+        labels = [int(p["fiscalLabel"]) for p in periods]
+        require(labels[0]==params.get("fromYear",2015) and
+                all(b==a+1 for a,b in zip(labels,labels[1:])), "ventana fiscal discontinua")
+        require(params.get("toYear",stamp.year)>=stamp.year, "consulta fiscal con final histórico")
+    age = (stamp.date()-date.fromisoformat(periods[-1]["periodEnd"])).days
+    require(0<=age<=550,"último ejercicio futuro o con más de 550 días")
+
+
 def _statements(get, packets, refs, instrument, currency, stamp, profile, modern, capital_budget=False):
     sections = {}
     financial = bool(profile.get("book_equity_proxy"))
@@ -390,13 +460,17 @@ def _statements(get, packets, refs, instrument, currency, stamp, profile, modern
                     profile.setdefault("trimmed_statements", []).append(key)
                 else:
                     profile["partial_cash_flow"] = True
-            require(set(lists)<={"data.periods","data.rows"} and "data.periods" in lists
-                    and lists["data.periods"]["kept"]==len(data["periods"])
-                    and data["periods"][0]["fiscalLabel"]=="2015"
-                    and int(data["periods"][-1]["fiscalLabel"])>=stamp.year-1, "truncado dentro de la ventana")
+            verify_fiscal_window(data["periods"],lists,packets[i]["arguments"]["params"],stamp)
         sections[key] = dict(status="AVAILABLE", capture=refs[i], data=packets[i]["raw_result"]["structuredContent"])
     mapped = map_annual_statements(sections, expected_currency=currency, consolidated=modern,
                                    financial=financial, capital_budget=capital_budget,as_of=stamp)
+    if len(refs)>=10 and packets[-1]["tool"]=="get_financials":
+        from .hub_filings import reconcile
+        args=packets[-1]["arguments"]
+        require(args.get("view")=="facts" and args.get("ref")==f"instrument:{instrument}",
+                "documentos de otro emisor")
+        facts=get(-1,"get_financials.facts")["data"]
+        reconcile(mapped["annual"],sections,facts,stamp,refs[-1]["sha256"])
     require(not modern or len(mapped["annual"]) >= 4, "menos de cuatro ejercicios comparables")
     require(not mapped["failed_checks"] and not mapped["missing_inputs"],
             f"descuadre o campos insuficientes {mapped['missing_inputs']} {mapped['failed_checks'][:1]}")

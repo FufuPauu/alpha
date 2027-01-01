@@ -69,7 +69,8 @@ class Research:
         from .hub_fx import collect_fx, reference_fx
         from .hub_neural import calibrated, error_patterns
         from .hub_engines import prepare, run
-        profile, listing, quote, years, series, filtered = decode(refs, symbol, captured, modern=True, allow_partial=True, sector_models=True, forward_inputs=True)
+        review = {}
+        profile, listing, quote, years, series, filtered = decode(refs, symbol, captured, modern=True, allow_partial=True, sector_models=True, forward_inputs=True, review=review)
         fx_refs = original["fx_lineage"]["captures"] if original else collect_fx(self.client, self.financial_hub_dir, quote.currency)
         fx_stamp = datetime.fromisoformat(original["fx_lineage"]["captured_at"]) if original else now()
         quote_fx = reference_fx(fx_refs, quote.currency, filtered["dates"][-1], fx_stamp)
@@ -97,6 +98,8 @@ class Research:
                         models={k:v["result"]["estimate"] for k,v in outputs.items()},
                         captures=refs, source="financial-hub-mcp")
 
+        if review.get("block"):
+            return price_only(review["block"] + (" " + profile["accounting_error"] if not years else ""))
         if not years:
             return price_only(profile["accounting_error"])
         warnings = ["Histórico ajustado por splits, sin dividendos. La red neuronal se evalúa en sombra."]

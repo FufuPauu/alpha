@@ -14,6 +14,19 @@ def register(app, services, authorize, price_audit):
         authorize(request)
         return hub_brain.diagnostics(db)
 
+    @app.get("/api/brain/transfer")
+    def transfer(request: Request):
+        authorize(request)
+        from ..research.hub_transfer import report
+        return report(db) or {"outputs": []}
+
+    @app.get("/api/brain/failures")
+    def failures(request: Request, q: str = Query("",max_length=80),
+                 offset: int = Query(0,ge=0), limit: int = Query(30,ge=1,le=100)):
+        authorize(request)
+        from ..research.hub_failures import failures
+        return failures(db,q.strip(),offset,limit)
+
     @app.get("/api/brain/history")
     def history(request: Request):
         authorize(request)

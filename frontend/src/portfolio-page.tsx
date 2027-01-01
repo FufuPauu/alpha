@@ -8,7 +8,7 @@ const actions:Record<string,string>={BUY:"Comprar",OVERWEIGHT:"Ampliar",TRIM:"Re
 type Learner = {error?:string;tasks?:{volatility:number;drawdown:number};task_rmse?:{volatility?:number;drawdown?:number};examples:number;blocks:number;remaining:number;estimate:number;weight:number;through:string;origin:string;
   rmse:{network?:number;committee?:number;zero?:number}};
 const styleNames:Record<string,string>={VALUE:"Value",GROWTH:"Growth",LARGE_CAP:"Large Cap"};
-type Decision = {significance?:{adjusted:number|null;wins:number;blocks:number;family:number};styles?:string[];discount?:number;sales_cagr?:number;forward_sales?:number;roic?:number;cap_eur?:number;positive_fcf?:boolean;slow_net?:number;
+type Decision = {significance?:{compounded?:number;relative?:{adjusted:number|null;blocks:number};adjusted:number|null;wins:number;blocks:number;family:number};styles?:string[];discount?:number;sales_cagr?:number;forward_sales?:number;roic?:number;cap_eur?:number;positive_fcf?:boolean;slow_net?:number;
   risk_eur?:number;risk_local?:number;risk_sessions?:number;entry_ceiling?:number;annual_hurdle?:number;price_target?:number;forecast?:number;fundamental?:number;uncertainty?:number;action:string;subjective_upside?:number;online?:Learner;model_net?:number;target_cents?:number;symbol:string;name:string;analysis_id:string;isin:string;upside:number;combined_net_ev:number;
   synthesis:{conservative_ev:number};net_loss_frequency:number;worst_decile_mean_net_return:number;
   joint_upside?:number;macro_status?:string;simulation_blocker?:string};
@@ -104,7 +104,9 @@ function ReviewSummary({decisions,jobs}:Pick<Dashboard,"decisions"|"jobs">) {
       </dl>
       {decisions.some(d=>d.significance)&&<p className="quiet">
         Superan el contraste {decisions.filter(d=>d.significance?.adjusted!=null&&d.significance.adjusted<=.05).length} de {decisions.filter(d=>d.significance?.adjusted!=null).length} evaluables.
-        El ajuste se aplica a esta revisión. La frecuencia histórica de ganancias no garantiza beneficios futuros.
+        El ajuste Holm cubre esta revisión. Para comprar también se exige rentabilidad neta compuesta positiva.
+        El contraste relativo compara cada valor neto con la media bruta de al menos tres instrumentos distintos en las mismas sesiones.
+        Es descriptivo, depende de la muestra disponible y no mide alfa ajustado por riesgo.
       </p>}
       {!!decisions.length && <details>
         <summary>¿Por qué difieren el valor fundamental y el retorno a 63 sesiones?</summary>
@@ -188,7 +190,9 @@ export default function PortfolioPage() {
             <td><details><summary>{d.styles?.map(k=>styleNames[k]).join(" · ")||"Sin perfil"}</summary><small className="cell-sub">Descuento prudente {pc(d.discount)} · Ventas anualizadas a 3 años {pc(d.sales_cagr)} · Previsión de ventas a un año {pc(d.forward_sales)} · ROIC {pc(d.roic)} · Capitalización {d.cap_eur==null?"—":(d.cap_eur/1e6).toLocaleString("es-ES",{maximumFractionDigits:0})+" M€"} · Flujo libre positivo {d.positive_fcf?"sí":"sin confirmar"}</small></details></td>
             <td><strong>{actions[d.action]}</strong><small className="cell-sub">{d.simulation_blocker||"Señal simulada"}</small></td>
             <td>{d.significance?.adjusted==null?"—":<>{d.significance.adjusted.toLocaleString("es-ES",{maximumSignificantDigits:4})}
-              <small className="cell-sub">{d.significance.wins}/{d.significance.blocks} positivos · {d.significance.family} ISIN</small></>}</td>
+              <small className="cell-sub">{d.significance.wins}/{d.significance.blocks} positivos · {d.significance.family} ISIN</small>
+              <small className="cell-sub">Neto compuesto {pc(d.significance.compounded)}</small>
+              <small className="cell-sub">p relativo {d.significance.relative?.adjusted?.toLocaleString("es-ES",{maximumSignificantDigits:4})??"—"} · {d.significance.relative?.blocks??0} bloques</small></>}</td>
             <td>{eur(d.target_cents)}</td><td>{d.model_net==null?"—":<details><summary>{pc(d.model_net)}</summary>
               <small className="cell-sub">Valor objetivo por acción {d.price_target?.toLocaleString("es-ES")} en moneda local · Precio máximo de entrada {d.entry_ceiling?.toLocaleString('es-ES',{maximumFractionDigits:2})??'—'} · Mínimo anual {pc(d.annual_hurdle)} · Volatilidad anual en EUR {pc(d.risk_eur)} y local {pc(d.risk_local)} ({d.risk_sessions??0} sesiones)</small>
             </details>}</td><td>{pc(d.slow_net)}</td>

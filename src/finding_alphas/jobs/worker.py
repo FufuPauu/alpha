@@ -38,6 +38,9 @@ class Worker:
             control = services.db.one("SELECT value FROM app_config WHERE key='hub_autonomy'")
             if control and not control["value"]["active"]:
                 return {"status":"PAUSED"}
+        if kind=="hub_transfer" and hub_only:
+            from finding_alphas.research.hub_transfer import run
+            return run(services.db)
         if kind=="hub_monitor" and hub_only:
             from finding_alphas.portfolio.hub_monitor import monitor
             result = monitor(services,payload["analysis_id"],partial=payload.get("partial",False))
@@ -267,7 +270,7 @@ class Worker:
             count = self.services.db.settings.worker_count
             control = ["nav","dispatch","paper","sell"]
             research = ["research","research_evidence","universe","outcome","macro_regime"]
-            analytics = ["backtest","matrix","learn","quant_research","neural_refresh","quant_mode","alpha_pipeline",
+            analytics = ["hub_transfer","backtest","matrix","learn","quant_research","neural_refresh","quant_mode","alpha_pipeline",
                          "quant_integrations","financial_models","deep_research","trade_followup","screen_metrics"]
             tasks = [pool.submit(consume,(control if i==0 else research) if count>1 else control+research,
                                  age_priority=i!=0 or count==1)

@@ -211,7 +211,7 @@ def test_self_funding_survives_partial_sale_and_top_up_and_rejects_phantom_credi
     review(book,[asset()])
     settle(book,{"0":asset(n=801)},asset(n=801)["as_of"])
     for n,side,amount in [(802,"TRIM",0),(803,"OVERWEIGHT",100_000)]:
-        order=dict(symbol="X0",listing=1,signal=asset(n=n-1)["as_of"],id=str(n),action=side,budget=amount,significance=dict(passed=True,adjusted=.01))
+        order=dict(symbol="X0",listing=1,signal=asset(n=n-1)["as_of"],id=str(n),action=side,budget=amount,significance=dict(passed=True,adjusted=.01,compounded=.15))
         order.update(anchor_day=order["signal"],max_close_ratio=1.5)
         if side=="TRIM":
             order.update(sell_fraction=.5)
