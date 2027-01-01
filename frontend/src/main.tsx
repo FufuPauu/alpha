@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { Activity, Archive, BarChart3, Menu, Search, ShieldCheck, WalletCards, X } from "lucide-react";
+import { Activity, BrainCircuit, Archive, BarChart3, Menu, Search, ShieldCheck, WalletCards, X } from "lucide-react";
 import { ArchivePage } from "./pages";
 import { Loading, useQuery } from "./components";
 import "./styles.css";
@@ -11,10 +11,12 @@ const PortfolioPage = lazy(() => import("./portfolio-page"));
 const FinancialScreener = lazy(() => import("./financial-screener").then(module => ({default:module.FinancialScreenerPage})));
 const PartialPage = lazy(() => import("./hub-engines").then(module=>({default:module.PartialPage})));
 const EnginesPage = lazy(() => import("./hub-engines"));
+const Brain = lazy(() => import("./brain"));
 const items = [
   ["gestor","Gestor y cartera",WalletCards],
   ["screener","Buscar acciones",Search],
   ["investigacion","Análisis",BarChart3],
+  ["cerebro","Cerebro y aprendizaje",BrainCircuit],
   ["motores","Motores y datos",Activity],
   ["archivo","Archivo histórico",Archive],
 ] as const;
@@ -71,7 +73,7 @@ function Terminal() {
           {route.page==="screener"?<FinancialScreener key={route.sub} initial={route.sub}/>:
            route.page==="investigacion"?(route.sub==="trabajo"?<ResearchPage key={"job-"+route.extra} initial="" resume={route.extra}/>:
              route.sub && route.sub!=="ticker"?<SnapshotPage key={route.sub} id={route.sub}/>:<ResearchPage key={route.extra} initial={route.extra}/>):
-           route.page==="motores"?(route.sub?<PartialPage id={route.sub}/>:<EnginesPage/>):route.page==="archivo"?<ArchivePage/>:<PortfolioPage/>}
+           route.page==="cerebro"?<Brain/>:route.page==="motores"?(route.sub?<PartialPage id={route.sub}/>:<EnginesPage/>):route.page==="archivo"?<ArchivePage/>:<PortfolioPage/>}
         </Suspense>
       </main>
     </div>

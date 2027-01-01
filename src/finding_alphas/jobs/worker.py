@@ -45,7 +45,14 @@ class Worker:
                 services.queue.enqueue("manage",dict(automatic=True),f"hub-mark-review:{job['id']}",priority=8)
             return result
         if kind=="manage" and hub_only:
-            return services.manager.hub_review(job["id"])
+            result = services.manager.hub_review(job["id"])
+            if result.get("simulation"):
+                try:
+                    from finding_alphas.research.hub_brain import record
+                    record(services,job["id"])
+                except Exception:
+                    log.exception("No se pudo registrar la comparación prospectiva")
+            return result
         if kind=="universe" and payload.get("source")=="hub_discovery":
             from finding_alphas.research.hub_inputs import discover
             return discover(services,payload["slot"])

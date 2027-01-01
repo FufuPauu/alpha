@@ -1,5 +1,11 @@
 # Finding Alphas
 
+## Cerebro y aprendizaje
+
+La [vista de aprendizaje](http://127.0.0.1:8517/#cerebro) separa las predicciones históricas de los resultados registrados antes de conocer cada cierre. Permite consultar la evolución de errores por cotización, el grupo sectorial, la correlación entre motores y el seguimiento semanal. La comparación de modelos y documentos funciona en observación. El gestor sigue siendo exclusivamente simulado.
+
+La pestaña **Documentos** lee archivos privados en el equipo. Para contrastar cifras usa la [plantilla de ejemplo](docs/ejemplo_cifras.csv) y los [criterios de lectura y validación](docs/CEREBRO.md).
+
 ## Operación local con Financial Hub MCP
 
 Abre [Gestor y cartera](http://127.0.0.1:8517/#gestor) con el acceso directo habitual. El planificador local necesita el equipo encendido, el trabajador activo y una sesión MCP válida. [Motores y datos](http://127.0.0.1:8517/#motores) permite renovar el acceso si el proveedor lo revoca. El cliente solo admite herramientas de lectura del servidor de Financial Hub.

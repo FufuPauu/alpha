@@ -225,3 +225,17 @@ CREATE TABLE IF NOT EXISTS trade_outcome (
     observed_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY(event_id,horizon,version)
 );
+
+-- Private notes are kept outside audited MCP snapshots and portfolio orders.
+CREATE TABLE IF NOT EXISTS hub_document (
+    digest text PRIMARY KEY,
+    filename text NOT NULL,
+    symbol text NOT NULL,
+    isin text NOT NULL,
+    published date NOT NULL,
+    received timestamptz NOT NULL DEFAULT clock_timestamp(),
+    body text NOT NULL,
+    facts jsonb NOT NULL,
+    topics jsonb NOT NULL
+);
+CREATE INDEX IF NOT EXISTS hub_document_identity ON hub_document(isin,received DESC);

@@ -97,7 +97,8 @@ def build_app(settings=None, *, with_worker=False):
                 length = int(request.headers.get("content-length","0"))
             except ValueError:
                 return JSONResponse({"detail":"Tamaño de petición no válido."},status_code=400)
-            if length>64_000 or request.headers.get("transfer-encoding"):
+            limit = 8*1024*1024 if request.url.path=="/api/brain/documents" and request.method=="POST" else 64_000
+            if length<0 or length>limit or request.headers.get("transfer-encoding"):
                 return JSONResponse({"detail":"Petición demasiado grande."},status_code=413)
         response = await call_next(request)
         response.headers["X-Content-Type-Options"]="nosniff"
@@ -1432,6 +1433,9 @@ def build_app(settings=None, *, with_worker=False):
             return warrant(**body.model_dump())
         except ValueError as exc:
             raise HTTPException(422,str(exc)) from exc
+
+    from .brain import register
+    register(app,services,authorize,price_audit)
 
     if (settings.frontend/"assets").is_dir():
         app.mount("/assets",StaticFiles(directory=settings.frontend/"assets"),name="assets")

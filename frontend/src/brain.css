@@ -1,0 +1,20 @@
+.brain {display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.brain .panel,.brain .panel-body,.brain label{min-width:0;overflow-wrap:anywhere}
+.brain .metrics{margin:0}
+.brain-controls,.brain-form{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
+.brain-form{align-items:flex-end}
+.brain-form label{display:grid;gap:6px;max-width:100%;font-size:13px;color:var(--muted)}
+.brain input,.brain select{max-width:100%}
+.brain-chart{display:block;width:100%;max-height:360px;background:#0b1420;border-radius:12px;padding:8px;margin:12px 0}
+.brain-chart text{font-size:12px;fill:var(--muted)}
+.brain .prediction{color:var(--accent)}
+.brain .observed{color:var(--blue)}
+.brain .candidate{color:var(--amber)}
+.brain .overlap{color:var(--amber);background:#352c1d}
+.brain details{border-top:1px solid var(--line);margin:12px 0;padding-top:12px}
+.brain summary{cursor:pointer;color:var(--blue)}
+.brain-file{display:flex;flex-wrap:wrap;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;color:var(--muted)}
+.brain-file strong{color:var(--accent)}
+.brain pre{max-height:420px;white-space:pre-wrap;overflow:auto;background:var(--bg);padding:14px}
+.brain .table-scroll{margin:14px 0}
+@media(max-width:600px){.brain-controls .button{flex:1 1 43%}.brain-chart{padding:0}.brain label,.brain label select{width:100%}}

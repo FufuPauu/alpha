@@ -122,6 +122,8 @@ def fit(s, previous=None, recorded=None):
         frozen = dict(origin=last,recorded=recorded or last,analysis=s["id"],network=estimate,tasks=tasks,
                       committee=committee_forecast(s["pre_delivery_audit"]["agent_synthesis"]))
     weight,edge = evidence(losses)
+    if len(losses)>len(ledger.get("losses",[])):
+        losses[-1]["weight"] = weight
     return dict(key=key,through=last,tasks=tasks,digest=digest,examples=old.get("examples",0)+len(end),gram=gram.tolist(),
                 rhs=rhs.tolist(),coef=coef[:,0].tolist(),estimate=estimate,forecast=frozen,losses=losses,
                 remaining=H-(len(dates)-1-dates.index(frozen["origin"])),weight=weight,edge=edge,

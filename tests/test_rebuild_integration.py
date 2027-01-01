@@ -49,7 +49,7 @@ def _services(tmp_path, *, offline_replay):
     with TestClient(app) as client:
         db = app.state.services.db
         db.execute("""
-            TRUNCATE trade_outcome,trade_notification,trade_journal,paper_decision,paper_event,paper_lot,paper_mark,paper_account,analysis,job,catalog_quote,instrument,
+            TRUNCATE hub_document,trade_outcome,trade_notification,trade_journal,paper_decision,paper_event,paper_lot,paper_mark,paper_account,analysis,job,catalog_quote,instrument,
                      app_config,source_health,source_response,source_cursor,legacy_analysis,
                      manager_decision,manager_run,paper_nav,evaluation_capture
         """)

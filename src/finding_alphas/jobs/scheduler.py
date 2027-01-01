@@ -57,6 +57,37 @@ def recover_hub_research(conn, queue, slot, tracked):
         remaining[partial] -= 1
 
 
+def refresh_gaps(conn,queue,slot,tracked):
+    """Retry recoverable MCP gaps at most once per day per symbol, with backpressure."""
+    from ..research.service import RESEARCH_VERSION
+    if conn.execute("""SELECT count(*) n FROM job WHERE kind='research'
+                     AND state IN ('QUEUED','RUNNING','RETRY')""").fetchone()["n"]>=12:
+        return
+    rows = conn.execute("""WITH latest AS (
+        SELECT DISTINCT ON(symbol) symbol,as_of,snapshot
+        FROM analysis WHERE snapshot->>'version'=%s AND as_of<=now()
+        ORDER BY symbol,as_of DESC,created_at DESC)
+        SELECT symbol,CASE WHEN snapshot #>> '{fx,eur_per_unit}' IS NULL THEN 'FX'
+            WHEN snapshot #>> '{macro,status}' IS DISTINCT FROM 'COMPLETE' THEN 'MACRO'
+            ELSE 'ESTADOS' END reason
+        FROM latest WHERE as_of<now()-interval '6 hours' AND as_of>now()-interval '30 days'
+        AND (snapshot #>> '{fx,eur_per_unit}' IS NULL OR snapshot #>> '{macro,status}' IS DISTINCT FROM 'COMPLETE'
+            OR snapshot #>> '{annual,0,published_on}' IS NULL)
+        AND NOT EXISTS(SELECT 1 FROM job j WHERE kind='research' AND j.payload->>'symbol'=latest.symbol
+            AND (state IN ('QUEUED','RUNNING','RETRY') OR created_at>=now()-interval '24 hours'))
+        ORDER BY as_of,symbol LIMIT 6""",(RESEARCH_VERSION,)).fetchall()
+    count = 0
+    for row in rows:
+        symbol = row["symbol"]
+        if symbol in tracked:
+            continue
+        queue.enqueue("research",dict(symbol=symbol,automatic=True,gap=row["reason"]),
+                      f"hub-gap:{slot}:{symbol}",connection=conn,priority=3)
+        count += 1
+        if count>=2:
+            break
+
+
 class Scheduler:
     def __init__(self, db, queue, ledger):
         self.db = db
@@ -139,6 +170,8 @@ class Scheduler:
                                     partial=True,symbol=item["symbol"]),f"hub-train:{stamp.date()}:{item['symbol']}",
                                     connection=conn,priority=2)
                     recover_hub_research(conn,self.queue,six_hour,tracked)
+                    if slot and self.db.settings.launch_authority:
+                        refresh_gaps(conn,self.queue,six_hour,tracked)
                     for symbol in sorted(tracked):
                         self.queue.enqueue("research",dict(symbol=symbol,automatic=True),
                             f"hub-track:{six_hour}:{symbol}",connection=conn,priority=10)
